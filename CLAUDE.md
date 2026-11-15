@@ -10,6 +10,7 @@ A Flutter mobile app (Android and iPhone) with its own Node.js/Express (TypeScri
 - `mobile/` Flutter app · `backend/` Node/Express + Prisma API · `shared/openapi.yaml` API contract · `prototype/` old web prototype (reference only) · planning docs at the root.
 - Run Flutter commands from `mobile/` and Node/Prisma commands from `backend/`.
 - **API changes start in `shared/openapi.yaml`**, then the backend, then regenerate the Dart client in `mobile/lib/core/api/` (never edit generated code by hand).
+- **Keep the Postman collection in sync.** In the same change as any endpoint addition or change, update `postman/HomeLedger.postman_collection.json`: one request per operation in `shared/openapi.yaml`, in the matching folder, with a description (purpose, required fields, error codes), example body, status/shape tests, and token-saving scripts where tokens are returned. Add a "should fail" request for important rejections (401/403/400). Add new variables to `postman/HomeLedger.local.postman_environment.json` with **empty** values, and never commit real tokens, codes or passwords. Money in examples is integer paisa.
 - Never commit `.env` files, keys, build output or `node_modules`.
 
 ## Current scope
