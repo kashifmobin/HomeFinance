@@ -68,7 +68,7 @@ HomeFinance/
 - CI fails if the backend's routes and the contract disagree.
 
 ### CI per folder
-- Changes under `mobile/` run `flutter analyze` and `flutter test`; changes under `backend/` run lint, typecheck, tests and the Prisma migration check; changes to `shared/openapi.yaml` run both.
+- Changes under `mobile/` run format check, `flutter analyze`, `flutter test` and a debug APK build of the `dev` flavor; changes under `backend/` run lint, typecheck, tests and the Prisma migration check; changes to `shared/openapi.yaml` run both.
 
 ## Project structure (Flutter, feature-first, in `mobile/`)
 
@@ -106,6 +106,15 @@ mobile/
   integration_test/
 ```
 Each feature: `data/` (repository, DAO), `domain/` (models, use cases), `presentation/` (screens, widgets, providers).
+
+### App setup notes (Phase 0)
+- **IDs:** Android `applicationId` and iOS bundle ID are `com.homeledger.app` (fixed: Google sign-in client IDs and store listings depend on it).
+- **Flavors:** Android product flavors `dev` (`com.homeledger.app.dev`, "Home Ledger Dev"), `staging` (`.staging`) and `prod` (no suffix), so all three can be installed side by side. Run with `flutter run --flavor dev`. Dart reads the flavor via `appFlavor` in `lib/app/config/app_config.dart`; the API URL defaults per flavor and can be overridden with `--dart-define=API_BASE_URL=...`. Only `dev` allows plain HTTP, and only to `localhost`/`10.0.2.2` (`android/app/src/dev/res/xml/network_security_config.xml`). iOS schemes for the flavors need Xcode on a Mac and are added with iPhone testing.
+- **Dev API from a phone on USB:** run `adb reverse tcp:3000 tcp:3000`, then the default `http://localhost:3000` reaches the API on this PC. Emulator: `--dart-define=API_BASE_URL=http://10.0.2.2:3000`.
+- **Flutter 3.50 packages:** Material and Cupertino widgets come from `package:material_ui` and `package:cupertino_ui` (decoupled from the SDK); import those, not `package:flutter/material.dart`.
+- **Theme:** "Minimal Light" tokens live in `lib/app/theme/tokens/` (colours, spacing/radius, type), ported from `prototype/theme/tokens.json`. The prototype has no dark palette, so the dark one is derived with the same roles and checked against WCAG contrast targets in `test/app/theme/contrast_test.dart`. Inter (Regular/Medium/SemiBold, SIL OFL) is bundled in `assets/fonts/inter/`; no runtime font downloads.
+- **Money in Dart:** `lib/core/money/money.dart` (integer minor units, same 10^15 cap as the API, digit-by-digit parsing that also accepts Urdu digits, exact split/allocate, integer `percentOf` for budget thresholds) and `money_formatter.dart` (display only; wraps amounts in LTR isolates in Urdu).
+- **Localization:** `flutter gen-l10n` generates `lib/l10n/app_localizations*.dart` from the `.arb` files on `flutter pub get`; the generated files are committed and excluded from analysis.
 
 ## Pasted/shared message parser design
 - Input only comes from the user: clipboard text after tapping **Paste**, text shared via the share sheet, or a statement file the user picks. No background access to messages.

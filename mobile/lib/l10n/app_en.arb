@@ -1,0 +1,19 @@
+{
+  "@@locale": "en",
+  "appTitle": "Home Ledger",
+  "@appTitle": {
+    "description": "App name shown in the task switcher and app bar."
+  },
+  "homeTitle": "Home",
+  "@homeTitle": {
+    "description": "Title of the Home tab."
+  },
+  "homeEmptyTitle": "No entries yet",
+  "@homeEmptyTitle": {
+    "description": "Heading on Home before the user has added any money entries."
+  },
+  "homeEmptyBody": "Your spending, savings and gifts will show up here.",
+  "@homeEmptyBody": {
+    "description": "Explanation under the empty Home heading."
+  }
+}
