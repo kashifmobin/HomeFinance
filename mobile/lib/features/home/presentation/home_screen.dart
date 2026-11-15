@@ -23,8 +23,6 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.savings_outlined, size: 48, color: colors.inkMuted),
-                const SizedBox(height: AppSpace.s4),
                 Text(l10n.homeEmptyTitle, style: text.titleLarge, textAlign: TextAlign.center),
                 const SizedBox(height: AppSpace.s2),
                 Text(
