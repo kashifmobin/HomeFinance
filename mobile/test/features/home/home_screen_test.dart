@@ -5,7 +5,7 @@ import '../../helpers/test_app.dart';
 
 void main() {
   testWidgets('shows the empty Home in English, left to right', (tester) async {
-    await pumpApp(tester, savedLocale: 'en');
+    await pumpApp(tester, savedLocale: 'en', signedIn: true);
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('No entries yet'), findsOneWidget);
@@ -14,7 +14,7 @@ void main() {
   });
 
   testWidgets('shows the empty Home in Urdu, right to left', (tester) async {
-    await pumpApp(tester, savedLocale: 'ur');
+    await pumpApp(tester, savedLocale: 'ur', signedIn: true);
 
     expect(find.text('ابھی کوئی اندراج نہیں'), findsOneWidget);
     final dir = Directionality.of(tester.element(find.text('ابھی کوئی اندراج نہیں')));
@@ -24,21 +24,21 @@ void main() {
   testWidgets('works with large text (200%) without overflow', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await pumpApp(tester, savedLocale: 'en');
+    await pumpApp(tester, savedLocale: 'en', signedIn: true);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('uses the dark palette when the system is dark', (tester) async {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-    await pumpApp(tester, savedLocale: 'en');
+    await pumpApp(tester, savedLocale: 'en', signedIn: true);
     final theme = Theme.of(tester.element(find.text('Home')));
     expect(theme.brightness, Brightness.dark);
   });
 
   testWidgets('meets tap-target and labelling guidelines', (tester) async {
     final handle = tester.ensureSemantics();
-    await pumpApp(tester, savedLocale: 'en');
+    await pumpApp(tester, savedLocale: 'en', signedIn: true);
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(textContrastGuideline));

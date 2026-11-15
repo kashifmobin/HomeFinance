@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../helpers/test_app.dart';
 
 const _urduHomeEmpty = 'ابھی کوئی اندراج نہیں';
+const _urduSignInTitle = 'ہوم لیجر میں سائن اِن کریں';
 
 void main() {
   group('first launch', () {
@@ -27,7 +28,7 @@ void main() {
       );
     });
 
-    testWidgets('one tap on اردو saves Urdu and opens Home right to left', (tester) async {
+    testWidgets('one tap on اردو saves Urdu and opens Sign in right to left', (tester) async {
       final db = await pumpApp(tester);
 
       await tester.tap(find.text('اردو'));
@@ -35,23 +36,26 @@ void main() {
 
       expect((await db.settingsDao.get()).locale, 'ur');
       expect(find.byType(LanguageScreen), findsNothing);
-      expect(find.text(_urduHomeEmpty), findsOneWidget);
-      expect(Directionality.of(tester.element(find.text(_urduHomeEmpty))), TextDirection.rtl);
+      expect(find.text(_urduSignInTitle), findsOneWidget);
+      expect(Directionality.of(tester.element(find.text(_urduSignInTitle))), TextDirection.rtl);
       expect(
-        Theme.of(tester.element(find.text(_urduHomeEmpty))).textTheme.titleLarge?.fontFamily,
+        Theme.of(tester.element(find.text(_urduSignInTitle))).textTheme.titleLarge?.fontFamily,
         'NotoNaskhArabic',
       );
     });
 
-    testWidgets('one tap on English saves English and opens Home left to right', (tester) async {
+    testWidgets('one tap on English saves English and opens Sign in left to right', (tester) async {
       final db = await pumpApp(tester);
 
       await tester.tap(find.text('English'));
       await settle(tester);
 
       expect((await db.settingsDao.get()).locale, 'en');
-      expect(find.text('No entries yet'), findsOneWidget);
-      expect(Directionality.of(tester.element(find.text('No entries yet'))), TextDirection.ltr);
+      expect(find.text('Sign in to Home Ledger'), findsOneWidget);
+      expect(
+        Directionality.of(tester.element(find.text('Sign in to Home Ledger'))),
+        TextDirection.ltr,
+      );
     });
 
     testWidgets('works with large text (200%) without overflow', (tester) async {
@@ -73,7 +77,7 @@ void main() {
 
   group('changing language later', () {
     testWidgets('a saved choice skips the language screen', (tester) async {
-      await pumpApp(tester, savedLocale: 'ur');
+      await pumpApp(tester, savedLocale: 'ur', signedIn: true);
       expect(find.byType(LanguageScreen), findsNothing);
       expect(find.text(_urduHomeEmpty), findsOneWidget);
     });
@@ -81,7 +85,7 @@ void main() {
     testWidgets('Home → Language marks the current one; picking Urdu goes back to Home in Urdu', (
       tester,
     ) async {
-      await pumpApp(tester, savedLocale: 'en');
+      await pumpApp(tester, savedLocale: 'en', signedIn: true);
 
       await tester.tap(find.byTooltip('Language'));
       await settle(tester);
@@ -104,7 +108,7 @@ void main() {
 
     testWidgets('language screen is right to left in Urdu and meets guidelines', (tester) async {
       final handle = tester.ensureSemantics();
-      await pumpApp(tester, savedLocale: 'ur');
+      await pumpApp(tester, savedLocale: 'ur', signedIn: true);
       await tester.tap(find.byTooltip('زبان'));
       await settle(tester);
 

@@ -138,3 +138,33 @@ Then type `/plugin` to check that all three are installed and enabled. `CLAUDE.m
 | dart-flutter | Flutter team (official partner) | about 3.2K GitHub stars; recommended in the Flutter docs |
 | frontend-design | Anthropic | about 18.9K installs; repository about 47K stars |
 | design | Anthropic | official Anthropic plugin (numbers not found) |
+
+## 9. Try sign-in on your phone, and turn on Google sign-in (optional)
+
+**Email sign-in works now.** Start the API (`cd backend && npm run dev`), connect the phone by USB, then:
+
+```
+adb reverse tcp:3000 tcp:3000
+cd mobile && flutter run --flavor dev
+```
+
+Pick a language, enter your email, and type the 6-digit code from the email.
+
+**Google sign-in** needs two OAuth clients from Google Cloud Console (https://console.cloud.google.com → APIs & Services → Credentials). Until you add them, the Google button stays hidden.
+
+1. If asked, set up the **OAuth consent screen** first: External, app name "Home Ledger", your email as support and developer contact, and add yourself as a test user.
+2. **Create credentials → OAuth client ID → Web application**, name it "Home Ledger server". No URLs are needed. Copy its **client ID** (ends in `.apps.googleusercontent.com`). This is the one the API checks against.
+3. Get your debug signing SHA-1:
+   ```
+   cd mobile/android
+   ./gradlew signingReport
+   ```
+   Copy the `SHA1:` line under `Variant: devDebug`.
+4. **Create credentials → OAuth client ID → Android**, name it "Home Ledger dev". Package name `com.homeledger.app.dev`, and paste the SHA-1. Nothing to copy from this one: Google uses it to recognise the app.
+5. In `backend/.env`, set `GOOGLE_CLIENT_IDS=<the Web client ID>` and restart the API.
+6. Run the app with the same Web client ID:
+   ```
+   cd mobile && flutter run --flavor dev --dart-define=GOOGLE_SERVER_CLIENT_ID=<the Web client ID>
+   ```
+
+Client IDs aren't secret, but keep `.env` out of git as usual. Staging and production need their own Android clients (their package names and release SHA-1s) when deployment happens.

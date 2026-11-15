@@ -35,6 +35,8 @@ Financial data needs integrity and transactions: account balances, transfers tou
 ## Security & privacy
 
 - Auth handled by our API (see BACKEND.md): phone/email OTP, Google and Apple sign-in, 15-minute access JWT, rotating refresh tokens stored in secure storage (Keychain / Keystore).
+- In the app (`features/auth`, `core/api`): tokens live only in `flutter_secure_storage` (`TokenStore`), never in SQLite or logs. Two Dio instances: a public one (sign-in, refresh) and one with `AuthInterceptor`, which adds the bearer token to operations the contract marks secure, refreshes it 30 s before expiry, and retries once after a 401. `TokenRefresher` allows one refresh at a time and shares it between callers (a reused refresh token revokes the session server-side); a rejected refresh clears the tokens and `current_profile_id`, which sends the router to Sign in. Being signed in is decided locally (`app_settings.current_profile_id` set), so a signed-in user opens the app offline. Sign-out calls `/v1/auth/logout` when reachable and always clears the local session; local data stays on the phone.
+- Google sign-in (`google_sign_in`) is shown only when the app is built with `--dart-define=GOOGLE_SERVER_CLIENT_ID=<web client id>` (setup/SETUP.md step 9).
 - **Server-side authorization** on every API request enforces: a user sees own rows; family members see rows where `visibility = 'family'` and they belong to that family and their role permits. Rules live in one backend policy module with a permission-matrix test, never only in the app. PostgreSQL RLS can be added later as a second layer.
 - The app requests **no SMS, notification-listener, contacts or call-log permissions**. Pasted/shared message text is parsed on-device and never uploaded.
 - App lock (PIN/biometric); screens hidden from app switcher option.
@@ -64,7 +66,7 @@ HomeFinance/
 ### API contract
 - `shared/openapi.yaml` describes every endpoint, request and response. **Change the contract first**, then the backend and the app.
 - Backend: request/response zod schemas are checked against the contract in tests (or generated from it).
-- App: the Dart API client in `mobile/lib/core/api/` is generated from the contract (e.g. `openapi-generator` with the `dart-dio` generator) and never edited by hand.
+- App: the Dart API client is the package `mobile/packages/home_ledger_api/` (a path dependency), generated from the contract by `mobile/tool/gen_api.sh` (`openapi-generator` 7.17.0 pinned in `mobile/tool/openapitools.json`, `dart-dio` generator with `json_serializable`; `date` fields map to `String` `YYYY-MM-DD`). Never edited by hand; only its `pubspec.yaml` and `analysis_options.yaml` are kept by hand (listed in its `.openapi-generator-ignore`). The generator outputs a whole package, which is why it isn't under `lib/`.
 - CI fails if the backend's routes and the contract disagree.
 
 ### CI per folder
@@ -75,11 +77,14 @@ HomeFinance/
 ```
 mobile/
   pubspec.yaml
+  packages/
+    home_ledger_api/     # generated client from shared/openapi.yaml (do not edit)
+  tool/gen_api.sh        # regenerates it
   lib/
     main.dart
     app/                 # router, theme, localization, DI
     core/
-      api/               # generated client from shared/openapi.yaml (do not edit)
+      api/               # Dio setup, auth interceptor, token refresh (hand-written)
       money/             # Money class, formatters
       db/                # Drift database, DAOs, migrations
       sync/              # outbox, pull/push, conflict

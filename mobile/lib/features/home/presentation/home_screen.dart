@@ -1,18 +1,39 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
-
 import '../../../app/theme/tokens/colors.dart';
 import '../../../app/theme/tokens/spacing.dart';
+import '../../../core/api/api_providers.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Home with no data yet (Phase 0 placeholder). Reads nothing from the network.
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
+  Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.signOutConfirmTitle),
+        content: Text(l10n.signOutConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.signOutCancel),
+          ),
+          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l10n.signOut)),
+        ],
+      ),
+    );
+    // The router moves to Sign in once the local session is gone.
+    if (confirmed ?? false) await ref.read(authRepositoryProvider).signOut();
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final colors = AppColors.of(context);
     final text = Theme.of(context).textTheme;
@@ -23,8 +44,17 @@ class HomeScreen extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.translate),
-            tooltip: l10n.homeLanguageTooltip,
+            tooltip: l10n.languageTooltip,
             onPressed: () => context.push(AppRoutes.language),
+          ),
+          PopupMenuButton<void>(
+            tooltip: l10n.homeMenuTooltip,
+            itemBuilder: (context) => [
+              PopupMenuItem<void>(
+                onTap: () => _confirmSignOut(context, ref),
+                child: Text(l10n.signOut),
+              ),
+            ],
           ),
         ],
       ),

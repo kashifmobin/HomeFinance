@@ -4,9 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 enum AppFlavor { dev, staging, prod }
 
 /// Build-time configuration. The flavor comes from `flutter run --flavor <name>`; the API URL can
-/// be overridden with `--dart-define=API_BASE_URL=...`.
+/// be overridden with `--dart-define=API_BASE_URL=...`. Google sign-in is shown only when built
+/// with `--dart-define=GOOGLE_SERVER_CLIENT_ID=<web OAuth client id>` (see setup/SETUP.md).
 class AppConfig {
-  const AppConfig({required this.flavor, required this.apiBaseUrl});
+  const AppConfig({required this.flavor, required this.apiBaseUrl, this.googleServerClientId = ''});
 
   factory AppConfig.fromEnvironment() {
     final flavor = switch (appFlavor) {
@@ -18,11 +19,17 @@ class AppConfig {
     return AppConfig(
       flavor: flavor,
       apiBaseUrl: override.isNotEmpty ? override : _defaultApiBaseUrl(flavor),
+      googleServerClientId: const String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID'),
     );
   }
 
   final AppFlavor flavor;
   final String apiBaseUrl;
+
+  /// The Google OAuth **web** client id; the API checks ID tokens against it. Empty = no Google.
+  final String googleServerClientId;
+
+  bool get hasGoogleSignIn => googleServerClientId.isNotEmpty;
 
   bool get isDev => flavor == AppFlavor.dev;
 

@@ -1,16 +1,52 @@
+import 'package:dio/dio.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home_ledger/app/app.dart';
 import 'package:home_ledger/app/config/app_config.dart';
+import 'package:home_ledger/core/api/api_providers.dart';
 import 'package:home_ledger/core/db/app_database.dart';
 import 'package:home_ledger/core/db/db_providers.dart';
+import 'package:home_ledger/core/db/tables/profiles.dart';
+import 'package:home_ledger/features/auth/data/google_id_token_source.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../core/db/test_database.dart';
+import 'fake_api.dart';
 
-/// Pumps the whole app on a fresh in-memory database. [savedLocale] is written to settings first
-/// (null = first launch, so the language screen shows).
-Future<AppDatabase> pumpApp(WidgetTester tester, {String? savedLocale}) async {
+/// Secure-storage contents for a signed-in session whose access token is still valid.
+Map<String, String> signedInTokens() => {
+  'auth.access_token': 'access-0',
+  'auth.access_expires_at': DateTime.now()
+      .toUtc()
+      .add(const Duration(minutes: 15))
+      .toIso8601String(),
+  'auth.refresh_token': 'refresh-0',
+  'auth.refresh_expires_at': DateTime.now().toUtc().add(const Duration(days: 30)).toIso8601String(),
+};
+
+void mockPlatform({Map<String, String> secure = const {}}) {
+  FlutterSecureStorage.setMockInitialValues(Map.of(secure));
+  PackageInfo.setMockInitialValues(
+    appName: 'Home Ledger',
+    packageName: 'com.homeledger.app.dev',
+    version: '0.1.0',
+    buildNumber: '1',
+    buildSignature: '',
+  );
+}
+
+/// Pumps the whole app on a fresh in-memory database and a [FakeApi] (no real network).
+/// [savedLocale] null = first launch (language screen). [signedIn] stores a session and profile.
+Future<AppDatabase> pumpApp(
+  WidgetTester tester, {
+  String? savedLocale,
+  bool signedIn = false,
+  FakeApi? api,
+  GoogleIdTokenSource? google,
+}) async {
   final db = openTestDatabase();
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox.shrink()); // dispose the app before closing the db
@@ -21,6 +57,23 @@ Future<AppDatabase> pumpApp(WidgetTester tester, {String? savedLocale}) async {
     await closing;
   });
   if (savedLocale != null) await db.settingsDao.setLocale(savedLocale);
+  if (signedIn) {
+    final now = DateTime.utc(2026, 11, 15);
+    await db.profilesDao.upsertFromServer(
+      ProfilesCompanion.insert(
+        id: ApiFixtures.profileId,
+        kind: ProfileKind.user,
+        displayName: 'Ayesha',
+        createdAt: now,
+        updatedAt: now,
+        userId: const Value(ApiFixtures.userId),
+      ),
+    );
+    await db.settingsDao.setCurrentProfile(ApiFixtures.profileId);
+  }
+  mockPlatform(secure: signedIn ? signedInTokens() : const {});
+
+  final fake = api ?? FakeApi();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -28,6 +81,10 @@ Future<AppDatabase> pumpApp(WidgetTester tester, {String? savedLocale}) async {
           const AppConfig(flavor: AppFlavor.dev, apiBaseUrl: 'http://localhost:3000'),
         ),
         appDatabaseProvider.overrideWithValue(db),
+        publicDioProvider.overrideWithValue(
+          Dio(BaseOptions(baseUrl: 'http://localhost:3000'))..httpClientAdapter = fake,
+        ),
+        googleIdTokenSourceProvider.overrideWithValue(google),
       ],
       child: const HomeLedgerApp(),
     ),

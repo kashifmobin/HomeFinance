@@ -1,0 +1,4 @@
+# Generated client: not analysed (never edited by hand; regenerate with tool/gen_api.sh).
+analyzer:
+  exclude:
+    - '**'

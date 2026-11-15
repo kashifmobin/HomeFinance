@@ -4,7 +4,7 @@ info:
   version: 0.2.0
   description: |
     REST API for the Home Ledger app. This file is the contract: change it first,
-    then the backend, then regenerate the Dart client in mobile/lib/core/api/.
+    then the backend, then regenerate the Dart client (mobile/tool/gen_api.sh).
 
     Conventions (see BACKEND.md):
     - JSON bodies, ISO 8601 dates, UTC timestamps.

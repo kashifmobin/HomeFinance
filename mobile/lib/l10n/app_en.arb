@@ -32,8 +32,130 @@
   "@languageNameUrdu": {
     "description": "Name of the Urdu language, always written in Urdu script."
   },
-  "homeLanguageTooltip": "Language",
-  "@homeLanguageTooltip": {
-    "description": "Tooltip and screen-reader label of the Home app-bar button that opens the language screen."
+  "languageTooltip": "Language",
+  "@languageTooltip": {
+    "description": "Tooltip and screen-reader label of the app-bar button that opens the language screen."
+  },
+  "signInTitle": "Sign in to Home Ledger",
+  "@signInTitle": {
+    "description": "Title of the sign-in screen."
+  },
+  "signInBody": "We'll email you a 6-digit code. New here? The same code creates your account.",
+  "@signInBody": {
+    "description": "Explains email sign-in under the title."
+  },
+  "signInEmailLabel": "Email",
+  "@signInEmailLabel": {
+    "description": "Label of the email field."
+  },
+  "signInEmailInvalid": "Enter an email address like name@example.com.",
+  "@signInEmailInvalid": {
+    "description": "Shown when the email address is not valid."
+  },
+  "signInSendCode": "Send code",
+  "@signInSendCode": {
+    "description": "Button that emails a sign-in code."
+  },
+  "signInOr": "or",
+  "@signInOr": {
+    "description": "Separator between email sign-in and Google sign-in."
+  },
+  "signInGoogle": "Continue with Google",
+  "@signInGoogle": {
+    "description": "Button that signs in with a Google account."
+  },
+  "codeTitle": "Enter the code",
+  "@codeTitle": {
+    "description": "Title of the screen where the emailed code is typed."
+  },
+  "codeBody": "We sent a 6-digit code to {email}. It expires in 5 minutes.",
+  "@codeBody": {
+    "description": "Explains where the code was sent.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "codeLabel": "6-digit code",
+  "@codeLabel": {
+    "description": "Label of the code field."
+  },
+  "codeIncomplete": "Enter all 6 digits.",
+  "@codeIncomplete": {
+    "description": "Shown when fewer than 6 digits were typed."
+  },
+  "codeVerify": "Sign in",
+  "@codeVerify": {
+    "description": "Button that checks the code and signs in."
+  },
+  "codeResendIn": "Send a new code in {seconds} s",
+  "@codeResendIn": {
+    "description": "Disabled resend button with a countdown in seconds.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "codeResend": "Send a new code",
+  "@codeResend": {
+    "description": "Button that emails another code."
+  },
+  "codeResent": "New code sent. Check your email.",
+  "@codeResent": {
+    "description": "Shown after a new code was sent."
+  },
+  "codeChangeEmail": "Use a different email",
+  "@codeChangeEmail": {
+    "description": "Button that goes back to change the email address."
+  },
+  "authErrorInvalidCode": "That code is wrong or has expired. Check the latest email, or send a new code.",
+  "@authErrorInvalidCode": {
+    "description": "Error: wrong or expired code."
+  },
+  "authErrorLocked": "Too many wrong codes. Sign-in is paused for 15 minutes.",
+  "@authErrorLocked": {
+    "description": "Error: account temporarily locked."
+  },
+  "authErrorTooMany": "Too many tries. Wait a minute, then try again.",
+  "@authErrorTooMany": {
+    "description": "Error: rate limited."
+  },
+  "authErrorEmailUnavailable": "We couldn't send the email. Try again in a few minutes.",
+  "@authErrorEmailUnavailable": {
+    "description": "Error: the server could not send the code email."
+  },
+  "authErrorNetwork": "Can't reach Home Ledger. Check your internet connection and try again.",
+  "@authErrorNetwork": {
+    "description": "Error: no connection to the server."
+  },
+  "authErrorGoogle": "Google sign-in didn't work. Try again, or use your email instead.",
+  "@authErrorGoogle": {
+    "description": "Error: Google sign-in failed."
+  },
+  "authErrorUnknown": "Something went wrong on our side. Try again.",
+  "@authErrorUnknown": {
+    "description": "Error: anything unexpected."
+  },
+  "homeMenuTooltip": "More options",
+  "@homeMenuTooltip": {
+    "description": "Tooltip of the Home app-bar menu button."
+  },
+  "signOut": "Sign out",
+  "@signOut": {
+    "description": "Menu item and confirm button that signs out."
+  },
+  "signOutConfirmTitle": "Sign out of Home Ledger?",
+  "@signOutConfirmTitle": {
+    "description": "Title of the sign-out confirmation."
+  },
+  "signOutConfirmBody": "Your entries stay on this phone. Sign in again to keep using the app.",
+  "@signOutConfirmBody": {
+    "description": "Explains what signing out does."
+  },
+  "signOutCancel": "Stay signed in",
+  "@signOutCancel": {
+    "description": "Button that closes the sign-out confirmation."
   }
 }
