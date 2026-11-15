@@ -61,6 +61,32 @@ A Flutter mobile app (Android and iPhone) with its own Node.js/Express (TypeScri
 - Sync uses server-assigned `server_seq` cursors; client-generated UUIDs make requests idempotent.
 - Keep it a modular monolith: no microservices, GraphQL, Redis or message brokers unless a documented need appears.
 
+## Skills and plugins (use them without being asked)
+
+Installed in Claude Code (see `setup/SETUP.md`, step 8):
+- **dart-flutter** (official, Flutter team, `flutter/agent-plugins`)
+- **frontend-design** (Anthropic, `claude-plugins-official`)
+- **design** (Anthropic, `knowledge-work-plugins`)
+
+Use the matching skill automatically for each kind of work:
+
+| Work | Skill to use |
+| --- | --- |
+| Creating the Flutter project, routing, JSON models (Phase 0) | dart-flutter: project setup, `flutter-setup-declarative-routing`, `flutter-implement-json-serialization` |
+| English/Urdu localization setup (Phase 0) | dart-flutter: `flutter-setup-localization` (then apply our RTL rules) |
+| Any new screen or visual change (all phases) | **frontend-design** for direction, typography and colour (adapt its web advice to Flutter widgets), then dart-flutter `flutter-build-responsive-layout` |
+| Layout overflow or rendering bugs | dart-flutter: `flutter-fix-layout-issues` |
+| Theme tokens / design system (Phase 0, Phase 5) | design: `design-system` |
+| UI text in English and Urdu, empty states, errors | design: `ux-copy` |
+| Before marking a screen done | design: `accessibility-review` and `design-critique` |
+| Tests | dart-flutter: `flutter-add-widget-test`, `flutter-add-integration-test`, `dart-add-unit-test` |
+| Analyzer errors, dependency conflicts | dart-flutter: `dart-run-static-analysis`, `dart-resolve-package-conflicts` |
+
+Rules when skills conflict with this file:
+- **This file and the planning docs win.** Examples: we use **Riverpod** (not BLoC); Minimal Light tokens and Inter font with an Urdu font; gullak, not piggy bank; quick-add speed rules.
+- frontend-design is written for the web: keep its design thinking, but implement with Flutter widgets and our theme, never HTML/CSS.
+- If a needed skill isn't installed, say so once and continue with these rules.
+
 ## Testing expectations
 - Unit tests: `Money`, one-line entry parser, pasted-message parsers (with sample messages), budget status (under 80%, 80–100%, over), bill due-date rollover, sync conflict rules, derived balance queries.
 - DAO tests on in-memory SQLite.
@@ -71,7 +97,8 @@ A Flutter mobile app (Android and iPhone) with its own Node.js/Express (TypeScri
 
 ## Design
 - Visual language: "Minimal Light" (clean, Inter font, tokens in `mobile/lib/app/theme/tokens`, ported from `prototype/theme/tokens.json`), light and dark themes.
-- Kid mode (under 13): big icons, simple words, piggy-bank visuals, no budgets/bills/loans.
+- Kid mode (under 13): big icons, simple words, **gullak** visuals, no budgets/bills/loans.
+- **Gullak, never "piggy bank".** Kids' savings are shown as a gullak (گلک): a traditional clay money pot, round with a narrow top knob and a coin slot, terracotta clay painted with bright bands (pink, green, yellow). Reference: `design/gullak-reference.png` (reference only: draw an original illustration, don't copy or ship the photo). Use "Gullak" in English and "گلک" in Urdu (treated as masculine: "میرا گلک" / "mera gullak", not "میری"), in UI text, code (`AccountType.gullak`) and docs. Never use a pig image, emoji or the word "piggy". The gullak can fill or glow as a goal progresses, and a full gullak is the "goal reached" celebration.
 - Min tap target 48dp, supports text scaling, screen-reader labels.
 
 ## Useful commands

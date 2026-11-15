@@ -5,7 +5,7 @@
 2. **Activity** — transactions list with search/filter
 3. **＋ (center button)** — Quick add
 4. **Insights** — charts and reports
-5. **Family** — shared goals, members, family dashboard (for kids: "My Piggy Bank")
+5. **Family** — shared goals, members, family dashboard (for kids: "My Gullak" / "میرا گلک", mera gullak)
 
 Secondary (from Home/Profile): Accounts, Goals, Bills, Budgets, Gifts, People ledger, Settings.
 
@@ -36,7 +36,7 @@ Notification at user-set time (default 9 pm): "Any cash spending today?" → ope
 ＋ → Transfer → From (Bank) To (Cash) amount → Save. Not counted as expense.
 
 ## Flow 6 — Receive Eidi (kid or adult)
-Gifts → **Eidi** (or ＋ → Income → Gift) → pick Occasion → amount → From (person) → where kept (Piggy bank / Parent holds / Wallet) → Save. Occasion screen shows total and list. Confetti for kids.
+Gifts → **Eidi** (or ＋ → Income → Gift) → pick Occasion → amount → From (person) → where kept (Gullak / Parent holds / Wallet) → Save. Occasion screen shows total and list. Confetti for kids.
 
 ## Flow 7 — Create goal and contribute
 Goals → New → name, target, optional date, icon/photo → create. Goal card → **Add money** → choose source account and amount → progress ring updates, projection text shown.
@@ -60,7 +60,7 @@ Insights → period selector (week/month/quarter/year/custom) → cards:
 ## Age-based UI modes
 | Mode | Who | Differences |
 | --- | --- | --- |
-| Kid (under 13) | Managed or restricted login | Piggy bank visual, big buttons, few categories, goals prominent, no budgets/bills/loans |
+| Kid (under 13) | Managed or restricted login | Gullak visual, big buttons, few categories, goals prominent, no budgets/bills/loans |
 | Teen (13–17) | Own login optional | Full entry, budgets simplified, parent visibility rules |
 | Adult | Own login | Everything |
 | Parent/Owner | Own login | Everything + family management and oversight |

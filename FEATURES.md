@@ -14,7 +14,7 @@ Each feature has an ID for tracking and for referencing in prompts to Claude (e.
 ## 2. Money accounts (where money is held)
 | ID | Feature | Pri | Acceptance |
 | --- | --- | --- | --- |
-| ACC-01 | Create accounts: Cash, Bank, Mobile wallet (JazzCash, Easypaisa, etc.), Card, Piggy bank | P0 | Each has name, type, currency, opening balance |
+| ACC-01 | Create accounts: Cash, Bank, Mobile wallet (JazzCash, Easypaisa, etc.), Card, Gullak (گلک, a clay money pot, usually a child's) | P0 | Each has name, type, currency, opening balance |
 | ACC-02 | Live balance per account and total | P0 | Balance = opening + income − expense ± transfers, always reconciles |
 | ACC-03 | Reconcile / adjust balance ("my cash is actually X") | P0 | Creates an adjustment transaction, not an edit of history |
 | ACC-04 | Archive account | P1 | Hidden from pickers, history kept |
@@ -99,7 +99,7 @@ Each feature has an ID for tracking and for referencing in prompts to Claude (e.
 | ID | Feature | Pri | Acceptance |
 | --- | --- | --- | --- |
 | GIFT-01 | Occasion entries: Eid-ul-Fitr, Eid-ul-Adha, Birthday, Wedding, Graduation, Custom | P0 | Date and name |
-| GIFT-02 | Record gift received: amount, from whom, occasion, account (cash/piggy bank/…) | P0 | Appears as income of type "gift" |
+| GIFT-02 | Record gift received: amount, from whom, occasion, account (cash/gullak/…) | P0 | Appears as income of type "gift" |
 | GIFT-03 | Per-occasion summary ("Eid 2026: Rs 12,500 from 7 people") | P0 | Totals and list |
 | GIFT-04 | Year-over-year occasion comparison | P1 | Chart |
 | GIFT-05 | Parent-held balance for a child ("Held by Abu/Ammi") — kid sees it as theirs | P0 | Child ledger without a bank account |
@@ -116,7 +116,7 @@ Each feature has an ID for tracking and for referencing in prompts to Claude (e.
 | FAM-06 | Per-entry visibility (private / family) with parent-controlled defaults for kids | P0 | Enforced by the backend authorization layer |
 | FAM-07 | Pocket money / allowance: recurring parent → child transfer | P1 | Creates income on child, expense on parent |
 | FAM-08 | Request/approve (child asks for money for a goal) | P2 | Parent sees request |
-| FAM-09 | Kid mode UI: big icons, simple words, piggy bank visual, learning tips | P1 | Auto for age under 13 |
+| FAM-09 | Kid mode UI: big icons, simple words, gullak visual (fills up as savings grow), learning tips | P1 | Auto for age under 13 |
 
 ## 11. People ledger (udhaar) and committees
 | ID | Feature | Pri | Acceptance |

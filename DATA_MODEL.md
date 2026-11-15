@@ -15,7 +15,7 @@ On the server every synced table also has `server_seq bigint`, assigned from a g
 - **User**: a person with a login.
 - **Profile**: a person in the ledger. Usually a user's own profile; or a **managed child profile** with no login. Money belongs to profiles.
 - **Family**: a group of profiles with roles.
-- **Account**: a place where money sits (cash, bank, wallet, piggy bank). Owned by a profile (or the family for shared cash).
+- **Account**: a place where money sits (cash, bank, wallet, gullak). Owned by a profile (or the family for shared cash).
 - **Transaction**: a movement. Types: `expense`, `income`, `transfer`, `adjustment`.
 - **Goal**: money set aside for something; has contributions.
 
@@ -24,7 +24,7 @@ On the server every synced table also has `server_seq bigint`, assigned from a g
 ```sql
 create type profile_kind   as enum ('user','managed');
 create type family_role    as enum ('owner','parent','adult','teen','child');
-create type account_type   as enum ('cash','bank','wallet','card','piggy','other');
+create type account_type   as enum ('cash','bank','wallet','card','gullak','other');
 create type txn_type       as enum ('expense','income','transfer','adjustment');
 create type pay_method     as enum ('cash','card','bank_transfer','jazzcash','easypaisa','other_online','other');
 create type purpose_type   as enum ('spend','save','give');       -- spent / saved / charity

@@ -19,7 +19,7 @@ Real costs to accept: roughly 3–5 extra weeks over Supabase (auth flows, sync 
 | --- | --- |
 | Runtime | Node.js LTS, **TypeScript** (strict) |
 | Framework | **Express 5** |
-| Database | **PostgreSQL** (managed, e.g. AWS RDS, DigitalOcean, Neon); schema from DATA_MODEL.md |
+| Database | **PostgreSQL**: local install for development (see setup/SETUP.md); managed PostgreSQL in production (decided later); schema from DATA_MODEL.md |
 | DB access | **Prisma** (schema + `prisma migrate`); hand-written SQL inside migrations for what Prisma can't express; `$queryRaw` for report aggregates |
 | Validation | **zod** on every request body, query and param |
 | Auth | Email/phone OTP, Google, Apple (required on iOS when other social logins exist); **jose** for JWTs; **argon2** if passwords are offered |
@@ -28,7 +28,7 @@ Real costs to accept: roughly 3–5 extra weeks over Supabase (auth flows, sync 
 | Logging | pino (structured, with redaction), Sentry for errors |
 | Security middleware | helmet, cors (allow-list), express-rate-limit, request size limits |
 | Tests | Vitest, supertest, Testcontainers (real Postgres) |
-| Local dev | PostgreSQL installed directly on your machine (or a free hosted dev database such as Neon). **Docker is optional.** |
+| Local dev | PostgreSQL installed on the developer's PC (Windows service, port 5432); databases `home_ledger_dev` and `home_ledger_test`, user `home_ledger`, created by `setup/create-local-db.ps1`. **Docker is not used.** |
 | Packaging | A Dockerfile is added later, when deployment is decided |
 | CI | lint, typecheck, tests, migration check, dependency audit, container scan |
 

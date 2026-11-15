@@ -39,3 +39,10 @@ mobile/ios/Flutter/Generated.xcconfig
 mobile/android/.gradle/
 mobile/android/local.properties
 mobile/android/app/release/
+
+# Local PATH backups made by setup/fix-path.ps1
+setup/path-backup-*.txt
+
+#powershell scripts
+setup/install-dev-tools.ps1
+setup/create-local-db.ps1
