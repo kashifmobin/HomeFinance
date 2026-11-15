@@ -48,7 +48,7 @@ A Flutter mobile app (Android and iPhone) with its own Node.js/Express (TypeScri
 - Naming: files `snake_case.dart`, classes `PascalCase`, providers `somethingProvider`.
 - DB: tables/columns `snake_case` matching DATA_MODEL.md. Every schema change = Drift migration + backend Prisma migration + migration test.
 - Commits: small, imperative, reference the feature ID (e.g. `TXN-01: add expense form`).
-- Branches: `feature/<ID>-short-name`.
+- Branches: one per roadmap phase, `feature/phase-<N>-<name>` (e.g. `feature/phase-0-foundations`); small commits inside it reference the feature ID or slice.
 
 ## Backend (Node/Express, in `backend/`)
 - TypeScript strict; Express 5; zod validation on every input; Prisma for DB access; pino logging with redaction; pg-boss for jobs. See BACKEND.md.
