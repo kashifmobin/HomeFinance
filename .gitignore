@@ -24,6 +24,7 @@ backend/node_modules/
 backend/dist/
 backend/coverage/
 backend/.turbo/
+backend/src/generated/
 npm-debug.log*
 
 # Mobile (Flutter)

@@ -1,0 +1,16 @@
+// Home Ledger database schema. Tables follow DATA_MODEL.md (snake_case).
+// Phase 0 slice 2 has no tables yet; auth tables arrive in slice 3.
+// Things Prisma can't express (sequences, triggers, check constraints, partial indexes)
+// go into hand-edited migrations; see BACKEND.md "Prisma notes".
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+  runtime             = "nodejs"
+}
+
+datasource db {
+  provider = "postgresql"
+}

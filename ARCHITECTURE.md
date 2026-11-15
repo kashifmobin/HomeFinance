@@ -132,7 +132,7 @@ Each feature: `data/` (repository, DAO), `domain/` (models, use cases), `present
 
 ## Environments & CI
 - `dev`, `staging`, `prod` API deployments with separate databases and secrets. Flutter flavors per environment.
-- GitHub Actions: analyze, test, build APK/AAB on PR.
+- GitHub Actions per folder (`.github/workflows/backend.yml`, `mobile.yml`): analyze and test on PR; the mobile workflow also builds a debug APK once the Flutter project exists. Release AAB builds and store uploads wait until deployment is decided.
 - Migrations reviewed and applied by the backend migration tool in CI/CD.
 
 ## Performance targets
