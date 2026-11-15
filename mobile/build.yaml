@@ -1,0 +1,12 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # ISO-8601 text keeps UTC offsets and matches the API's timestamps.
+          store_date_time_values_as_text: true
+          # Schema snapshots + generated migration tests (`dart run drift_dev make-migrations`).
+          databases:
+            app_database: lib/core/db/app_database.dart
+          schema_dir: drift_schemas/
+          test_dir: test/drift/

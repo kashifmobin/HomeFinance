@@ -108,7 +108,7 @@ cd mobile && flutter pub get
 cd mobile && flutter analyze
 cd mobile && flutter test
 cd mobile && flutter run --flavor dev
-cd mobile && dart run build_runner build --delete-conflicting-outputs   # drift/freezed codegen
+cd mobile && dart run build_runner build   # drift/freezed codegen
 cd backend && npx prisma migrate dev     # apply migrations to local Postgres
 cd backend && npm run dev                # API with hot reload
 cd backend && npm test                   # backend tests

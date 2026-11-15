@@ -377,6 +377,21 @@ create table sync_log (
 );
 ```
 
+## Device-only tables (Drift/SQLite, never synced)
+
+```sql
+create table app_settings (               -- exactly one row (id = 1)
+  id integer primary key check (id = 1),
+  install_id text not null,               -- UUID created once per install; sent as deviceId at sign-in
+  locale text check (locale in ('en','ur')), -- null = follow the phone
+  theme_mode text not null default 'system', -- system | light | dark
+  onboarding_completed_at text,           -- ISO-8601 UTC
+  current_profile_id text                 -- signed-in user's own profile; null when signed out
+);
+```
+
+On the device, synced tables use the same names and columns as the server, with `server_seq` nullable (set when a row arrives from the server). Tables are added in the phase that first needs them (see ARCHITECTURE.md "App setup notes").
+
 ## Derived values (do not store, compute)
 
 - **Account balance** = `opening_balance`
