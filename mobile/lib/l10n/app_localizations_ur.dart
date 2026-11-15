@@ -20,4 +20,19 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get homeEmptyBody => 'آپ کے اخراجات، بچت اور تحائف یہاں نظر آئیں گے۔';
+
+  @override
+  String get languageTitle => 'اپنی زبان منتخب کریں';
+
+  @override
+  String get languageChangeLater => 'آپ اسے بعد میں بدل سکتے ہیں۔';
+
+  @override
+  String get languageNameEnglish => 'English';
+
+  @override
+  String get languageNameUrdu => 'اردو';
+
+  @override
+  String get homeLanguageTooltip => 'زبان';
 }

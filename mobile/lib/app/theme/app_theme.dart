@@ -6,11 +6,21 @@ import 'tokens/typography.dart';
 
 /// Builds Material themes from the Minimal Light tokens. Widgets read tokens through
 /// `Theme.of(context).extension<AppColors>()` or the standard ColorScheme roles.
+///
+/// [urdu] switches the type to the Urdu font (see [AppType.urdu]); colours and spacing are shared.
 abstract final class AppTheme {
-  static ThemeData light() => _build(AppColors.light, Brightness.light);
-  static ThemeData dark() => _build(AppColors.dark, Brightness.dark);
+  static ThemeData light({bool urdu = false}) => build(Brightness.light, urdu: urdu);
+  static ThemeData dark({bool urdu = false}) => build(Brightness.dark, urdu: urdu);
 
-  static ThemeData _build(AppColors c, Brightness brightness) {
+  static ThemeData build(Brightness brightness, {bool urdu = false}) =>
+      _build(brightness == Brightness.dark ? AppColors.dark : AppColors.light, brightness, urdu);
+
+  static ThemeData _build(AppColors c, Brightness brightness, bool urdu) {
+    TextStyle t(TextStyle s) => urdu ? AppType.urdu(s) : s;
+    final family = urdu ? AppType.urduFontFamily : AppType.fontFamily;
+    // Each font covers the other's script when a screen mixes them (e.g. "اردو" on an English screen).
+    final fallback = [urdu ? AppType.fontFamily : AppType.urduFontFamily];
+
     final scheme = ColorScheme(
       brightness: brightness,
       primary: c.accent,
@@ -32,16 +42,23 @@ abstract final class AppTheme {
       scrim: c.scrim,
     );
 
-    final textTheme = const TextTheme(
-      displayLarge: AppType.display,
-      headlineLarge: AppType.h1,
-      headlineMedium: AppType.h2,
-      titleLarge: AppType.h3,
-      bodyLarge: AppType.body,
-      bodyMedium: AppType.small,
-      labelLarge: AppType.label,
-      labelSmall: AppType.caption,
-    ).apply(bodyColor: c.ink, displayColor: c.ink, fontFamily: AppType.fontFamily);
+    final textTheme =
+        TextTheme(
+          displayLarge: t(AppType.display),
+          headlineLarge: t(AppType.h1),
+          headlineMedium: t(AppType.h2),
+          titleLarge: t(AppType.h3),
+          bodyLarge: t(AppType.body),
+          bodyMedium: t(AppType.small),
+          labelLarge: t(AppType.label),
+          labelSmall: t(AppType.caption),
+        ).apply(
+          bodyColor: c.ink,
+          displayColor: c.ink,
+          fontFamily: family,
+          fontFamilyFallback: fallback,
+        );
+    final label = t(AppType.label).copyWith(fontFamily: family, fontFamilyFallback: fallback);
 
     final controlShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md));
     const minButton = Size(AppSize.minTapTarget, AppSize.minTapTarget);
@@ -50,7 +67,8 @@ abstract final class AppTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
-      fontFamily: AppType.fontFamily,
+      fontFamily: family,
+      fontFamilyFallback: fallback,
       textTheme: textTheme,
       scaffoldBackgroundColor: c.bg,
       extensions: [c],
@@ -60,7 +78,8 @@ abstract final class AppTheme {
         foregroundColor: c.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
-        titleTextStyle: AppType.h3.copyWith(color: c.ink, fontFamily: AppType.fontFamily),
+        titleTextStyle: t(AppType.h3)
+            .copyWith(color: c.ink, fontFamily: family, fontFamilyFallback: fallback),
       ),
       cardTheme: CardThemeData(
         color: c.surface,
@@ -76,7 +95,7 @@ abstract final class AppTheme {
         style: FilledButton.styleFrom(
           minimumSize: minButton,
           shape: controlShape,
-          textStyle: AppType.label,
+          textStyle: label,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -85,7 +104,7 @@ abstract final class AppTheme {
           shape: controlShape,
           side: BorderSide(color: c.borderControl),
           foregroundColor: c.ink,
-          textStyle: AppType.label,
+          textStyle: label,
         ),
       ),
       textButtonTheme: TextButtonThemeData(

@@ -3,5 +3,10 @@
   "appTitle": "ہوم لیجر",
   "homeTitle": "ہوم",
   "homeEmptyTitle": "ابھی کوئی اندراج نہیں",
-  "homeEmptyBody": "آپ کے اخراجات، بچت اور تحائف یہاں نظر آئیں گے۔"
+  "homeEmptyBody": "آپ کے اخراجات، بچت اور تحائف یہاں نظر آئیں گے۔",
+  "languageTitle": "اپنی زبان منتخب کریں",
+  "languageChangeLater": "آپ اسے بعد میں بدل سکتے ہیں۔",
+  "languageNameEnglish": "English",
+  "languageNameUrdu": "اردو",
+  "homeLanguageTooltip": "زبان"
 }

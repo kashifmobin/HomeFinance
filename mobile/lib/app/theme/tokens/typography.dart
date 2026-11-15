@@ -5,6 +5,15 @@ import 'package:material_ui/material_ui.dart';
 abstract final class AppType {
   static const String fontFamily = 'Inter';
 
+  /// Urdu UI font (bundled). Naskh rather than Nastaliq: legible at 12-16 sp and fits
+  /// fixed-height controls without clipping (LOC-03).
+  static const String urduFontFamily = 'NotoNaskhArabic';
+
+  /// The same scale for Urdu: same size and weight, but no letter-spacing (it breaks Arabic-script
+  /// joining) and the font's own line height (fixed Latin line heights clip Naskh marks).
+  static TextStyle urdu(TextStyle style) =>
+      TextStyle(fontSize: style.fontSize, fontWeight: style.fontWeight);
+
   /// Hero titles on tablet; use [h1] on phones.
   static const TextStyle display = TextStyle(
     fontSize: 40,

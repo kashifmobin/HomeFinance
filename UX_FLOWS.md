@@ -71,5 +71,5 @@ Insights → period selector (week/month/quarter/year/custom) → cards:
 
 ## Accessibility and localization
 - Min tap target 48 dp, scalable fonts, high contrast, screen-reader labels.
-- English and Urdu from day one: language is chosen on the first onboarding screen and can be changed in settings; full RTL mirroring for Urdu; an Urdu font (Noto Nastaliq Urdu or Noto Naskh Arabic) tested for line height and clipping; direction-implying icons are mirrored; charts and keypads checked in RTL.
+- English and Urdu from day one: language is chosen on the first onboarding screen and can be changed in settings; full RTL mirroring for Urdu; an Urdu font (Noto Naskh Arabic, see ARCHITECTURE.md) tested for line height and clipping; direction-implying icons are mirrored; charts and keypads checked in RTL.
 - Numbers formatted per locale (e.g. Rs 1,25,000 option).

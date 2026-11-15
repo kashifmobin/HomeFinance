@@ -1,4 +1,7 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../app/router.dart';
 
 import '../../../app/theme/tokens/colors.dart';
 import '../../../app/theme/tokens/spacing.dart';
@@ -15,7 +18,16 @@ class HomeScreen extends StatelessWidget {
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.homeTitle)),
+      appBar: AppBar(
+        title: Text(l10n.homeTitle),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.translate),
+            tooltip: l10n.homeLanguageTooltip,
+            onPressed: () => context.push(AppRoutes.language),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: Padding(

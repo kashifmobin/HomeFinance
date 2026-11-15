@@ -18,3 +18,8 @@ final settingsDaoProvider = Provider<SettingsDao>(
 final profilesDaoProvider = Provider<ProfilesDao>(
   (ref) => ref.watch(appDatabaseProvider).profilesDao,
 );
+
+/// This install's settings (language, theme, onboarding), live from the local database.
+final appSettingsProvider = StreamProvider<AppSettingsRow>(
+  (ref) => ref.watch(settingsDaoProvider).watch(),
+);

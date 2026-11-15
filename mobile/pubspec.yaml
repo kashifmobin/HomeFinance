@@ -44,3 +44,13 @@ flutter:
           weight: 500
         - asset: assets/fonts/inter/Inter-SemiBold.ttf
           weight: 600
+    # Urdu UI font (Naskh: legible at small sizes, fits fixed-height controls). SIL OFL:
+    # assets/fonts/noto_naskh_arabic/OFL.txt. See ARCHITECTURE.md "Localization".
+    - family: NotoNaskhArabic
+      fonts:
+        - asset: assets/fonts/noto_naskh_arabic/NotoNaskhArabic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/noto_naskh_arabic/NotoNaskhArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/noto_naskh_arabic/NotoNaskhArabic-SemiBold.ttf
+          weight: 600

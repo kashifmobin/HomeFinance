@@ -129,7 +129,8 @@ Each feature: `data/` (repository, DAO), `domain/` (models, use cases), `present
 ## Localization (English + Urdu from day one)
 - `l10n/app_en.arb` and `l10n/app_ur.arb`, generated with Flutter's `gen-l10n`. A feature is not done until both files are complete.
 - `Directionality` follows the locale; use start/end (not left/right) in layouts and mirror direction-implying icons.
-- Urdu font bundled (Noto Nastaliq Urdu or Noto Naskh Arabic) and checked for line height and clipping.
+- Urdu font: **Noto Naskh Arabic**, bundled (`mobile/assets/fonts/noto_naskh_arabic`, SIL OFL). Chosen over Nastaliq because it stays legible at 12–16 sp and fits fixed-height controls without clipping; revisit with native-speaker review in Phase 5. The Urdu theme (`AppTheme.build(..., urdu: true)`, applied in `MaterialApp.builder` when the locale is `ur`) keeps the same sizes, weights and colours but drops letter-spacing (it breaks Arabic-script joining) and uses the font's own line height. Each theme lists the other font as fallback, so mixed-script text renders with bundled fonts.
+- Language: chosen on the first-run screen (`/welcome`, title shown in both languages, one tap) and stored in `app_settings.locale`; the router sends a first launch there while `locale` and `onboarding_completed_at` are both null. Changeable from Home (`/language`) until Settings exists. `null` locale follows the phone.
 - Dates, numbers and currency formatted with `intl` per locale; Rs grouping (1,25,000) supported.
 - Server sends error and notification **codes**; the app maps them to localized text.
 - Tests: golden or widget tests for key screens in both languages and both directions.

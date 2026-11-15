@@ -15,5 +15,25 @@
   "homeEmptyBody": "Your spending, savings and gifts will show up here.",
   "@homeEmptyBody": {
     "description": "Explanation under the empty Home heading."
+  },
+  "languageTitle": "Choose your language",
+  "@languageTitle": {
+    "description": "Title of the language screen (first run and when changing language later)."
+  },
+  "languageChangeLater": "You can change this later.",
+  "@languageChangeLater": {
+    "description": "Note under the language title on first run."
+  },
+  "languageNameEnglish": "English",
+  "@languageNameEnglish": {
+    "description": "Name of the English language, always written in English."
+  },
+  "languageNameUrdu": "اردو",
+  "@languageNameUrdu": {
+    "description": "Name of the Urdu language, always written in Urdu script."
+  },
+  "homeLanguageTooltip": "Language",
+  "@homeLanguageTooltip": {
+    "description": "Tooltip and screen-reader label of the Home app-bar button that opens the language screen."
   }
 }

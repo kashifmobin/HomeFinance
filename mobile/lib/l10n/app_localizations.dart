@@ -116,6 +116,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your spending, savings and gifts will show up here.'**
   String get homeEmptyBody;
+
+  /// Title of the language screen (first run and when changing language later).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your language'**
+  String get languageTitle;
+
+  /// Note under the language title on first run.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change this later.'**
+  String get languageChangeLater;
+
+  /// Name of the English language, always written in English.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageNameEnglish;
+
+  /// Name of the Urdu language, always written in Urdu script.
+  ///
+  /// In en, this message translates to:
+  /// **'اردو'**
+  String get languageNameUrdu;
+
+  /// Tooltip and screen-reader label of the Home app-bar button that opens the language screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get homeLanguageTooltip;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

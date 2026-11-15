@@ -20,4 +20,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeEmptyBody => 'Your spending, savings and gifts will show up here.';
+
+  @override
+  String get languageTitle => 'Choose your language';
+
+  @override
+  String get languageChangeLater => 'You can change this later.';
+
+  @override
+  String get languageNameEnglish => 'English';
+
+  @override
+  String get languageNameUrdu => 'اردو';
+
+  @override
+  String get homeLanguageTooltip => 'Language';
 }
