@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Home Ledger API
-  version: 0.1.0
+  version: 0.2.0
   description: |
     REST API for the Home Ledger app. This file is the contract: change it first,
     then the backend, then regenerate the Dart client in mobile/lib/core/api/.
@@ -16,6 +16,8 @@ servers:
     description: Local development
 tags:
   - name: health
+  - name: auth
+  - name: me
 paths:
   /healthz:
     get:
@@ -49,6 +51,212 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthStatus'
+
+  /v1/auth/otp/request:
+    post:
+      tags: [auth]
+      operationId: requestOtp
+      summary: Email a one-time sign-in code
+      description: |
+        Always answers 202 with the same body, whether or not the email has an account,
+        so the endpoint cannot be used to discover accounts. Resends are throttled.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpRequest'
+      responses:
+        '202':
+          description: If the address can receive mail, a code is on its way
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/auth/otp/verify:
+    post:
+      tags: [auth]
+      operationId: verifyOtp
+      summary: Exchange an emailed code for tokens (signs up on first use)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpVerifyRequest'
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Code wrong, expired or used (`invalid_code`), or account locked (`account_locked`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/auth/google:
+    post:
+      tags: [auth]
+      operationId: signInWithGoogle
+      summary: Exchange a Google ID token for tokens (signs up on first use)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleSignInRequest'
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Google token invalid (`invalid_google_token`) or account locked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refreshTokens
+      summary: Rotate the refresh token and get a new access token
+      description: |
+        Each refresh token works once. Presenting a token that was already used revokes
+        the whole session (theft detection); the app must then sign in again.
+        The app must not send two refreshes at the same time.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '200':
+          description: New token pair
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Token unknown, expired, reused or session revoked (`invalid_refresh_token`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      summary: Revoke the current session
+      responses:
+        '204':
+          description: Signed out
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/auth/sessions:
+    get:
+      tags: [auth]
+      operationId: listSessions
+      summary: List the signed-in user's active sessions
+      responses:
+        '200':
+          description: Active sessions, newest activity first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sessions]
+                properties:
+                  sessions:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Session'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/auth/sessions/{id}:
+    delete:
+      tags: [auth]
+      operationId: revokeSession
+      summary: Revoke one of the user's own sessions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Revoked
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v1/me:
+    get:
+      tags: [me]
+      operationId: getMe
+      summary: The signed-in user and their own profile
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [me]
+      operationId: updateMe
+      summary: Update the signed-in user's own profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MePatch'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -63,6 +271,184 @@ components:
         status:
           type: string
           enum: [ok, unavailable]
+    Accepted:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [accepted]
+    Locale:
+      type: string
+      enum: [en, ur]
+    Device:
+      type: object
+      required: [deviceId, platform, appVersion]
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+          description: Generated once by the app and kept for the install
+        platform:
+          type: string
+          enum: [android, ios]
+        appVersion:
+          type: string
+          maxLength: 32
+    OtpRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+    OtpVerifyRequest:
+      type: object
+      required: [email, code, device]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        code:
+          type: string
+          pattern: '^[0-9]{6}$'
+        device:
+          $ref: '#/components/schemas/Device'
+        locale:
+          $ref: '#/components/schemas/Locale'
+    GoogleSignInRequest:
+      type: object
+      required: [idToken, device]
+      properties:
+        idToken:
+          type: string
+          maxLength: 4096
+        device:
+          $ref: '#/components/schemas/Device'
+        locale:
+          $ref: '#/components/schemas/Locale'
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+          maxLength: 256
+    TokenPair:
+      type: object
+      required: [accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt]
+      properties:
+        accessToken:
+          type: string
+          description: 'JWT, 15 minutes. Send as `Authorization: Bearer <token>`.'
+        accessTokenExpiresAt:
+          type: string
+          format: date-time
+        refreshToken:
+          type: string
+          description: Opaque, single use. Keep in secure storage.
+        refreshTokenExpiresAt:
+          type: string
+          format: date-time
+    AuthResponse:
+      allOf:
+        - $ref: '#/components/schemas/TokenPair'
+        - type: object
+          required: [isNewUser, me]
+          properties:
+            isNewUser:
+              type: boolean
+              description: True on first sign-in; the app shows onboarding
+            me:
+              $ref: '#/components/schemas/Me'
+    Me:
+      type: object
+      required: [user, profile]
+      properties:
+        user:
+          type: object
+          required: [id, email, emailVerified, hasGoogle]
+          properties:
+            id:
+              type: string
+              format: uuid
+            email:
+              type: [string, 'null']
+            emailVerified:
+              type: boolean
+            hasGoogle:
+              type: boolean
+        profile:
+          $ref: '#/components/schemas/Profile'
+    Profile:
+      type: object
+      required: [id, kind, displayName, avatar, birthDate, currency, locale, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum: [user, managed]
+        displayName:
+          type: string
+        avatar:
+          type: [string, 'null']
+        birthDate:
+          type: [string, 'null']
+          format: date
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+        locale:
+          $ref: '#/components/schemas/Locale'
+        updatedAt:
+          type: string
+          format: date-time
+    MePatch:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 60
+        avatar:
+          type: [string, 'null']
+          maxLength: 64
+          description: Avatar key from the app's built-in set (not an uploaded image)
+        birthDate:
+          type: [string, 'null']
+          format: date
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+        locale:
+          $ref: '#/components/schemas/Locale'
+    Session:
+      type: object
+      required: [id, deviceId, platform, createdAt, lastUsedAt, current]
+      properties:
+        id:
+          type: string
+          format: uuid
+        deviceId:
+          type: [string, 'null']
+          format: uuid
+        platform:
+          type: [string, 'null']
+          enum: [android, ios, null]
+        createdAt:
+          type: string
+          format: date-time
+        lastUsedAt:
+          type: string
+          format: date-time
+        current:
+          type: boolean
     Error:
       type: object
       required: [error]
@@ -89,13 +475,25 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
     Unauthorized:
-      description: Missing or invalid access token
+      description: Missing or invalid access token, or session revoked
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
     Forbidden:
       description: The actor is not allowed to do this
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Not found (also used when the actor may not know the resource exists)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TooManyRequests:
+      description: Rate limited or resend throttled (`rate_limited`)
       content:
         application/json:
           schema:

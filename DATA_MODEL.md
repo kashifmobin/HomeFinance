@@ -8,7 +8,9 @@ deleted_at timestamptz null, device_id text, version int default 1
 ```
 (Omitted from each table below for brevity.)
 
-On the server every synced table also has `server_seq bigint`, assigned from a global sequence on every insert or update (trigger). It is the pull cursor for sync, so client clock skew cannot lose changes.
+On the server every synced table also has `server_seq bigint`, assigned from a global sequence on every insert or update (trigger). It is the pull cursor for sync, so client clock skew cannot lose changes. The sequence is `server_seq` and the shared trigger function is `set_server_seq()`; each new synced table adds `CREATE TRIGGER <table>_set_server_seq BEFORE INSERT OR UPDATE ... EXECUTE FUNCTION set_server_seq()` in its migration.
+
+Auth tables (`users`, `sessions`, `refresh_tokens`, `otp_codes`, `devices`, `audit_log`) are server-only and not synced. A user's own profile is created by the server at sign-up (server-generated UUID) and reaches the device on sign-in; all other rows get device-generated UUIDs.
 
 ## Concepts
 
@@ -42,25 +44,39 @@ create table users (
   apple_sub text unique,
   email_verified_at timestamptz, phone_verified_at timestamptz,
   status text not null default 'active',           -- active | locked | deleted
+  locked_until timestamptz,                        -- temporary lock after 10 failed codes in an hour
   locale text default 'en',
   created_at timestamptz default now(), updated_at timestamptz default now()
+);
+
+create table sessions (                            -- one sign-in on one device; the access token's `sid`
+  id uuid primary key,
+  user_id uuid not null references users(id),
+  device_id uuid,
+  ip inet, user_agent text,
+  created_at timestamptz default now(), last_used_at timestamptz default now(),
+  expires_at timestamptz not null,                 -- absolute limit (90 days); refresh can't extend it
+  revoked_at timestamptz, revoke_reason text       -- logout | revoked_by_user | token_reuse
 );
 
 create table refresh_tokens (
   id uuid primary key,
   user_id uuid not null references users(id),
   device_id uuid,
-  token_hash text not null,                        -- never store the raw token
-  token_family uuid not null,                      -- reuse of an old token revokes the family
-  expires_at timestamptz not null,
+  token_hash text not null unique,                 -- SHA-256; never store the raw token
+  token_family uuid not null references sessions(id), -- reuse of an old token revokes the session
+  expires_at timestamptz not null,                 -- 30 days, capped at the session's expires_at
   revoked_at timestamptz, replaced_by uuid,
   created_at timestamptz default now(), ip inet, user_agent text
 );
 
 create table otp_codes (
   id uuid primary key,
-  contact text not null, code_hash text not null,
-  attempts int default 0, expires_at timestamptz not null, consumed_at timestamptz
+  contact text not null,                           -- lower-cased email
+  purpose text not null default 'login',
+  code_hash text not null,                         -- HMAC-SHA256 with a server secret; never the raw code
+  attempts int default 0, expires_at timestamptz not null, consumed_at timestamptz,
+  created_at timestamptz default now()             -- for resend throttling
 );
 
 create table devices (

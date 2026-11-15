@@ -80,12 +80,14 @@ The contract lives in `shared/openapi.yaml` at the repo root (see ARCHITECTURE.m
 
 ## Authentication
 
-- Access token: JWT, **15 minutes**, contains `sub` (user id) and `sid` (session id). Signed with a rotating key.
-- Refresh token: random opaque string, **stored hashed** in `refresh_tokens`, **rotated on every use**; reuse of an old token revokes the whole token family (theft detection).
+- Access token: JWT (ES256), **15 minutes**, contains `sub` (user id) and `sid` (session id), with a `kid` header so keys can rotate. Keys are PEM files in `backend/.keys/` (git-ignored), created by `npm run keys:generate`.
+- Every authenticated request also checks in the database that the `sessions` row is live, so logout, session revocation and token-reuse detection take effect immediately (`src/authz/require-user.ts`).
+- Refresh token: 32 random bytes, **stored as SHA-256** in `refresh_tokens`, **rotated on every use**, 30 days rolling, never past the session's 90-day `expires_at`. Reuse of an already-rotated token revokes the whole session (theft detection). The app must not send two refreshes concurrently.
 - Mobile stores tokens in secure storage (Keychain / Keystore).
-- OTP: 6 digits, expires in 5 minutes, hashed, limited attempts, resend throttled.
-- Login throttling per IP and per account; lockout and notification on repeated failures.
-- Sessions list and "log out everywhere" endpoints.
+- OTP (email, via nodemailer + SMTP): 6 digits, 5 minutes, HMAC-SHA256 with `OTP_PEPPER`, 5 attempts per code, one resend per minute and 5 per hour per address. The request endpoint answers 202 identically for known and unknown addresses. The email is bilingual (English + Urdu). Phone OTP is not built yet.
+- Login throttling per IP (express-rate-limit, in-memory; needs a shared store if we ever run more than one instance) and per account: 10 failed codes in an hour lock sign-in for 15 minutes and email a notice.
+- Google: the app sends a Google ID token; the API verifies signature, issuer, audience (`GOOGLE_CLIENT_IDS`) and expiry with jose. A verified Google email that matches an existing account is linked to it.
+- Sessions list and revoke endpoints (`GET /auth/sessions`, `DELETE /auth/sessions/:id`); "log out everywhere" can be added on top.
 - **Managed child profiles have no credentials.** They are acted on by their parent's session. To give a teen or child their own login, the parent generates a one-time code; the child signs up and redeems it, which attaches the new user to the existing profile (history preserved).
 
 ## Authorization (replaces Row Level Security)

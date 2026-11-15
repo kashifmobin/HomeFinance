@@ -9,12 +9,34 @@ import type { Config } from './config/env.js';
 import { mountRoutes, type RouteDef } from './http/route.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
 import { healthRoutes } from './modules/health/routes.js';
+import { createRequireUser } from './authz/require-user.js';
+import type { Db } from './db/prisma.js';
+import type { GoogleVerifier } from './modules/auth/google.js';
+import {
+  DEFAULT_AUTH_RATE_LIMITS,
+  authRoutes,
+  type AuthRateLimits,
+} from './modules/auth/routes.js';
+import { AuthService } from './modules/auth/service.js';
+import type { TokenService } from './modules/auth/tokens.js';
+import { meRoutes } from './modules/me/routes.js';
+import { MeService } from './modules/me/service.js';
+import type { Mailer } from './utils/mailer.js';
 import { bigintJsonReplacer } from './utils/money.js';
 
 export interface AppDeps {
   config: Pick<Config, 'corsOrigins' | 'nodeEnv'>;
   logger: Logger;
+  db: Db;
   checkDatabase: () => Promise<void>;
+  auth: {
+    tokens: TokenService;
+    mailer: Mailer;
+    otpPepper: string;
+    /** null when GOOGLE_CLIENT_IDS is empty (Google sign-in disabled) */
+    google: GoogleVerifier | null;
+    rateLimits?: Partial<AuthRateLimits>;
+  };
 }
 
 export interface BuiltApp {
@@ -69,7 +91,25 @@ export function createApp(deps: AppDeps): BuiltApp {
   );
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
 
-  const routes: RouteDef[] = [...healthRoutes({ checkDatabase: deps.checkDatabase })];
+  const requireUser = createRequireUser(deps.auth.tokens, deps.db);
+  const authService = new AuthService({
+    db: deps.db,
+    tokens: deps.auth.tokens,
+    mailer: deps.auth.mailer,
+    otpPepper: deps.auth.otpPepper,
+    google: deps.auth.google,
+    logger: deps.logger,
+  });
+
+  const routes: RouteDef[] = [
+    ...healthRoutes({ checkDatabase: deps.checkDatabase }),
+    ...authRoutes({
+      service: authService,
+      requireUser,
+      limits: { ...DEFAULT_AUTH_RATE_LIMITS, ...deps.auth.rateLimits },
+    }),
+    ...meRoutes({ service: new MeService(deps.db), requireUser }),
+  ];
   mountRoutes(app, routes);
 
   app.use(notFoundHandler);
