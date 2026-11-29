@@ -20,9 +20,11 @@ import '../../accounts/domain/account_kind.dart';
 import '../../accounts/domain/accounts_providers.dart';
 import '../../accounts/presentation/account_icon.dart';
 import '../../categories/presentation/category_label.dart';
+import '../data/transactions_repository.dart';
 import '../domain/entry_draft.dart';
 import '../domain/entry_search.dart';
 import 'filter_sheet.dart';
+import 'option_sheet.dart';
 
 final _visibleCategoriesProvider = StreamProvider.autoDispose<Map<String, CategoryRow>>((ref) {
   final profileId = ref.watch(currentProfileIdProvider);
@@ -353,6 +355,26 @@ class _EntryRow extends StatelessWidget {
   final Map<String, CategoryRow> categories;
   final MoneyFormatter fmt;
 
+  /// Adjustments are made by balance checks, not typed, so they are only deleted (with Undo),
+  /// never edited in the expense form.
+  Future<void> _adjustmentActions(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final delete = await showOptionSheet<bool>(context, [
+      (true, const Icon(Icons.delete_outline), l10n.activityDeleteAdjustment),
+    ], null);
+    if (delete != true || !context.mounted) return;
+    final container = ProviderScope.containerOf(context, listen: false);
+    final repo = container.read(transactionsRepositoryProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    await repo.delete(entry.id);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.entryDeleted),
+        action: SnackBarAction(label: l10n.entryUndo, onPressed: () => repo.restore(entry.id)),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -367,6 +389,7 @@ class _EntryRow extends StatelessWidget {
         accountName,
         accounts[entry.toAccountId]?.name ?? '',
       ),
+      TxnType.adjustment => l10n.activityAdjustment,
       _ => category == null ? l10n.entryUncategorized : categoryLabel(l10n, category),
     };
     final detail = [
@@ -379,6 +402,7 @@ class _EntryRow extends StatelessWidget {
     final amount = switch (entry.type) {
       TxnType.expense => fmt.format(-money, hideZeroFraction: true),
       TxnType.income => fmt.format(money, showPlus: true, hideZeroFraction: true),
+      TxnType.adjustment => fmt.format(money, showPlus: true, hideZeroFraction: true),
       _ => fmt.format(money, hideZeroFraction: true),
     };
 
@@ -387,7 +411,9 @@ class _EntryRow extends StatelessWidget {
       label: l10n.activityRowSemantics(title, amount, accountName),
       excludeSemantics: true,
       child: InkWell(
-        onTap: () => context.push(AppRoutes.entryEdit(entry.id)),
+        onTap: () => entry.type == TxnType.adjustment
+            ? _adjustmentActions(context)
+            : context.push(AppRoutes.entryEdit(entry.id)),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 64),
           child: Padding(

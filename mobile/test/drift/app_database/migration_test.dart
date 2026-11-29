@@ -12,6 +12,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
+import 'generated/schema_v5.dart' as v5;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -191,6 +192,45 @@ void main() {
       validateItems: (newDb) async {
         final t = await newDb.select(newDb.transactions).getSingle();
         expect((t.id, t.method, t.methodLabel), ('t-1', 'other', null));
+      },
+    );
+  });
+
+  test('v4 to v5 keeps accounts; reconciled_at starts empty', () async {
+    const ts = '2026-11-20T09:00:00.000Z';
+    await verifier.testWithDataIntegrity(
+      oldVersion: 4,
+      newVersion: 5,
+      createOld: v4.DatabaseAtV4.new,
+      createNew: v5.DatabaseAtV5.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.profiles,
+          v4.ProfilesCompanion.insert(
+            id: 'p-1',
+            kind: 'user',
+            displayName: 'A',
+            createdAt: ts,
+            updatedAt: ts,
+          ),
+        );
+        batch.insert(
+          oldDb.accounts,
+          v4.AccountsCompanion.insert(
+            id: 'cash',
+            ownerProfileId: 'p-1',
+            name: 'Cash',
+            type: 'cash',
+            openingBalance: const Value(5000),
+            createdAt: ts,
+            updatedAt: ts,
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        final a = await newDb.select(newDb.accounts).getSingle();
+        expect((a.id, a.openingBalance, a.reconciledAt), ('cash', 5000, null));
       },
     );
   });

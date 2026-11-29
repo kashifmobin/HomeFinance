@@ -15,6 +15,7 @@ import '../data/accounts_repository.dart';
 import '../domain/account_draft.dart';
 import '../domain/account_kind.dart';
 import 'account_icon.dart';
+import 'reconcile_sheet.dart';
 
 /// Create an account, or edit one when [accountId] is set (ACC-01).
 class AccountFormScreen extends ConsumerStatefulWidget {
@@ -159,6 +160,18 @@ class _AccountFormScreenState extends ConsumerState<AccountFormScreen> {
     }
   }
 
+  Future<void> _checkBalance() async {
+    final id = widget.accountId!;
+    final row = await ref.read(accountsDaoProvider).findById(id);
+    final balance = await ref.read(accountsDaoProvider).balanceOf(id);
+    if (!mounted || row == null || balance == null) return;
+    await showReconcileSheet(context, account: row, inApp: balance);
+    if (!mounted) return;
+    // A new adjustment fixes the opening balance from now on.
+    final locked = await ref.read(accountsRepositoryProvider).hasTransactions(id);
+    if (mounted) setState(() => _moneyLocked = locked);
+  }
+
   String? _errorText(String field, AppLocalizations l10n) => switch (_errors[field]) {
     null => null,
     AccountFieldError.nameRequired => l10n.accountErrorNameRequired,
@@ -174,7 +187,17 @@ class _AccountFormScreenState extends ConsumerState<AccountFormScreen> {
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(_isEdit ? l10n.accountEditTitle : l10n.accountNewTitle)),
+      appBar: AppBar(
+        title: Text(_isEdit ? l10n.accountEditTitle : l10n.accountNewTitle),
+        actions: [
+          if (_isEdit && !_loading)
+            IconButton(
+              icon: const Icon(Icons.fact_check_outlined),
+              tooltip: l10n.reconcileTitle,
+              onPressed: _checkBalance,
+            ),
+        ],
+      ),
       body: SafeArea(
         child: _loading
             ? const SizedBox.shrink()

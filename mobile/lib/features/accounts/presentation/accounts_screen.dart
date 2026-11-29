@@ -10,11 +10,16 @@ import '../../../core/money/money_formatter.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/account_kind.dart';
 import '../domain/accounts_providers.dart';
+import '../domain/reconcile.dart';
 import 'account_icon.dart';
+import 'reconcile_sheet.dart';
 
 /// Accounts with their live balances and the total (ACC-01, ACC-02). Reads Drift only.
 class AccountsScreen extends ConsumerWidget {
-  const AccountsScreen({super.key});
+  const AccountsScreen({super.key, this.clock});
+
+  /// For tests (when a balance check is due).
+  final DateTime Function()? clock;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,7 +39,7 @@ class AccountsScreen extends ConsumerWidget {
       body: SafeArea(
         child: switch (balances) {
           AsyncData(:final value) when value.isEmpty => const _Empty(),
-          AsyncData(:final value) => _List(value),
+          AsyncData(:final value) => _List(value, now: (clock ?? DateTime.now)()),
           AsyncError() => const _Empty(),
           _ => const SizedBox.shrink(),
         },
@@ -83,9 +88,21 @@ class _Empty extends StatelessWidget {
 }
 
 class _List extends StatelessWidget {
-  const _List(this.balances);
+  const _List(this.balances, {required this.now});
+
+  final DateTime now;
 
   final List<AccountBalance> balances;
+
+  AccountBalance? _due() {
+    final due = balances.where((b) => reconcileDue(b.account, now)).toList()
+      ..sort(
+        (a, b) => (a.account.reconciledAt ?? a.account.createdAt).compareTo(
+          b.account.reconciledAt ?? b.account.createdAt,
+        ),
+      );
+    return due.firstOrNull;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -126,6 +143,11 @@ class _List extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpace.s6),
+        // One "Still right?" card at a time: the account checked longest ago (FAST-12).
+        if (_due() case final due?) ...[
+          _ReconcileCard(item: due, fmt: fmt),
+          const SizedBox(height: AppSpace.s6),
+        ],
         Material(
           color: colors.surface,
           clipBehavior: Clip.antiAlias,
@@ -143,6 +165,53 @@ class _List extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ReconcileCard extends ConsumerWidget {
+  const _ReconcileCard({required this.item, required this.fmt});
+
+  final AccountBalance item;
+  final MoneyFormatter fmt;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final colors = AppColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final amount = fmt.format(item.balance, hideZeroFraction: true);
+    return Material(
+      color: colors.accentSoft,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(AppSpace.s4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(header: true, child: Text(l10n.reconcileCardTitle, style: text.titleMedium)),
+            const SizedBox(height: AppSpace.s1),
+            Text(l10n.reconcileCardBody(item.account.name, amount), style: text.bodyLarge),
+            const SizedBox(height: AppSpace.s4),
+            Wrap(
+              spacing: AppSpace.s2,
+              runSpacing: AppSpace.s2,
+              children: [
+                FilledButton(
+                  onPressed: () =>
+                      saveBalanceCheck(context, ref, account: item.account, inApp: item.balance),
+                  child: Text(l10n.reconcileYes),
+                ),
+                OutlinedButton(
+                  onPressed: () =>
+                      showReconcileSheet(context, account: item.account, inApp: item.balance),
+                  child: Text(l10n.reconcileFix),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

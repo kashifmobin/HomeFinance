@@ -5,8 +5,13 @@ import 'package:uuid/uuid.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/daos/accounts_dao.dart';
 import '../../../core/db/daos/settings_dao.dart';
+import '../../../core/db/daos/transactions_dao.dart';
 import '../../../core/db/db_providers.dart';
+import '../../../core/db/tables/ledger_enums.dart';
+import '../../../core/money/money.dart';
+import '../../transactions/domain/entry_draft.dart';
 import '../domain/account_draft.dart';
+import '../domain/account_kind.dart';
 
 /// Why a save was refused (beyond form validation).
 enum AccountSaveError { notSignedIn, notFound, lockedAfterTransactions }
@@ -25,12 +30,18 @@ class AccountSaveException implements Exception {
 /// currency are fixed: changing them would rewrite history, so corrections go through a
 /// reconciliation adjustment instead (ACC-03).
 class AccountsRepository {
-  AccountsRepository(this._accounts, this._settings, {DateTime Function()? clock, Uuid? uuid})
-    : _clock = clock ?? DateTime.now,
-      _uuid = uuid ?? const Uuid();
+  AccountsRepository(
+    this._accounts,
+    this._settings,
+    this._transactions, {
+    DateTime Function()? clock,
+    Uuid? uuid,
+  }) : _clock = clock ?? DateTime.now,
+       _uuid = uuid ?? const Uuid();
 
   final AccountsDao _accounts;
   final SettingsDao _settings;
+  final TransactionsDao _transactions;
   final DateTime Function() _clock;
   final Uuid _uuid;
 
@@ -87,8 +98,59 @@ class AccountsRepository {
   }
 
   Future<bool> hasTransactions(String id) => _accounts.hasTransactions(id);
+
+  /// "My cash is actually X" (ACC-03). If [actual] differs from the derived balance, adds one
+  /// `adjustment` transaction for the difference (signed); history is never edited. Either way
+  /// records the check in `reconciled_at` (FAST-12). Runs in one database transaction and
+  /// returns the adjustment amount (zero when the balance was already right).
+  Future<Money> reconcile(String accountId, Money actual) async {
+    final settings = await _settings.get();
+    final profileId = settings.currentProfileId;
+    if (profileId == null) throw const AccountSaveException(AccountSaveError.notSignedIn);
+    final now = _clock();
+    return _accounts.transaction(() async {
+      final account = await _accounts.findById(accountId);
+      final balance = await _accounts.balanceOf(accountId);
+      if (account == null || balance == null || account.ownerProfileId != profileId) {
+        throw const AccountSaveException(AccountSaveError.notFound);
+      }
+      final diff = actual - balance; // same currency or Money throws
+      if (!diff.isZero) {
+        await _transactions.insertTransaction(
+          TransactionsCompanion.insert(
+            id: _uuid.v4(),
+            profileId: profileId,
+            type: TxnType.adjustment,
+            accountId: accountId,
+            amount: diff.minor,
+            currency: Value(account.currency),
+            occurredOn: isoDate(now),
+            occurredAt: now.toUtc(),
+            method: Value(defaultMethodFor(AccountKind.of(account.type, account.provider))),
+            createdBy: Value(profileId),
+            createdAt: now.toUtc(),
+            updatedAt: now.toUtc(),
+            deviceId: Value(settings.installId),
+          ),
+        );
+      }
+      await _accounts.updateAccount(
+        accountId,
+        AccountsCompanion(
+          reconciledAt: Value(now.toUtc()),
+          updatedAt: Value(now.toUtc()),
+          deviceId: Value(settings.installId),
+        ),
+      );
+      return diff;
+    });
+  }
 }
 
 final accountsRepositoryProvider = Provider<AccountsRepository>(
-  (ref) => AccountsRepository(ref.watch(accountsDaoProvider), ref.watch(settingsDaoProvider)),
+  (ref) => AccountsRepository(
+    ref.watch(accountsDaoProvider),
+    ref.watch(settingsDaoProvider),
+    ref.watch(transactionsDaoProvider),
+  ),
 );

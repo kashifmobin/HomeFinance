@@ -33,7 +33,7 @@ void main() {
     db = openTestDatabase();
     await insertProfile(db, 'p-1');
     await db.settingsDao.setCurrentProfile('p-1');
-    repo = AccountsRepository(db.accountsDao, db.settingsDao, clock: () => now);
+    repo = AccountsRepository(db.accountsDao, db.settingsDao, db.transactionsDao, clock: () => now);
   });
   tearDown(() => db.close());
 

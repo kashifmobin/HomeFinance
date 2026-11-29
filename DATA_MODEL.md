@@ -164,6 +164,7 @@ create table accounts (
   opening_balance bigint not null default 0,       -- minor units; may be negative (card in debt)
   held_by uuid references profiles(id),            -- parent holds a child's money
   archived_at timestamptz,
+  reconciled_at timestamptz,                       -- last balance check, adjusted or not (ACC-03, FAST-12)
   created_at timestamptz default now(), updated_at timestamptz default now(),
   deleted_at timestamptz, device_id text, version int default 1
 );

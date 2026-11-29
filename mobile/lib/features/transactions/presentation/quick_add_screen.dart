@@ -223,6 +223,38 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
     }
   }
 
+  /// "Same as yesterday" (FAST-12): all of yesterday's expenses ticked; untick any, then add.
+  Future<void> _sameAsYesterday(List<TransactionRow> yesterday) async {
+    final l10n = AppLocalizations.of(context);
+    final picked = await showModalBottomSheet<List<TransactionRow>>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => _YesterdaySheet(entries: yesterday),
+    );
+    if (picked == null || picked.isEmpty || !mounted) return;
+    setState(() => _saving = true);
+    final repo = ref.read(transactionsRepositoryProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final ids = await repo.repeatMany(picked, day: _today());
+      if (!mounted) return;
+      context.pop();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.sameAsYesterdayAdded(ids.length)),
+          action: SnackBarAction(label: l10n.entryUndo, onPressed: () => repo.deleteMany(ids)),
+        ),
+      );
+    } on EntrySaveException {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = l10n.entryErrorAccountMissing;
+      });
+    }
+  }
+
   void _moreDetails() => context.pushReplacement(
     AppRoutes.entryNew,
     extra: EntryPrefill(
@@ -314,6 +346,12 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
     }
 
     final favourites = ref.watch(repeatSuggestionsProvider(_type)).value ?? const [];
+    final yesterday = _type == EntryType.expense
+        ? ref
+                  .watch(_yesterdayProvider(isoDate(_today().subtract(const Duration(days: 1)))))
+                  .value ??
+              const <TransactionRow>[]
+        : const <TransactionRow>[];
     final fmt = MoneyFormatter(locale);
     final canSave = _loaded && !_saving && AmountKeypad.value(_text, _currency) != null;
     final display = _display(locale);
@@ -343,17 +381,6 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                     showSelectedIcon: false,
                     onSelectionChanged: (s) => _switchType(s.single),
                   ),
-                  const SizedBox(height: AppSpace.s4),
-                  TextField(
-                    controller: _line,
-                    onChanged: _onLine,
-                    textInputAction: TextInputAction.done,
-                    decoration: InputDecoration(
-                      labelText: l10n.quickAddLineLabel,
-                      hintText: l10n.quickAddLineHint,
-                      prefixIcon: const Icon(Icons.short_text),
-                    ),
-                  ),
                   if (favourites.isNotEmpty) ...[
                     const SizedBox(height: AppSpace.s4),
                     Text(
@@ -374,6 +401,28 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                       ],
                     ),
                   ],
+                  if (yesterday.isNotEmpty) ...[
+                    const SizedBox(height: AppSpace.s2),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: ActionChip(
+                        avatar: const Icon(Icons.content_copy),
+                        label: Text(l10n.sameAsYesterday),
+                        onPressed: _saving ? null : () => _sameAsYesterday(yesterday),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpace.s4),
+                  TextField(
+                    controller: _line,
+                    onChanged: _onLine,
+                    textInputAction: TextInputAction.done,
+                    decoration: InputDecoration(
+                      labelText: l10n.quickAddLineLabel,
+                      hintText: l10n.quickAddLineHint,
+                      prefixIcon: const Icon(Icons.short_text),
+                    ),
+                  ),
                   const SizedBox(height: AppSpace.s4),
                   Semantics(
                     liveRegion: true,
@@ -489,6 +538,111 @@ class _FavouriteChip extends ConsumerWidget {
         avatar: const Icon(Icons.replay),
         label: Text(l10n.quickAddFavourite(label, amount)),
         onPressed: onTap,
+      ),
+    );
+  }
+}
+
+/// The profile's expenses on a given day (`YYYY-MM-DD`).
+final _yesterdayProvider = FutureProvider.autoDispose.family<List<TransactionRow>, String>((
+  ref,
+  day,
+) {
+  final profileId = ref.watch(currentProfileIdProvider);
+  if (profileId == null) return const [];
+  return ref.watch(transactionsDaoProvider).entriesOn(profileId, day, TxnType.expense);
+});
+
+class _YesterdaySheet extends StatefulWidget {
+  const _YesterdaySheet({required this.entries});
+
+  final List<TransactionRow> entries;
+
+  @override
+  State<_YesterdaySheet> createState() => _YesterdaySheetState();
+}
+
+class _YesterdaySheetState extends State<_YesterdaySheet> {
+  late final Set<String> _ticked = {for (final e in widget.entries) e.id};
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = AppColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final fmt = MoneyFormatter(Localizations.localeOf(context).languageCode);
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.gutterMobile),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.sameAsYesterdayTitle, style: text.titleLarge),
+                const SizedBox(height: AppSpace.s1),
+                Text(
+                  l10n.sameAsYesterdayBody,
+                  style: text.bodyMedium?.copyWith(color: colors.inkMuted),
+                ),
+              ],
+            ),
+          ),
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                for (final e in widget.entries)
+                  Consumer(
+                    builder: (context, ref, _) {
+                      final categoryId = e.categoryId;
+                      final category = categoryId == null
+                          ? null
+                          : ref.watch(_categoryProvider(categoryId)).value;
+                      final note = e.note?.trim();
+                      final label = note != null && note.isNotEmpty
+                          ? note
+                          : (category == null
+                                ? l10n.entryUncategorized
+                                : categoryLabel(l10n, category));
+                      final amount = fmt.format(
+                        Money.minor(e.amount, Currency.tryFromCode(e.currency) ?? Currency.pkr),
+                        hideZeroFraction: true,
+                      );
+                      return CheckboxListTile(
+                        value: _ticked.contains(e.id),
+                        onChanged: (on) =>
+                            setState(() => on ?? false ? _ticked.add(e.id) : _ticked.remove(e.id)),
+                        title: Text(label),
+                        secondary: Text(amount, style: text.titleMedium),
+                      );
+                    },
+                  ),
+              ],
+            ),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.all(AppSpace.gutterMobile),
+              child: FilledButton(
+                onPressed: _ticked.isEmpty
+                    ? null
+                    : () => Navigator.of(context).pop([
+                        for (final e in widget.entries)
+                          if (_ticked.contains(e.id)) e,
+                      ]),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(AppSize.minTapTarget),
+                ),
+                child: Text(l10n.sameAsYesterdayAdd(_ticked.length)),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

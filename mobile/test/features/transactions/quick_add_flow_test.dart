@@ -198,6 +198,8 @@ void main() {
     await settle(tester);
     expect(find.text('Your usual'), findsOneWidget);
     await checkGuidelines(tester);
+    await tester.ensureVisible(find.text('Chai Rs 150'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Chai Rs 150'));
     taps++;
     await settle(tester);

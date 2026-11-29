@@ -240,6 +240,20 @@ LIMIT ?4""",
     return [for (final r in rows) r.read<String>('method_label')];
   }
 
+  /// The profile's live entries of [type] on [day] (`YYYY-MM-DD`), in the order they were
+  /// entered ("same as yesterday", FAST-12).
+  Future<List<TransactionRow>> entriesOn(String profileId, String day, TxnType type) =>
+      (select(transactions)
+            ..where(
+              (t) =>
+                  t.profileId.equals(profileId) &
+                  t.deletedAt.isNull() &
+                  t.occurredOn.equals(day) &
+                  t.type.equalsValue(type),
+            )
+            ..orderBy([(t) => OrderingTerm.asc(t.createdAt), (t) => OrderingTerm.asc(t.id)]))
+          .get();
+
   /// Soft-deletes a transaction (TXN-06). Returns false if it was missing or already deleted.
   Future<bool> softDelete(String id, {required DateTime at}) async {
     final n = await customUpdate(

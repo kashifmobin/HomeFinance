@@ -1298,6 +1298,15 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, AccountRow>
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _reconciledAtMeta = const VerificationMeta('reconciledAt');
+  @override
+  late final GeneratedColumn<DateTime> reconciledAt = GeneratedColumn<DateTime>(
+    'reconciled_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
@@ -1366,6 +1375,7 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, AccountRow>
     openingBalance,
     heldBy,
     archivedAt,
+    reconciledAt,
     createdAt,
     updatedAt,
     deletedAt,
@@ -1437,6 +1447,12 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, AccountRow>
       context.handle(
         _archivedAtMeta,
         archivedAt.isAcceptableOrUnknown(data['archived_at']!, _archivedAtMeta),
+      );
+    }
+    if (data.containsKey('reconciled_at')) {
+      context.handle(
+        _reconciledAtMeta,
+        reconciledAt.isAcceptableOrUnknown(data['reconciled_at']!, _reconciledAtMeta),
       );
     }
     if (data.containsKey('created_at')) {
@@ -1522,6 +1538,10 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, AccountRow>
         DriftSqlType.dateTime,
         data['${effectivePrefix}archived_at'],
       ),
+      reconciledAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}reconciled_at'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -1580,6 +1600,10 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
   /// A parent holding a child's money (Phase 3).
   final String? heldBy;
   final DateTime? archivedAt;
+
+  /// When the person last checked this balance against reality (ACC-03), whether or not it
+  /// needed an adjustment. Drives the "Still right?" reminder (FAST-12). v5.
+  final DateTime? reconciledAt;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -1598,6 +1622,7 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     required this.openingBalance,
     this.heldBy,
     this.archivedAt,
+    this.reconciledAt,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -1631,6 +1656,9 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     if (!nullToAbsent || archivedAt != null) {
       map['archived_at'] = Variable<DateTime>(archivedAt);
     }
+    if (!nullToAbsent || reconciledAt != null) {
+      map['reconciled_at'] = Variable<DateTime>(reconciledAt);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -1659,6 +1687,9 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       openingBalance: Value(openingBalance),
       heldBy: heldBy == null && nullToAbsent ? const Value.absent() : Value(heldBy),
       archivedAt: archivedAt == null && nullToAbsent ? const Value.absent() : Value(archivedAt),
+      reconciledAt: reconciledAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reconciledAt),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent ? const Value.absent() : Value(deletedAt),
@@ -1682,6 +1713,7 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       openingBalance: serializer.fromJson<int>(json['openingBalance']),
       heldBy: serializer.fromJson<String?>(json['heldBy']),
       archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
+      reconciledAt: serializer.fromJson<DateTime?>(json['reconciledAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -1705,6 +1737,7 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       'openingBalance': serializer.toJson<int>(openingBalance),
       'heldBy': serializer.toJson<String?>(heldBy),
       'archivedAt': serializer.toJson<DateTime?>(archivedAt),
+      'reconciledAt': serializer.toJson<DateTime?>(reconciledAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -1726,6 +1759,7 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     int? openingBalance,
     Value<String?> heldBy = const Value.absent(),
     Value<DateTime?> archivedAt = const Value.absent(),
+    Value<DateTime?> reconciledAt = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
@@ -1744,6 +1778,7 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     openingBalance: openingBalance ?? this.openingBalance,
     heldBy: heldBy.present ? heldBy.value : this.heldBy,
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
+    reconciledAt: reconciledAt.present ? reconciledAt.value : this.reconciledAt,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -1764,6 +1799,7 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       openingBalance: data.openingBalance.present ? data.openingBalance.value : this.openingBalance,
       heldBy: data.heldBy.present ? data.heldBy.value : this.heldBy,
       archivedAt: data.archivedAt.present ? data.archivedAt.value : this.archivedAt,
+      reconciledAt: data.reconciledAt.present ? data.reconciledAt.value : this.reconciledAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -1787,6 +1823,7 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
           ..write('openingBalance: $openingBalance, ')
           ..write('heldBy: $heldBy, ')
           ..write('archivedAt: $archivedAt, ')
+          ..write('reconciledAt: $reconciledAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -1810,6 +1847,7 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     openingBalance,
     heldBy,
     archivedAt,
+    reconciledAt,
     createdAt,
     updatedAt,
     deletedAt,
@@ -1832,6 +1870,7 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
           other.openingBalance == this.openingBalance &&
           other.heldBy == this.heldBy &&
           other.archivedAt == this.archivedAt &&
+          other.reconciledAt == this.reconciledAt &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
@@ -1852,6 +1891,7 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
   final Value<int> openingBalance;
   final Value<String?> heldBy;
   final Value<DateTime?> archivedAt;
+  final Value<DateTime?> reconciledAt;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
@@ -1871,6 +1911,7 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     this.openingBalance = const Value.absent(),
     this.heldBy = const Value.absent(),
     this.archivedAt = const Value.absent(),
+    this.reconciledAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -1891,6 +1932,7 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     this.openingBalance = const Value.absent(),
     this.heldBy = const Value.absent(),
     this.archivedAt = const Value.absent(),
+    this.reconciledAt = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.deletedAt = const Value.absent(),
@@ -1916,6 +1958,7 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     Expression<int>? openingBalance,
     Expression<String>? heldBy,
     Expression<DateTime>? archivedAt,
+    Expression<DateTime>? reconciledAt,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
@@ -1936,6 +1979,7 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
       if (openingBalance != null) 'opening_balance': openingBalance,
       if (heldBy != null) 'held_by': heldBy,
       if (archivedAt != null) 'archived_at': archivedAt,
+      if (reconciledAt != null) 'reconciled_at': reconciledAt,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -1958,6 +2002,7 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     Value<int>? openingBalance,
     Value<String?>? heldBy,
     Value<DateTime?>? archivedAt,
+    Value<DateTime?>? reconciledAt,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
@@ -1978,6 +2023,7 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
       openingBalance: openingBalance ?? this.openingBalance,
       heldBy: heldBy ?? this.heldBy,
       archivedAt: archivedAt ?? this.archivedAt,
+      reconciledAt: reconciledAt ?? this.reconciledAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -2024,6 +2070,9 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     if (archivedAt.present) {
       map['archived_at'] = Variable<DateTime>(archivedAt.value);
     }
+    if (reconciledAt.present) {
+      map['reconciled_at'] = Variable<DateTime>(reconciledAt.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -2062,6 +2111,7 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
           ..write('openingBalance: $openingBalance, ')
           ..write('heldBy: $heldBy, ')
           ..write('archivedAt: $archivedAt, ')
+          ..write('reconciledAt: $reconciledAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -6250,6 +6300,7 @@ typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
   Value<int> openingBalance,
   Value<String?> heldBy,
   Value<DateTime?> archivedAt,
+  Value<DateTime?> reconciledAt,
   required DateTime createdAt,
   required DateTime updatedAt,
   Value<DateTime?> deletedAt,
@@ -6270,6 +6321,7 @@ typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
   Value<int> openingBalance,
   Value<String?> heldBy,
   Value<DateTime?> archivedAt,
+  Value<DateTime?> reconciledAt,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<DateTime?> deletedAt,
@@ -6384,6 +6436,9 @@ class $$AccountsTableFilterComposer extends Composer<_$AppDatabase, $AccountsTab
 
   ColumnFilters<DateTime> get archivedAt =>
       $composableBuilder(column: $table.archivedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get reconciledAt =>
+      $composableBuilder(column: $table.reconciledAt, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
@@ -6515,6 +6570,9 @@ class $$AccountsTableOrderingComposer extends Composer<_$AppDatabase, $AccountsT
   ColumnOrderings<DateTime> get archivedAt =>
       $composableBuilder(column: $table.archivedAt, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<DateTime> get reconciledAt =>
+      $composableBuilder(column: $table.reconciledAt, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
@@ -6604,6 +6662,9 @@ class $$AccountsTableAnnotationComposer extends Composer<_$AppDatabase, $Account
 
   GeneratedColumn<DateTime> get archivedAt =>
       $composableBuilder(column: $table.archivedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get reconciledAt =>
+      $composableBuilder(column: $table.reconciledAt, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -6742,6 +6803,7 @@ class $$AccountsTableTableManager
                 Value<int> openingBalance = const Value.absent(),
                 Value<String?> heldBy = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
+                Value<DateTime?> reconciledAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -6761,6 +6823,7 @@ class $$AccountsTableTableManager
                 openingBalance: openingBalance,
                 heldBy: heldBy,
                 archivedAt: archivedAt,
+                reconciledAt: reconciledAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -6782,6 +6845,7 @@ class $$AccountsTableTableManager
                 Value<int> openingBalance = const Value.absent(),
                 Value<String?> heldBy = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
+                Value<DateTime?> reconciledAt = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -6801,6 +6865,7 @@ class $$AccountsTableTableManager
                 openingBalance: openingBalance,
                 heldBy: heldBy,
                 archivedAt: archivedAt,
+                reconciledAt: reconciledAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,

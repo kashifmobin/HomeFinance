@@ -110,6 +110,23 @@ class TransactionsRepository {
     );
   }
 
+  /// Copies several entries to [day] at once ("same as yesterday"), all or none.
+  Future<List<String>> repeatMany(List<TransactionRow> templates, {required DateTime day}) =>
+      _transactions.transaction(() async {
+        final ids = <String>[];
+        for (final t in templates) {
+          ids.add(await repeat(t, day: day));
+        }
+        return ids;
+      });
+
+  /// Undoes [repeatMany].
+  Future<void> deleteMany(List<String> ids) => _transactions.transaction(() async {
+    for (final id in ids) {
+      await delete(id);
+    }
+  });
+
   /// Edits an entry (TXN-06): same checks as [create], bumps `version`.
   Future<void> update(String id, EntryInput input) async {
     final current = await _transactions.findById(id);

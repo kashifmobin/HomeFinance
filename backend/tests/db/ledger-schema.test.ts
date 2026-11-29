@@ -229,3 +229,14 @@ describe('payment methods', () => {
     await expect(txn({ method: 'other', methodLabel: 'x'.repeat(41) })).rejects.toThrow();
   });
 });
+
+describe('account balance checks', () => {
+  it('store reconciled_at and bump server_seq', async () => {
+    const before = await db.account.findUniqueOrThrow({ where: { id: cash } });
+    expect(before.reconciledAt).toBeNull();
+    const at = new Date('2026-11-29T10:00:00Z');
+    const after = await db.account.update({ where: { id: cash }, data: { reconciledAt: at } });
+    expect(after.reconciledAt).toEqual(at);
+    expect(after.serverSeq > before.serverSeq).toBe(true);
+  });
+});

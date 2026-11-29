@@ -34,6 +34,10 @@ class Accounts extends Table {
   TextColumn get heldBy => text().nullable().references(Profiles, #id)();
   DateTimeColumn get archivedAt => dateTime().nullable()();
 
+  /// When the person last checked this balance against reality (ACC-03), whether or not it
+  /// needed an adjustment. Drives the "Still right?" reminder (FAST-12). v5.
+  DateTimeColumn get reconciledAt => dateTime().nullable()();
+
   // Sync columns (DATA_MODEL.md).
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();

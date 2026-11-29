@@ -689,4 +689,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickAddLineLabel => 'Type an entry';
+
+  @override
+  String get reconcileCardTitle => 'Is this still right?';
+
+  @override
+  String reconcileCardBody(String account, String amount) {
+    return 'Your $account in the app is $amount.';
+  }
+
+  @override
+  String get reconcileYes => 'Yes, it\'s right';
+
+  @override
+  String get reconcileFix => 'No, fix it';
+
+  @override
+  String get reconcileTitle => 'Check balance';
+
+  @override
+  String reconcileInApp(String amount) {
+    return 'In the app: $amount';
+  }
+
+  @override
+  String get reconcileActualLabel => 'Actual balance now';
+
+  @override
+  String get reconcileHelp =>
+      'If it differs, one adjustment is added for the difference. Your past entries stay as they are.';
+
+  @override
+  String get reconcileSave => 'Save balance';
+
+  @override
+  String get reconcileConfirmed => 'Balance confirmed';
+
+  @override
+  String reconcileAdjusted(String amount) {
+    return 'Balance adjusted by $amount';
+  }
+
+  @override
+  String get activityAdjustment => 'Balance adjustment';
+
+  @override
+  String get activityDeleteAdjustment => 'Delete this adjustment';
+
+  @override
+  String get sameAsYesterday => 'Same as yesterday';
+
+  @override
+  String get sameAsYesterdayTitle => 'Yesterday\'s expenses';
+
+  @override
+  String get sameAsYesterdayBody => 'Untick any you don\'t want to add for today.';
+
+  @override
+  String sameAsYesterdayAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count entries',
+      one: 'Add 1 entry',
+      zero: 'Nothing to add',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sameAsYesterdayAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries added',
+      one: '1 entry added',
+    );
+    return '$_temp0';
+  }
 }

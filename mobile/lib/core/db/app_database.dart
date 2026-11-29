@@ -26,7 +26,7 @@ part 'app_database.g.dart';
 /// `fromNToN+1` step to [migration].
 ///
 /// History: v1 profiles + app_settings (Phase 0). v2 accounts, categories (with the default
-/// set), transactions (Phase 1). v3 transaction_tags (Phase 1). v4 transactions.method_label (Phase 1).
+/// set), transactions (Phase 1). v3 transaction_tags (Phase 1). v4 transactions.method_label (Phase 1). v5 accounts.reconciled_at (Phase 1).
 @DriftDatabase(
   tables: [Profiles, AppSettings, Accounts, Categories, Transactions, TransactionTags],
   daos: [ProfilesDao, SettingsDao, AccountsDao, CategoriesDao, TransactionsDao],
@@ -40,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
   final DateTime Function() _clock;
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -89,6 +89,9 @@ class AppDatabase extends _$AppDatabase {
             },
             from3To4: (m, schema) async {
               await m.addColumn(schema.transactions, schema.transactions.methodLabel);
+            },
+            from4To5: (m, schema) async {
+              await m.addColumn(schema.accounts, schema.accounts.reconciledAt);
             },
           ),
         ),

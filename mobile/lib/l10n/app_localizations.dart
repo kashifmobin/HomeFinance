@@ -1190,6 +1190,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type an entry'**
   String get quickAddLineLabel;
+
+  /// Reminder card asking to check a balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this still right?'**
+  String get reconcileCardTitle;
+
+  /// Reminder card body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {account} in the app is {amount}.'**
+  String reconcileCardBody(String account, String amount);
+
+  /// Confirms the balance without changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, it\'s right'**
+  String get reconcileYes;
+
+  /// Opens the balance check to enter the real amount.
+  ///
+  /// In en, this message translates to:
+  /// **'No, fix it'**
+  String get reconcileFix;
+
+  /// Title and button for checking an account balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Check balance'**
+  String get reconcileTitle;
+
+  /// The balance the app has.
+  ///
+  /// In en, this message translates to:
+  /// **'In the app: {amount}'**
+  String reconcileInApp(String amount);
+
+  /// Field for the real balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual balance now'**
+  String get reconcileActualLabel;
+
+  /// Explains what saving a balance check does.
+  ///
+  /// In en, this message translates to:
+  /// **'If it differs, one adjustment is added for the difference. Your past entries stay as they are.'**
+  String get reconcileHelp;
+
+  /// Saves the balance check.
+  ///
+  /// In en, this message translates to:
+  /// **'Save balance'**
+  String get reconcileSave;
+
+  /// Snackbar when the balance was already right.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance confirmed'**
+  String get reconcileConfirmed;
+
+  /// Snackbar after an adjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance adjusted by {amount}'**
+  String reconcileAdjusted(String amount);
+
+  /// Title of an adjustment entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance adjustment'**
+  String get activityAdjustment;
+
+  /// Action on an adjustment entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this adjustment'**
+  String get activityDeleteAdjustment;
+
+  /// Quick add chip that copies yesterday's expenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as yesterday'**
+  String get sameAsYesterday;
+
+  /// Sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday\'s expenses'**
+  String get sameAsYesterdayTitle;
+
+  /// Sheet help text.
+  ///
+  /// In en, this message translates to:
+  /// **'Untick any you don\'t want to add for today.'**
+  String get sameAsYesterdayBody;
+
+  /// Button that adds the ticked entries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing to add} =1{Add 1 entry} other{Add {count} entries}}'**
+  String sameAsYesterdayAdd(int count);
+
+  /// Snackbar after adding them.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry added} other{{count} entries added}}'**
+  String sameAsYesterdayAdded(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

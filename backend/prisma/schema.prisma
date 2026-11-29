@@ -254,6 +254,8 @@ model Account {
   openingBalance BigInt      @default(0) @map("opening_balance")
   heldBy         String?     @map("held_by") @db.Uuid
   archivedAt     DateTime?   @map("archived_at") @db.Timestamptz(6)
+  /// Last balance check by the person (ACC-03), with or without an adjustment
+  reconciledAt   DateTime?   @map("reconciled_at") @db.Timestamptz(6)
   createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime    @default(now()) @map("updated_at") @db.Timestamptz(6)
   deletedAt      DateTime?   @map("deleted_at") @db.Timestamptz(6)

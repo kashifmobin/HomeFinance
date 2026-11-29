@@ -687,4 +687,82 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get quickAddLineLabel => 'اندراج لکھیں';
+
+  @override
+  String get reconcileCardTitle => 'کیا یہ اب بھی درست ہے؟';
+
+  @override
+  String reconcileCardBody(String account, String amount) {
+    return 'ایپ میں آپ کے $account میں $amount ہیں۔';
+  }
+
+  @override
+  String get reconcileYes => 'جی، درست ہے';
+
+  @override
+  String get reconcileFix => 'نہیں، درست کریں';
+
+  @override
+  String get reconcileTitle => 'بیلنس چیک کریں';
+
+  @override
+  String reconcileInApp(String amount) {
+    return 'ایپ میں: $amount';
+  }
+
+  @override
+  String get reconcileActualLabel => 'اس وقت اصل بیلنس';
+
+  @override
+  String get reconcileHelp =>
+      'اگر فرق ہو تو اس فرق کے لیے ایک ایڈجسٹمنٹ شامل کی جائے گی۔ آپ کے پچھلے اندراج ویسے ہی رہیں گے۔';
+
+  @override
+  String get reconcileSave => 'بیلنس محفوظ کریں';
+
+  @override
+  String get reconcileConfirmed => 'بیلنس کی تصدیق ہو گئی';
+
+  @override
+  String reconcileAdjusted(String amount) {
+    return 'بیلنس میں $amount کی تبدیلی کی گئی';
+  }
+
+  @override
+  String get activityAdjustment => 'بیلنس ایڈجسٹمنٹ';
+
+  @override
+  String get activityDeleteAdjustment => 'یہ ایڈجسٹمنٹ حذف کریں';
+
+  @override
+  String get sameAsYesterday => 'کل جیسا';
+
+  @override
+  String get sameAsYesterdayTitle => 'کل کے خرچ';
+
+  @override
+  String get sameAsYesterdayBody => 'جو آج شامل نہیں کرنے، ان سے نشان ہٹا دیں۔';
+
+  @override
+  String sameAsYesterdayAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count اندراج شامل کریں',
+      one: '1 اندراج شامل کریں',
+      zero: 'شامل کرنے کو کچھ نہیں',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sameAsYesterdayAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count اندراج شامل ہو گئے',
+      one: '1 اندراج شامل ہو گیا',
+    );
+    return '$_temp0';
+  }
 }
