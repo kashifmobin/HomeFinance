@@ -4,6 +4,7 @@ import 'app_database.dart';
 import 'daos/accounts_dao.dart';
 import 'daos/budgets_dao.dart';
 import 'daos/categories_dao.dart';
+import 'daos/insights_dao.dart';
 import 'daos/profiles_dao.dart';
 import 'daos/settings_dao.dart';
 import 'daos/transactions_dao.dart';
@@ -28,6 +29,10 @@ final accountsDaoProvider = Provider<AccountsDao>(
 );
 
 final budgetsDaoProvider = Provider<BudgetsDao>((ref) => ref.watch(appDatabaseProvider).budgetsDao);
+
+final insightsDaoProvider = Provider<InsightsDao>(
+  (ref) => ref.watch(appDatabaseProvider).insightsDao,
+);
 
 final categoriesDaoProvider = Provider<CategoriesDao>(
   (ref) => ref.watch(appDatabaseProvider).categoriesDao,

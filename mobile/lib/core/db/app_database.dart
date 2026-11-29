@@ -6,6 +6,7 @@ import 'app_database.steps.dart';
 import 'daos/accounts_dao.dart';
 import 'daos/budgets_dao.dart';
 import 'daos/categories_dao.dart';
+import 'daos/insights_dao.dart';
 import 'daos/profiles_dao.dart';
 import 'daos/settings_dao.dart';
 import 'daos/transactions_dao.dart';
@@ -31,7 +32,15 @@ part 'app_database.g.dart';
 /// set), transactions (Phase 1). v3 transaction_tags (Phase 1). v4 transactions.method_label (Phase 1). v5 accounts.reconciled_at (Phase 1). v6 budgets (Phase 1).
 @DriftDatabase(
   tables: [Profiles, AppSettings, Accounts, Categories, Transactions, TransactionTags, Budgets],
-  daos: [ProfilesDao, SettingsDao, AccountsDao, CategoriesDao, TransactionsDao, BudgetsDao],
+  daos: [
+    ProfilesDao,
+    SettingsDao,
+    AccountsDao,
+    CategoriesDao,
+    TransactionsDao,
+    BudgetsDao,
+    InsightsDao,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now;

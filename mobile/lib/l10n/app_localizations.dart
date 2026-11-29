@@ -1472,6 +1472,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open accounts'**
   String get homeOpenAccounts;
+
+  /// Home menu item that opens Insights.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get homeMenuInsights;
+
+  /// Title of the Insights screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get insightsTitle;
+
+  /// Period length choice.
+  ///
+  /// In en, this message translates to:
+  /// **'{span, select, week{Week} month{Month} quarter{Quarter} year{Year} other{Period}}'**
+  String insightsSpan(String span);
+
+  /// Button: show the previous period.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous period'**
+  String get insightsPrevious;
+
+  /// Button: show the next period.
+  ///
+  /// In en, this message translates to:
+  /// **'Next period'**
+  String get insightsNext;
+
+  /// Shown when a period has no expenses.
+  ///
+  /// In en, this message translates to:
+  /// **'No spending in this period'**
+  String get insightsEmpty;
+
+  /// Card: spent vs saved vs given.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent, saved and given'**
+  String get insightsSplitTitle;
+
+  /// Purpose names in Insights.
+  ///
+  /// In en, this message translates to:
+  /// **'{purpose, select, spend{Spent} save{Saved} give{Given} other{Spent}}'**
+  String insightsPurpose(String purpose);
+
+  /// Smaller categories folded together.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get insightsOther;
+
+  /// Card: top places and notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Where money goes most often'**
+  String get insightsTopPlaces;
+
+  /// Rank by amount.
+  ///
+  /// In en, this message translates to:
+  /// **'By amount'**
+  String get insightsByAmount;
+
+  /// Rank by number of entries.
+  ///
+  /// In en, this message translates to:
+  /// **'By how often'**
+  String get insightsByCount;
+
+  /// How many entries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 time} other{{count} times}}'**
+  String insightsTimes(int count);
+
+  /// Card: income vs expense over time.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in and out'**
+  String get insightsTrend;
+
+  /// Screen-reader label of a trend group.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: in {income}, out {expense}'**
+  String insightsTrendSemantics(String label, String income, String expense);
+
+  /// Card: spending by payment method.
+  ///
+  /// In en, this message translates to:
+  /// **'By payment method'**
+  String get insightsByMethod;
+
+  /// Screen-reader label of a ranked row.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {amount}, {percent}%'**
+  String insightsRowSemantics(String name, String amount, int percent);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

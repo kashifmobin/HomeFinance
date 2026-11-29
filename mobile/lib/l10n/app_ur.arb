@@ -229,5 +229,22 @@
   "homeBudgetAlerts": "{count, plural, =1{1 زمرہ اپنے بجٹ کے قریب یا اس سے زیادہ ہے} other{{count} زمرے اپنے بجٹ کے قریب یا اس سے زیادہ ہیں}}",
   "homeRecent": "حالیہ",
   "homeSeeAll": "سب دیکھیں",
-  "homeOpenAccounts": "اکاؤنٹس کھولیں"
+  "homeOpenAccounts": "اکاؤنٹس کھولیں",
+  "homeMenuInsights": "تجزیہ",
+  "insightsTitle": "تجزیہ",
+  "insightsSpan": "{span, select, week{ہفتہ} month{مہینہ} quarter{سہ ماہی} year{سال} other{دورانیہ}}",
+  "insightsPrevious": "پچھلا دورانیہ",
+  "insightsNext": "اگلا دورانیہ",
+  "insightsEmpty": "اس دورانیے میں کوئی خرچ نہیں",
+  "insightsSplitTitle": "خرچ، بچت اور خیرات",
+  "insightsPurpose": "{purpose, select, spend{خرچ} save{بچت} give{خیرات} other{خرچ}}",
+  "insightsOther": "دیگر",
+  "insightsTopPlaces": "پیسہ زیادہ تر کہاں جاتا ہے",
+  "insightsByAmount": "رقم کے لحاظ سے",
+  "insightsByCount": "کتنی بار کے لحاظ سے",
+  "insightsTimes": "{count, plural, =1{1 بار} other{{count} بار}}",
+  "insightsTrend": "آمدنی اور خرچ",
+  "insightsTrendSemantics": "{label}: آمدنی {income}، خرچ {expense}",
+  "insightsByMethod": "ادائیگی کے طریقے کے لحاظ سے",
+  "insightsRowSemantics": "{name}، {amount}، {percent}%"
 }

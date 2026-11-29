@@ -878,4 +878,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeOpenAccounts => 'Open accounts';
+
+  @override
+  String get homeMenuInsights => 'Insights';
+
+  @override
+  String get insightsTitle => 'Insights';
+
+  @override
+  String insightsSpan(String span) {
+    String _temp0 = intl.Intl.selectLogic(span, {
+      'week': 'Week',
+      'month': 'Month',
+      'quarter': 'Quarter',
+      'year': 'Year',
+      'other': 'Period',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsPrevious => 'Previous period';
+
+  @override
+  String get insightsNext => 'Next period';
+
+  @override
+  String get insightsEmpty => 'No spending in this period';
+
+  @override
+  String get insightsSplitTitle => 'Spent, saved and given';
+
+  @override
+  String insightsPurpose(String purpose) {
+    String _temp0 = intl.Intl.selectLogic(purpose, {
+      'spend': 'Spent',
+      'save': 'Saved',
+      'give': 'Given',
+      'other': 'Spent',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsOther => 'Other';
+
+  @override
+  String get insightsTopPlaces => 'Where money goes most often';
+
+  @override
+  String get insightsByAmount => 'By amount';
+
+  @override
+  String get insightsByCount => 'By how often';
+
+  @override
+  String insightsTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      one: '1 time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsTrend => 'Money in and out';
+
+  @override
+  String insightsTrendSemantics(String label, String income, String expense) {
+    return '$label: in $income, out $expense';
+  }
+
+  @override
+  String get insightsByMethod => 'By payment method';
+
+  @override
+  String insightsRowSemantics(String name, String amount, int percent) {
+    return '$name, $amount, $percent%';
+  }
 }

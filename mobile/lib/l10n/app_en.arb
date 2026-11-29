@@ -1124,5 +1124,110 @@
   "homeOpenAccounts": "Open accounts",
   "@homeOpenAccounts": {
     "description": "Screen-reader hint on the total balance."
+  },
+  "homeMenuInsights": "Insights",
+  "@homeMenuInsights": {
+    "description": "Home menu item that opens Insights."
+  },
+  "insightsTitle": "Insights",
+  "@insightsTitle": {
+    "description": "Title of the Insights screen."
+  },
+  "insightsSpan": "{span, select, week{Week} month{Month} quarter{Quarter} year{Year} other{Period}}",
+  "@insightsSpan": {
+    "description": "Period length choice.",
+    "placeholders": {
+      "span": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsPrevious": "Previous period",
+  "@insightsPrevious": {
+    "description": "Button: show the previous period."
+  },
+  "insightsNext": "Next period",
+  "@insightsNext": {
+    "description": "Button: show the next period."
+  },
+  "insightsEmpty": "No spending in this period",
+  "@insightsEmpty": {
+    "description": "Shown when a period has no expenses."
+  },
+  "insightsSplitTitle": "Spent, saved and given",
+  "@insightsSplitTitle": {
+    "description": "Card: spent vs saved vs given."
+  },
+  "insightsPurpose": "{purpose, select, spend{Spent} save{Saved} give{Given} other{Spent}}",
+  "@insightsPurpose": {
+    "description": "Purpose names in Insights.",
+    "placeholders": {
+      "purpose": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsOther": "Other",
+  "@insightsOther": {
+    "description": "Smaller categories folded together."
+  },
+  "insightsTopPlaces": "Where money goes most often",
+  "@insightsTopPlaces": {
+    "description": "Card: top places and notes."
+  },
+  "insightsByAmount": "By amount",
+  "@insightsByAmount": {
+    "description": "Rank by amount."
+  },
+  "insightsByCount": "By how often",
+  "@insightsByCount": {
+    "description": "Rank by number of entries."
+  },
+  "insightsTimes": "{count, plural, =1{1 time} other{{count} times}}",
+  "@insightsTimes": {
+    "description": "How many entries.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsTrend": "Money in and out",
+  "@insightsTrend": {
+    "description": "Card: income vs expense over time."
+  },
+  "insightsTrendSemantics": "{label}: in {income}, out {expense}",
+  "@insightsTrendSemantics": {
+    "description": "Screen-reader label of a trend group.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      },
+      "expense": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsByMethod": "By payment method",
+  "@insightsByMethod": {
+    "description": "Card: spending by payment method."
+  },
+  "insightsRowSemantics": "{name}, {amount}, {percent}%",
+  "@insightsRowSemantics": {
+    "description": "Screen-reader label of a ranked row.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
   }
 }

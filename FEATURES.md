@@ -58,7 +58,7 @@ Each feature has an ID for tracking and for referencing in prompts to Claude (e.
 | ID | Feature | Pri | Acceptance |
 | --- | --- | --- | --- |
 | DASH-01 | Home: total balance, this month in/out, budget status, upcoming bills, goals progress | P0 | Loads from local DB instantly |
-| DASH-02 | Spending by category (donut) | P0 | Tap to drill down |
+| DASH-02 | Spending by category (ranked bars, top 7 + Other; a donut is harder to read and compare) | P0 | Tap to drill down |
 | DASH-03 | Where money goes most often (top merchants/notes/categories by count and amount) | P0 | Ranked list |
 | DASH-04 | Trend over time (daily/weekly/monthly) income vs expense | P0 | Bar/line |
 | DASH-05 | Spent vs Saved vs Given (charity) split | P0 | Percentages per period |

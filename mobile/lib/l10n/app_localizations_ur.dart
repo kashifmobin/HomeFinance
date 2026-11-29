@@ -876,4 +876,84 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get homeOpenAccounts => 'اکاؤنٹس کھولیں';
+
+  @override
+  String get homeMenuInsights => 'تجزیہ';
+
+  @override
+  String get insightsTitle => 'تجزیہ';
+
+  @override
+  String insightsSpan(String span) {
+    String _temp0 = intl.Intl.selectLogic(span, {
+      'week': 'ہفتہ',
+      'month': 'مہینہ',
+      'quarter': 'سہ ماہی',
+      'year': 'سال',
+      'other': 'دورانیہ',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsPrevious => 'پچھلا دورانیہ';
+
+  @override
+  String get insightsNext => 'اگلا دورانیہ';
+
+  @override
+  String get insightsEmpty => 'اس دورانیے میں کوئی خرچ نہیں';
+
+  @override
+  String get insightsSplitTitle => 'خرچ، بچت اور خیرات';
+
+  @override
+  String insightsPurpose(String purpose) {
+    String _temp0 = intl.Intl.selectLogic(purpose, {
+      'spend': 'خرچ',
+      'save': 'بچت',
+      'give': 'خیرات',
+      'other': 'خرچ',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsOther => 'دیگر';
+
+  @override
+  String get insightsTopPlaces => 'پیسہ زیادہ تر کہاں جاتا ہے';
+
+  @override
+  String get insightsByAmount => 'رقم کے لحاظ سے';
+
+  @override
+  String get insightsByCount => 'کتنی بار کے لحاظ سے';
+
+  @override
+  String insightsTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count بار',
+      one: '1 بار',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsTrend => 'آمدنی اور خرچ';
+
+  @override
+  String insightsTrendSemantics(String label, String income, String expense) {
+    return '$label: آمدنی $income، خرچ $expense';
+  }
+
+  @override
+  String get insightsByMethod => 'ادائیگی کے طریقے کے لحاظ سے';
+
+  @override
+  String insightsRowSemantics(String name, String amount, int percent) {
+    return '$name، $amount، $percent%';
+  }
 }

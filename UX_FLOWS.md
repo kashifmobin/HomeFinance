@@ -51,8 +51,8 @@ Family tab → Create family → Invite (link/phone) → pick role → or **Add 
 
 ## Flow 10 — Insights
 Insights → period selector (week/month/quarter/year/custom) → cards:
-- Spent vs Saved vs Given ring
-- Category donut (tap to see transactions)
+- Spent vs Saved vs Given split bar with amounts and percentages
+- Spending by category as ranked bars (tap to see those transactions)
 - Top places/notes by frequency and by amount
 - Trend bars income vs expense
 - By payment method

@@ -11,6 +11,7 @@ import '../features/auth/presentation/code_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/budgets/presentation/budgets_screen.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/insights/presentation/insights_screen.dart';
 import '../features/settings/presentation/language_screen.dart';
 import '../features/transactions/presentation/activity_screen.dart';
 import '../features/transactions/presentation/entry_screen.dart';
@@ -48,6 +49,9 @@ abstract final class AppRoutes {
 
   /// Monthly budgets (from Home until the dashboard arrives).
   static const budgets = '/budgets';
+
+  /// Charts and reports (from Home until the bottom bar arrives).
+  static const insights = '/insights';
 }
 
 /// Where the app should be for these settings, or null to stay at [location].
@@ -102,6 +106,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: AppRoutes.activity, builder: (context, state) => const ActivityScreen()),
       GoRoute(path: AppRoutes.budgets, builder: (context, state) => const BudgetsScreen()),
+      GoRoute(path: AppRoutes.insights, builder: (context, state) => const InsightsScreen()),
       GoRoute(
         path: AppRoutes.accounts,
         builder: (context, state) => const AccountsScreen(),
