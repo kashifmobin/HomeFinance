@@ -1,0 +1,88 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/db/app_database.dart';
+import '../core/db/db_providers.dart';
+import '../features/app_lock/presentation/app_lock_settings_screen.dart';
+import '../features/auth/presentation/code_screen.dart';
+import '../features/auth/presentation/sign_in_screen.dart';
+import '../features/home/presentation/home_screen.dart';
+import '../features/settings/presentation/language_screen.dart';
+
+abstract final class AppRoutes {
+  /// First run: pick a language before anything else (UX_FLOWS.md onboarding step 1).
+  static const welcome = '/welcome';
+  static const signIn = '/sign-in';
+
+  /// Enter the emailed code. The email address is passed as `extra`.
+  static const signInCode = '/sign-in/code';
+  static const home = '/';
+
+  /// Change language later (from Home or Sign in, until Settings exists).
+  static const language = '/language';
+
+  /// Turn the app lock on or off (from Home, until Settings exists).
+  static const appLock = '/app-lock';
+}
+
+/// Where the app should be for these settings, or null to stay at [location].
+/// First launch → language; signed out → sign in; signed in → never the sign-in screens.
+/// "Signed in" is local (`current_profile_id`), so a signed-in user opens the app offline.
+@visibleForTesting
+String? redirectFor(AppSettingsRow? row, String location) {
+  if (row == null) return null;
+  final atWelcome = location == AppRoutes.welcome;
+  final atSignIn = location.startsWith(AppRoutes.signIn);
+
+  if (row.locale == null && row.onboardingCompletedAt == null) {
+    return atWelcome ? null : AppRoutes.welcome;
+  }
+  final signedIn = row.currentProfileId != null;
+  if (!signedIn) {
+    return (atSignIn || location == AppRoutes.language) ? null : AppRoutes.signIn;
+  }
+  return (atWelcome || atSignIn) ? AppRoutes.home : null;
+}
+
+/// App routes. The rest of onboarding and the family-invite deep link come in later slices.
+final routerProvider = Provider<GoRouter>((ref) {
+  // Re-run redirects when settings change, without rebuilding the router.
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(appSettingsProvider, (_, _) => refresh.value++);
+
+  final router = GoRouter(
+    initialLocation: AppRoutes.home,
+    refreshListenable: refresh,
+    redirect: (context, state) =>
+        redirectFor(ref.read(appSettingsProvider).value, state.matchedLocation),
+    routes: [
+      GoRoute(path: AppRoutes.home, builder: (context, state) => const HomeScreen()),
+      GoRoute(
+        path: AppRoutes.welcome,
+        builder: (context, state) => const LanguageScreen(firstRun: true),
+      ),
+      GoRoute(
+        path: AppRoutes.language,
+        builder: (context, state) => const LanguageScreen(firstRun: false),
+      ),
+      GoRoute(path: AppRoutes.appLock, builder: (context, state) => const AppLockSettingsScreen()),
+      GoRoute(
+        path: AppRoutes.signIn,
+        builder: (context, state) => const SignInScreen(),
+        routes: [
+          GoRoute(
+            path: 'code',
+            redirect: (context, state) => state.extra is String ? null : AppRoutes.signIn,
+            builder: (context, state) => CodeScreen(email: state.extra! as String),
+          ),
+        ],
+      ),
+    ],
+  );
+  ref.onDispose(() {
+    router.dispose();
+    refresh.dispose();
+  });
+  return router;
+});

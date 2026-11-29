@@ -1,0 +1,86 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/router.dart';
+import '../../../app/theme/tokens/colors.dart';
+import '../../../app/theme/tokens/spacing.dart';
+import '../../../core/api/api_providers.dart';
+import '../../../l10n/app_localizations.dart';
+
+/// Home with no data yet (Phase 0 placeholder). Reads nothing from the network.
+class HomeScreen extends ConsumerWidget {
+  const HomeScreen({super.key});
+
+  Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.signOutConfirmTitle),
+        content: Text(l10n.signOutConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.signOutCancel),
+          ),
+          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l10n.signOut)),
+        ],
+      ),
+    );
+    // The router moves to Sign in once the local session is gone.
+    if (confirmed ?? false) await ref.read(authRepositoryProvider).signOut();
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final colors = AppColors.of(context);
+    final text = Theme.of(context).textTheme;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.homeTitle),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.translate),
+            tooltip: l10n.languageTooltip,
+            onPressed: () => context.push(AppRoutes.language),
+          ),
+          PopupMenuButton<void>(
+            tooltip: l10n.homeMenuTooltip,
+            itemBuilder: (context) => [
+              PopupMenuItem<void>(
+                onTap: () => context.push(AppRoutes.appLock),
+                child: Text(l10n.homeMenuAppLock),
+              ),
+              PopupMenuItem<void>(
+                onTap: () => _confirmSignOut(context, ref),
+                child: Text(l10n.signOut),
+              ),
+            ],
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.gutterMobile),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.homeEmptyTitle, style: text.titleLarge, textAlign: TextAlign.center),
+                const SizedBox(height: AppSpace.s2),
+                Text(
+                  l10n.homeEmptyBody,
+                  style: text.bodyLarge?.copyWith(color: colors.inkMuted),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

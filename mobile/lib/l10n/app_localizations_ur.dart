@@ -1,0 +1,244 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Urdu (`ur`).
+class AppLocalizationsUr extends AppLocalizations {
+  AppLocalizationsUr([String locale = 'ur']) : super(locale);
+
+  @override
+  String get appTitle => 'ہوم لیجر';
+
+  @override
+  String get homeTitle => 'ہوم';
+
+  @override
+  String get homeEmptyTitle => 'ابھی کوئی اندراج نہیں';
+
+  @override
+  String get homeEmptyBody => 'آپ کے اخراجات، بچت اور تحائف یہاں نظر آئیں گے۔';
+
+  @override
+  String get languageTitle => 'اپنی زبان منتخب کریں';
+
+  @override
+  String get languageChangeLater => 'آپ اسے بعد میں بدل سکتے ہیں۔';
+
+  @override
+  String get languageNameEnglish => 'English';
+
+  @override
+  String get languageNameUrdu => 'اردو';
+
+  @override
+  String get languageTooltip => 'زبان';
+
+  @override
+  String get signInTitle => 'ہوم لیجر میں سائن اِن کریں';
+
+  @override
+  String get signInBody =>
+      'ہم آپ کو 6 ہندسوں کا کوڈ ای میل کریں گے۔ نئے ہیں؟ اسی کوڈ سے آپ کا اکاؤنٹ بن جائے گا۔';
+
+  @override
+  String get signInEmailLabel => 'ای میل';
+
+  @override
+  String get signInEmailInvalid => 'ای میل ایڈریس درج کریں، جیسے name@example.com';
+
+  @override
+  String get signInSendCode => 'کوڈ بھیجیں';
+
+  @override
+  String get signInOr => 'یا';
+
+  @override
+  String get signInGoogle => 'Google کے ساتھ جاری رکھیں';
+
+  @override
+  String get codeTitle => 'کوڈ درج کریں';
+
+  @override
+  String codeBody(String email) {
+    return 'ہم نے 6 ہندسوں کا کوڈ $email پر بھیجا ہے۔ یہ 5 منٹ میں ختم ہو جائے گا۔';
+  }
+
+  @override
+  String get codeLabel => '6 ہندسوں کا کوڈ';
+
+  @override
+  String get codeIncomplete => 'پورے 6 ہندسے درج کریں۔';
+
+  @override
+  String get codeVerify => 'سائن اِن کریں';
+
+  @override
+  String codeResendIn(int seconds) {
+    return '$seconds سیکنڈ بعد نیا کوڈ منگوائیں';
+  }
+
+  @override
+  String get codeResend => 'نیا کوڈ منگوائیں';
+
+  @override
+  String get codeResent => 'نیا کوڈ بھیج دیا گیا۔ اپنی ای میل دیکھیں۔';
+
+  @override
+  String get codeChangeEmail => 'دوسری ای میل استعمال کریں';
+
+  @override
+  String get authErrorInvalidCode =>
+      'یہ کوڈ غلط ہے یا اس کی مدت ختم ہو گئی ہے۔ تازہ ترین ای میل دیکھیں یا نیا کوڈ منگوائیں۔';
+
+  @override
+  String get authErrorLocked => 'بہت زیادہ غلط کوڈ۔ سائن اِن 15 منٹ کے لیے روک دیا گیا ہے۔';
+
+  @override
+  String get authErrorTooMany => 'بہت زیادہ کوششیں۔ ایک منٹ رکیں، پھر دوبارہ کوشش کریں۔';
+
+  @override
+  String get authErrorEmailUnavailable => 'ہم ای میل نہیں بھیج سکے۔ چند منٹ بعد دوبارہ کوشش کریں۔';
+
+  @override
+  String get authErrorNetwork =>
+      'ہوم لیجر سے رابطہ نہیں ہو سکا۔ انٹرنیٹ کنکشن چیک کر کے دوبارہ کوشش کریں۔';
+
+  @override
+  String get authErrorGoogle =>
+      'Google سے سائن اِن نہیں ہو سکا۔ دوبارہ کوشش کریں یا ای میل استعمال کریں۔';
+
+  @override
+  String get authErrorUnknown => 'ہماری طرف سے کوئی مسئلہ ہوا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get homeMenuTooltip => 'مزید اختیارات';
+
+  @override
+  String get signOut => 'سائن آؤٹ کریں';
+
+  @override
+  String get signOutConfirmTitle => 'ہوم لیجر سے سائن آؤٹ کریں؟';
+
+  @override
+  String get signOutConfirmBody =>
+      'آپ کے اندراجات اسی فون پر رہیں گے۔ ایپ استعمال کرنے کے لیے دوبارہ سائن اِن کریں۔';
+
+  @override
+  String get signOutCancel => 'سائن اِن رہیں';
+
+  @override
+  String get homeMenuAppLock => 'ایپ لاک';
+
+  @override
+  String get appLockTitle => 'ایپ لاک';
+
+  @override
+  String get appLockIntro => 'ہوم لیجر کھولتے وقت، اور ایک منٹ بعد واپس آنے پر پن مانگیں۔';
+
+  @override
+  String get appLockSetPin => 'پن مقرر کریں';
+
+  @override
+  String get appLockNewPinLabel => 'نیا پن (4 سے 6 ہندسے)';
+
+  @override
+  String get appLockConfirmPinLabel => 'پن دوبارہ درج کریں';
+
+  @override
+  String get appLockPinInvalid => '4 سے 6 ہندسے استعمال کریں۔';
+
+  @override
+  String get appLockPinMismatch => 'دونوں پن ایک جیسے نہیں۔ نیا پن دوبارہ درج کریں۔';
+
+  @override
+  String get appLockNext => 'آگے';
+
+  @override
+  String get appLockTurnOn => 'ایپ لاک آن کریں';
+
+  @override
+  String get appLockOnStatus => 'ایپ لاک آن ہے';
+
+  @override
+  String get appLockBiometricSwitch => 'فنگر پرنٹ سے کھولیں';
+
+  @override
+  String get appLockBiometricUnavailable =>
+      'یہاں فنگر پرنٹ استعمال کرنے کے لیے پہلے فون کی سیٹنگز میں اسے سیٹ کریں۔';
+
+  @override
+  String get appLockTurnOff => 'ایپ لاک بند کریں';
+
+  @override
+  String get appLockTurnOffTitle => 'ایپ لاک بند کریں؟';
+
+  @override
+  String get appLockTurnOffBody => 'بند کرنے کے لیے اپنا پن درج کریں۔';
+
+  @override
+  String get appLockTurnOffConfirm => 'بند کریں';
+
+  @override
+  String get appLockKeepOn => 'آن رہنے دیں';
+
+  @override
+  String get appLockWrongPin => 'یہ پن غلط ہے۔';
+
+  @override
+  String get appLockTurnedOn => 'ایپ لاک آن ہو گیا۔';
+
+  @override
+  String get appLockTurnedOff => 'ایپ لاک بند ہو گیا۔';
+
+  @override
+  String get lockTitle => 'اپنا پن درج کریں';
+
+  @override
+  String get lockPinLabel => 'پن';
+
+  @override
+  String get lockUnlock => 'کھولیں';
+
+  @override
+  String get lockUseBiometric => 'فنگر پرنٹ استعمال کریں';
+
+  @override
+  String get lockBiometricReason => 'ہوم لیجر کھولیں';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'غلط پن۔ تھوڑی دیر رکنے سے پہلے $count کوششیں باقی ہیں۔',
+      one: 'غلط پن۔ تھوڑی دیر رکنے سے پہلے ایک کوشش باقی ہے۔',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    return 'بہت زیادہ غلط کوششیں۔ $seconds سیکنڈ بعد دوبارہ کوشش کریں۔';
+  }
+
+  @override
+  String lockWaitMinutes(int minutes) {
+    return 'بہت زیادہ غلط کوششیں۔ $minutes منٹ بعد دوبارہ کوشش کریں۔';
+  }
+
+  @override
+  String get lockForgotPin => 'پن بھول گئے؟';
+
+  @override
+  String get lockForgotTitle => 'پن دوبارہ بنانے کے لیے سائن آؤٹ کریں؟';
+
+  @override
+  String get lockForgotBody =>
+      'آپ ای میل یا Google سے دوبارہ سائن اِن کریں گے، پھر نیا پن مقرر کر سکیں گے۔ آپ کے اندراجات اسی فون پر رہیں گے۔';
+
+  @override
+  String get lockForgotCancel => 'واپس جائیں';
+}

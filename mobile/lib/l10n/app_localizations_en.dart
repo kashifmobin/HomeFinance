@@ -1,0 +1,246 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Home Ledger';
+
+  @override
+  String get homeTitle => 'Home';
+
+  @override
+  String get homeEmptyTitle => 'No entries yet';
+
+  @override
+  String get homeEmptyBody => 'Your spending, savings and gifts will show up here.';
+
+  @override
+  String get languageTitle => 'Choose your language';
+
+  @override
+  String get languageChangeLater => 'You can change this later.';
+
+  @override
+  String get languageNameEnglish => 'English';
+
+  @override
+  String get languageNameUrdu => 'اردو';
+
+  @override
+  String get languageTooltip => 'Language';
+
+  @override
+  String get signInTitle => 'Sign in to Home Ledger';
+
+  @override
+  String get signInBody =>
+      'We\'ll email you a 6-digit code. New here? The same code creates your account.';
+
+  @override
+  String get signInEmailLabel => 'Email';
+
+  @override
+  String get signInEmailInvalid => 'Enter an email address like name@example.com.';
+
+  @override
+  String get signInSendCode => 'Send code';
+
+  @override
+  String get signInOr => 'or';
+
+  @override
+  String get signInGoogle => 'Continue with Google';
+
+  @override
+  String get codeTitle => 'Enter the code';
+
+  @override
+  String codeBody(String email) {
+    return 'We sent a 6-digit code to $email. It expires in 5 minutes.';
+  }
+
+  @override
+  String get codeLabel => '6-digit code';
+
+  @override
+  String get codeIncomplete => 'Enter all 6 digits.';
+
+  @override
+  String get codeVerify => 'Sign in';
+
+  @override
+  String codeResendIn(int seconds) {
+    return 'Send a new code in $seconds s';
+  }
+
+  @override
+  String get codeResend => 'Send a new code';
+
+  @override
+  String get codeResent => 'New code sent. Check your email.';
+
+  @override
+  String get codeChangeEmail => 'Use a different email';
+
+  @override
+  String get authErrorInvalidCode =>
+      'That code is wrong or has expired. Check the latest email, or send a new code.';
+
+  @override
+  String get authErrorLocked => 'Too many wrong codes. Sign-in is paused for 15 minutes.';
+
+  @override
+  String get authErrorTooMany => 'Too many tries. Wait a minute, then try again.';
+
+  @override
+  String get authErrorEmailUnavailable =>
+      'We couldn\'t send the email. Try again in a few minutes.';
+
+  @override
+  String get authErrorNetwork =>
+      'Can\'t reach Home Ledger. Check your internet connection and try again.';
+
+  @override
+  String get authErrorGoogle =>
+      'Google sign-in didn\'t work. Try again, or use your email instead.';
+
+  @override
+  String get authErrorUnknown => 'Something went wrong on our side. Try again.';
+
+  @override
+  String get homeMenuTooltip => 'More options';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get signOutConfirmTitle => 'Sign out of Home Ledger?';
+
+  @override
+  String get signOutConfirmBody =>
+      'Your entries stay on this phone. Sign in again to keep using the app.';
+
+  @override
+  String get signOutCancel => 'Stay signed in';
+
+  @override
+  String get homeMenuAppLock => 'App lock';
+
+  @override
+  String get appLockTitle => 'App lock';
+
+  @override
+  String get appLockIntro =>
+      'Ask for a PIN when Home Ledger opens, and when you come back after a minute away.';
+
+  @override
+  String get appLockSetPin => 'Set a PIN';
+
+  @override
+  String get appLockNewPinLabel => 'New PIN (4 to 6 digits)';
+
+  @override
+  String get appLockConfirmPinLabel => 'Enter the PIN again';
+
+  @override
+  String get appLockPinInvalid => 'Use 4 to 6 digits.';
+
+  @override
+  String get appLockPinMismatch => 'The PINs don\'t match. Enter your new PIN again.';
+
+  @override
+  String get appLockNext => 'Next';
+
+  @override
+  String get appLockTurnOn => 'Turn on app lock';
+
+  @override
+  String get appLockOnStatus => 'App lock is on';
+
+  @override
+  String get appLockBiometricSwitch => 'Unlock with fingerprint';
+
+  @override
+  String get appLockBiometricUnavailable =>
+      'To use your fingerprint here, set it up in your phone\'s settings first.';
+
+  @override
+  String get appLockTurnOff => 'Turn off app lock';
+
+  @override
+  String get appLockTurnOffTitle => 'Turn off app lock?';
+
+  @override
+  String get appLockTurnOffBody => 'Enter your PIN to turn it off.';
+
+  @override
+  String get appLockTurnOffConfirm => 'Turn off';
+
+  @override
+  String get appLockKeepOn => 'Keep it on';
+
+  @override
+  String get appLockWrongPin => 'That PIN is wrong.';
+
+  @override
+  String get appLockTurnedOn => 'App lock is on.';
+
+  @override
+  String get appLockTurnedOff => 'App lock is off.';
+
+  @override
+  String get lockTitle => 'Enter your PIN';
+
+  @override
+  String get lockPinLabel => 'PIN';
+
+  @override
+  String get lockUnlock => 'Unlock';
+
+  @override
+  String get lockUseBiometric => 'Use fingerprint';
+
+  @override
+  String get lockBiometricReason => 'Unlock Home Ledger';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Wrong PIN. $count tries left before a short wait.',
+      one: 'Wrong PIN. 1 try left before a short wait.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    return 'Too many wrong tries. Try again in $seconds s.';
+  }
+
+  @override
+  String lockWaitMinutes(int minutes) {
+    return 'Too many wrong tries. Try again in $minutes min.';
+  }
+
+  @override
+  String get lockForgotPin => 'Forgot PIN?';
+
+  @override
+  String get lockForgotTitle => 'Sign out to reset your PIN?';
+
+  @override
+  String get lockForgotBody =>
+      'You\'ll sign in again with your email or Google, then you can set a new PIN. Your entries stay on this phone.';
+
+  @override
+  String get lockForgotCancel => 'Go back';
+}
