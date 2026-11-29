@@ -42,6 +42,7 @@ enum TxnType {
   @@map("txn_type")
 }
 
+/// New values are appended by migration (ALTER TYPE ... ADD VALUE); never rename one.
 enum PayMethod {
   cash
   card
@@ -50,6 +51,10 @@ enum PayMethod {
   easypaisa
   other_online
   other
+  card_online
+  raast
+  nayapay
+  sadapay
 
   @@map("pay_method")
 }
@@ -313,6 +318,8 @@ model Transaction {
   occurredOn     DateTime    @map("occurred_on") @db.Date
   occurredAt     DateTime    @map("occurred_at") @db.Timestamptz(6)
   method         PayMethod   @default(cash)
+  /// Own name for an `other` method ("Meezan app"); null otherwise (check in SQL)
+  methodLabel    String?     @map("method_label")
   categoryId     String?     @map("category_id") @db.Uuid
   purpose        PurposeType @default(spend)
   /// The "why". Never logged.

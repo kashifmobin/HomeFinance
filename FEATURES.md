@@ -25,7 +25,7 @@ Each feature has an ID for tracking and for referencing in prompts to Claude (e.
 | TXN-01 | Add expense: amount, account, method, category, date, note | P0 | Saved offline instantly |
 | TXN-02 | Add income: amount, account, source, category (salary, gift, Eidi, refund…), note | P0 | Same |
 | TXN-03 | Transfer between accounts (e.g. bank → cash withdrawal) | P0 | Not counted as income or expense in reports |
-| TXN-04 | Payment methods: cash, card, bank transfer, JazzCash, Easypaisa, other online | P0 | Method stored and reportable |
+| TXN-04 | Payment methods: cash, card, card (online), bank transfer, Raast, JazzCash, Easypaisa, NayaPay, SadaPay, other online, and "other" with your own name | P0 | Method stored and reportable |
 | TXN-05 | "Why" field: note + optional tags + optional person/place | P0 | Searchable |
 | TXN-06 | Edit, delete (soft), undo | P0 | Undo snackbar after delete; balances update |
 | TXN-07 | Attach receipt photo | P1 | Image stored and shown on detail |

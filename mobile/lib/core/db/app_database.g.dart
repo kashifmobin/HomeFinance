@@ -3047,6 +3047,15 @@ class $TransactionsTable extends Transactions with TableInfo<$TransactionsTable,
     requiredDuringInsert: false,
     defaultValue: Constant(PayMethod.cash.dbValue),
   ).withConverter<PayMethod>($TransactionsTable.$convertermethod);
+  static const VerificationMeta _methodLabelMeta = const VerificationMeta('methodLabel');
+  @override
+  late final GeneratedColumn<String> methodLabel = GeneratedColumn<String>(
+    'method_label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _categoryIdMeta = const VerificationMeta('categoryId');
   @override
   late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
@@ -3272,6 +3281,7 @@ class $TransactionsTable extends Transactions with TableInfo<$TransactionsTable,
     occurredOn,
     occurredAt,
     method,
+    methodLabel,
     categoryId,
     purpose,
     note,
@@ -3361,6 +3371,12 @@ class $TransactionsTable extends Transactions with TableInfo<$TransactionsTable,
       );
     } else if (isInserting) {
       context.missing(_occurredAtMeta);
+    }
+    if (data.containsKey('method_label')) {
+      context.handle(
+        _methodLabelMeta,
+        methodLabel.isAcceptableOrUnknown(data['method_label']!, _methodLabelMeta),
+      );
     }
     if (data.containsKey('category_id')) {
       context.handle(
@@ -3518,6 +3534,10 @@ class $TransactionsTable extends Transactions with TableInfo<$TransactionsTable,
       method: $TransactionsTable.$convertermethod.fromSql(
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}method'])!,
       ),
+      methodLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}method_label'],
+      ),
       categoryId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}category_id'],
@@ -3643,6 +3663,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
   final DateTime occurredAt;
   final PayMethod method;
 
+  /// The person's own name for an `other` method ("Meezan app"); null otherwise (v4).
+  final String? methodLabel;
+
   /// Null = uncategorised (allowed; fixed later, UX_FLOWS.md quick add).
   final String? categoryId;
   final PurposeType purpose;
@@ -3686,6 +3709,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     required this.occurredOn,
     required this.occurredAt,
     required this.method,
+    this.methodLabel,
     this.categoryId,
     required this.purpose,
     this.note,
@@ -3728,6 +3752,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     map['occurred_at'] = Variable<DateTime>(occurredAt);
     {
       map['method'] = Variable<String>($TransactionsTable.$convertermethod.toSql(method));
+    }
+    if (!nullToAbsent || methodLabel != null) {
+      map['method_label'] = Variable<String>(methodLabel);
     }
     if (!nullToAbsent || categoryId != null) {
       map['category_id'] = Variable<String>(categoryId);
@@ -3807,6 +3834,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       occurredOn: Value(occurredOn),
       occurredAt: Value(occurredAt),
       method: Value(method),
+      methodLabel: methodLabel == null && nullToAbsent ? const Value.absent() : Value(methodLabel),
       categoryId: categoryId == null && nullToAbsent ? const Value.absent() : Value(categoryId),
       purpose: Value(purpose),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
@@ -3852,6 +3880,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       occurredOn: serializer.fromJson<String>(json['occurredOn']),
       occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
       method: serializer.fromJson<PayMethod>(json['method']),
+      methodLabel: serializer.fromJson<String?>(json['methodLabel']),
       categoryId: serializer.fromJson<String?>(json['categoryId']),
       purpose: $TransactionsTable.$converterpurpose.fromJson(
         serializer.fromJson<String>(json['purpose']),
@@ -3895,6 +3924,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       'occurredOn': serializer.toJson<String>(occurredOn),
       'occurredAt': serializer.toJson<DateTime>(occurredAt),
       'method': serializer.toJson<PayMethod>(method),
+      'methodLabel': serializer.toJson<String?>(methodLabel),
       'categoryId': serializer.toJson<String?>(categoryId),
       'purpose': serializer.toJson<String>($TransactionsTable.$converterpurpose.toJson(purpose)),
       'note': serializer.toJson<String?>(note),
@@ -3934,6 +3964,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     String? occurredOn,
     DateTime? occurredAt,
     PayMethod? method,
+    Value<String?> methodLabel = const Value.absent(),
     Value<String?> categoryId = const Value.absent(),
     PurposeType? purpose,
     Value<String?> note = const Value.absent(),
@@ -3968,6 +3999,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     occurredOn: occurredOn ?? this.occurredOn,
     occurredAt: occurredAt ?? this.occurredAt,
     method: method ?? this.method,
+    methodLabel: methodLabel.present ? methodLabel.value : this.methodLabel,
     categoryId: categoryId.present ? categoryId.value : this.categoryId,
     purpose: purpose ?? this.purpose,
     note: note.present ? note.value : this.note,
@@ -4004,6 +4036,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       occurredOn: data.occurredOn.present ? data.occurredOn.value : this.occurredOn,
       occurredAt: data.occurredAt.present ? data.occurredAt.value : this.occurredAt,
       method: data.method.present ? data.method.value : this.method,
+      methodLabel: data.methodLabel.present ? data.methodLabel.value : this.methodLabel,
       categoryId: data.categoryId.present ? data.categoryId.value : this.categoryId,
       purpose: data.purpose.present ? data.purpose.value : this.purpose,
       note: data.note.present ? data.note.value : this.note,
@@ -4043,6 +4076,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           ..write('occurredOn: $occurredOn, ')
           ..write('occurredAt: $occurredAt, ')
           ..write('method: $method, ')
+          ..write('methodLabel: $methodLabel, ')
           ..write('categoryId: $categoryId, ')
           ..write('purpose: $purpose, ')
           ..write('note: $note, ')
@@ -4082,6 +4116,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     occurredOn,
     occurredAt,
     method,
+    methodLabel,
     categoryId,
     purpose,
     note,
@@ -4120,6 +4155,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           other.occurredOn == this.occurredOn &&
           other.occurredAt == this.occurredAt &&
           other.method == this.method &&
+          other.methodLabel == this.methodLabel &&
           other.categoryId == this.categoryId &&
           other.purpose == this.purpose &&
           other.note == this.note &&
@@ -4156,6 +4192,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
   final Value<String> occurredOn;
   final Value<DateTime> occurredAt;
   final Value<PayMethod> method;
+  final Value<String?> methodLabel;
   final Value<String?> categoryId;
   final Value<PurposeType> purpose;
   final Value<String?> note;
@@ -4191,6 +4228,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.occurredOn = const Value.absent(),
     this.occurredAt = const Value.absent(),
     this.method = const Value.absent(),
+    this.methodLabel = const Value.absent(),
     this.categoryId = const Value.absent(),
     this.purpose = const Value.absent(),
     this.note = const Value.absent(),
@@ -4227,6 +4265,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     required String occurredOn,
     required DateTime occurredAt,
     this.method = const Value.absent(),
+    this.methodLabel = const Value.absent(),
     this.categoryId = const Value.absent(),
     this.purpose = const Value.absent(),
     this.note = const Value.absent(),
@@ -4271,6 +4310,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Expression<String>? occurredOn,
     Expression<DateTime>? occurredAt,
     Expression<String>? method,
+    Expression<String>? methodLabel,
     Expression<String>? categoryId,
     Expression<String>? purpose,
     Expression<String>? note,
@@ -4307,6 +4347,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
       if (occurredOn != null) 'occurred_on': occurredOn,
       if (occurredAt != null) 'occurred_at': occurredAt,
       if (method != null) 'method': method,
+      if (methodLabel != null) 'method_label': methodLabel,
       if (categoryId != null) 'category_id': categoryId,
       if (purpose != null) 'purpose': purpose,
       if (note != null) 'note': note,
@@ -4345,6 +4386,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Value<String>? occurredOn,
     Value<DateTime>? occurredAt,
     Value<PayMethod>? method,
+    Value<String?>? methodLabel,
     Value<String?>? categoryId,
     Value<PurposeType>? purpose,
     Value<String?>? note,
@@ -4381,6 +4423,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
       occurredOn: occurredOn ?? this.occurredOn,
       occurredAt: occurredAt ?? this.occurredAt,
       method: method ?? this.method,
+      methodLabel: methodLabel ?? this.methodLabel,
       categoryId: categoryId ?? this.categoryId,
       purpose: purpose ?? this.purpose,
       note: note ?? this.note,
@@ -4440,6 +4483,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     }
     if (method.present) {
       map['method'] = Variable<String>($TransactionsTable.$convertermethod.toSql(method.value));
+    }
+    if (methodLabel.present) {
+      map['method_label'] = Variable<String>(methodLabel.value);
     }
     if (categoryId.present) {
       map['category_id'] = Variable<String>(categoryId.value);
@@ -4531,6 +4577,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
           ..write('occurredOn: $occurredOn, ')
           ..write('occurredAt: $occurredAt, ')
           ..write('method: $method, ')
+          ..write('methodLabel: $methodLabel, ')
           ..write('categoryId: $categoryId, ')
           ..write('purpose: $purpose, ')
           ..write('note: $note, ')
@@ -7489,6 +7536,7 @@ typedef $$TransactionsTableCreateCompanionBuilder = TransactionsCompanion Functi
   required String occurredOn,
   required DateTime occurredAt,
   Value<PayMethod> method,
+  Value<String?> methodLabel,
   Value<String?> categoryId,
   Value<PurposeType> purpose,
   Value<String?> note,
@@ -7525,6 +7573,7 @@ typedef $$TransactionsTableUpdateCompanionBuilder = TransactionsCompanion Functi
   Value<String> occurredOn,
   Value<DateTime> occurredAt,
   Value<PayMethod> method,
+  Value<String?> methodLabel,
   Value<String?> categoryId,
   Value<PurposeType> purpose,
   Value<String?> note,
@@ -7679,6 +7728,9 @@ class $$TransactionsTableFilterComposer extends Composer<_$AppDatabase, $Transac
     column: $table.method,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
+
+  ColumnFilters<String> get methodLabel =>
+      $composableBuilder(column: $table.methodLabel, builder: (column) => ColumnFilters(column));
 
   ColumnWithTypeConverterFilters<PurposeType, PurposeType, String> get purpose =>
       $composableBuilder(
@@ -7889,6 +7941,9 @@ class $$TransactionsTableOrderingComposer extends Composer<_$AppDatabase, $Trans
   ColumnOrderings<String> get method =>
       $composableBuilder(column: $table.method, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get methodLabel =>
+      $composableBuilder(column: $table.methodLabel, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get purpose =>
       $composableBuilder(column: $table.purpose, builder: (column) => ColumnOrderings(column));
 
@@ -8075,6 +8130,9 @@ class $$TransactionsTableAnnotationComposer extends Composer<_$AppDatabase, $Tra
 
   GeneratedColumnWithTypeConverter<PayMethod, String> get method =>
       $composableBuilder(column: $table.method, builder: (column) => column);
+
+  GeneratedColumn<String> get methodLabel =>
+      $composableBuilder(column: $table.methodLabel, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<PurposeType, String> get purpose =>
       $composableBuilder(column: $table.purpose, builder: (column) => column);
@@ -8293,6 +8351,7 @@ class $$TransactionsTableTableManager
                 Value<String> occurredOn = const Value.absent(),
                 Value<DateTime> occurredAt = const Value.absent(),
                 Value<PayMethod> method = const Value.absent(),
+                Value<String?> methodLabel = const Value.absent(),
                 Value<String?> categoryId = const Value.absent(),
                 Value<PurposeType> purpose = const Value.absent(),
                 Value<String?> note = const Value.absent(),
@@ -8328,6 +8387,7 @@ class $$TransactionsTableTableManager
                 occurredOn: occurredOn,
                 occurredAt: occurredAt,
                 method: method,
+                methodLabel: methodLabel,
                 categoryId: categoryId,
                 purpose: purpose,
                 note: note,
@@ -8365,6 +8425,7 @@ class $$TransactionsTableTableManager
                 required String occurredOn,
                 required DateTime occurredAt,
                 Value<PayMethod> method = const Value.absent(),
+                Value<String?> methodLabel = const Value.absent(),
                 Value<String?> categoryId = const Value.absent(),
                 Value<PurposeType> purpose = const Value.absent(),
                 Value<String?> note = const Value.absent(),
@@ -8400,6 +8461,7 @@ class $$TransactionsTableTableManager
                 occurredOn: occurredOn,
                 occurredAt: occurredAt,
                 method: method,
+                methodLabel: methodLabel,
                 categoryId: categoryId,
                 purpose: purpose,
                 note: note,

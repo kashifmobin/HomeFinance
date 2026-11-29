@@ -34,6 +34,7 @@ enum EntryFieldError {
   counterpartyTooLong,
   tooManyTags,
   tagTooLong,
+  methodLabelTooLong,
 }
 
 /// The payment method an account usually means (TXN-04); the person can change it.
@@ -42,6 +43,8 @@ PayMethod defaultMethodFor(AccountKind kind) => switch (kind) {
   AccountKind.bank => PayMethod.bankTransfer,
   AccountKind.jazzcash => PayMethod.jazzcash,
   AccountKind.easypaisa => PayMethod.easypaisa,
+  AccountKind.nayapay => PayMethod.nayapay,
+  AccountKind.sadapay => PayMethod.sadapay,
   AccountKind.otherWallet => PayMethod.otherOnline,
   AccountKind.card => PayMethod.card,
 };
@@ -61,6 +64,7 @@ class EntryInput {
     this.note,
     this.counterparty,
     this.tags = const [],
+    this.methodLabel,
   });
 
   final EntryType type;
@@ -86,6 +90,9 @@ class EntryInput {
 
   /// Normalised tags ([TagText]).
   final List<String> tags;
+
+  /// Own name for an `other` method; always null for the built-in ones.
+  final String? methodLabel;
 }
 
 /// Raw form values for TXN-01/TXN-02. Only the amount and the account are required; category
@@ -105,9 +112,11 @@ class EntryDraft {
     this.note = '',
     this.counterparty = '',
     this.tags = const [],
+    this.methodLabel = '',
   });
 
   static const int maxNote = 500;
+  static const int maxMethodLabel = 40;
   static const int maxCounterparty = 100;
 
   final EntryType type;
@@ -124,6 +133,7 @@ class EntryDraft {
   final String note;
   final String counterparty;
   final List<String> tags;
+  final String methodLabel;
 
   Map<String, EntryFieldError> errors() {
     final amount = Money.tryParse(amountText, currency);
@@ -146,6 +156,8 @@ class EntryDraft {
         'tags': EntryFieldError.tooManyTags
       else if (TagText.clean(tags).any((t) => t.length > TagText.maxLength))
         'tags': EntryFieldError.tagTooLong,
+      if (method == PayMethod.other && methodLabel.trim().length > maxMethodLabel)
+        'method': EntryFieldError.methodLabelTooLong,
     };
   }
 
@@ -167,6 +179,9 @@ class EntryDraft {
       note: note.isEmpty ? null : note,
       counterparty: counterparty.isEmpty ? null : counterparty,
       tags: TagText.clean(tags),
+      methodLabel: method == PayMethod.other && methodLabel.trim().isNotEmpty
+          ? methodLabel.trim().replaceAll(RegExp(r'\s+'), ' ')
+          : null,
     );
   }
 }

@@ -44,6 +44,9 @@ class Transactions extends Table {
   TextColumn get method =>
       text().map(const PayMethodConverter()).withDefault(Constant(PayMethod.cash.dbValue))();
 
+  /// The person's own name for an `other` method ("Meezan app"); null otherwise (v4).
+  TextColumn get methodLabel => text().nullable()();
+
   /// Null = uncategorised (allowed; fixed later, UX_FLOWS.md quick add).
   TextColumn get categoryId => text().nullable().references(Categories, #id)();
   TextColumn get purpose => textEnum<PurposeType>().withDefault(Constant(PurposeType.spend.name))();

@@ -214,3 +214,18 @@ describe('transaction tags', () => {
     await expect(tag(t.id, 'عید')).resolves.toBeDefined();
   });
 });
+
+describe('payment methods', () => {
+  it('accept the new built-in methods', async () => {
+    for (const method of ['card_online', 'raast', 'nayapay', 'sadapay'] as const) {
+      await expect(txn({ method })).resolves.toBeDefined();
+    }
+  });
+
+  it('carry an own name only on "other"', async () => {
+    await expect(txn({ method: 'other', methodLabel: 'Meezan app' })).resolves.toBeDefined();
+    await expect(txn({ method: 'cash', methodLabel: 'Meezan app' })).rejects.toThrow();
+    await expect(txn({ method: 'other', methodLabel: '  ' })).rejects.toThrow();
+    await expect(txn({ method: 'other', methodLabel: 'x'.repeat(41) })).rejects.toThrow();
+  });
+});

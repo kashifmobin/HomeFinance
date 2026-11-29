@@ -149,6 +149,7 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase> with _$TransactionsD
           var m =
               t.note.lower().like(pattern, escapeChar: r'\') |
               t.counterparty.lower().like(pattern, escapeChar: r'\') |
+              t.methodLabel.lower().like(pattern, escapeChar: r'\') |
               existsQuery(_liveTag(t, (tag) => tag.tag.like(pattern, escapeChar: r'\')));
           if (q.textCategoryIds.isNotEmpty) m |= t.categoryId.isIn(q.textCategoryIds);
           e &= m;
@@ -224,6 +225,19 @@ LIMIT ?4""",
       readsFrom: {transactions, attachedDatabase.accounts, attachedDatabase.categories},
     ).get();
     return [for (final r in rows) (template: transactions.map(r.data), uses: r.read<int>('uses'))];
+  }
+
+  /// The profile's own payment method names (`other` + `method_label`), most recently used
+  /// first, for the method picker.
+  Future<List<String>> usedMethodLabels(String profileId, {int limit = 8}) async {
+    final rows = await customSelect(
+      'SELECT method_label, MAX(created_at) AS last FROM transactions '
+      "WHERE profile_id = ?1 AND deleted_at IS NULL AND method = 'other' "
+      'AND method_label IS NOT NULL GROUP BY lower(method_label) ORDER BY last DESC LIMIT ?2',
+      variables: [Variable.withString(profileId), Variable.withInt(limit)],
+      readsFrom: {transactions},
+    ).get();
+    return [for (final r in rows) r.read<String>('method_label')];
   }
 
   /// Soft-deletes a transaction (TXN-06). Returns false if it was missing or already deleted.

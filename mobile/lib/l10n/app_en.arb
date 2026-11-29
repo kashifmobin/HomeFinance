@@ -338,7 +338,7 @@
   "@accountsEmptyBody": {
     "description": "Empty accounts list body."
   },
-  "accountKind": "{kind, select, cash{Cash} bank{Bank} jazzcash{JazzCash} easypaisa{Easypaisa} otherWallet{Other wallet} card{Card} gullak{Gullak} other{Account}}",
+  "accountKind": "{kind, select, cash{Cash} bank{Bank} jazzcash{JazzCash} easypaisa{Easypaisa} nayapay{NayaPay} sadapay{SadaPay} otherWallet{Other wallet} card{Card} gullak{Gullak} other{Account}}",
   "@accountKind": {
     "description": "Kind of account. Gullak (گلک) is a traditional clay money pot; keep the word Gullak.",
     "placeholders": {
@@ -475,7 +475,7 @@
   "@entryMethodLabel": {
     "description": "Payment method row label."
   },
-  "payMethod": "{method, select, cash{Cash} card{Card} bankTransfer{Bank transfer} jazzcash{JazzCash} easypaisa{Easypaisa} otherOnline{Other online} other{Other}}",
+  "payMethod": "{method, select, cash{Cash} card{Card} cardOnline{Card (online)} raast{Raast} nayapay{NayaPay} sadapay{SadaPay} bankTransfer{Bank transfer} jazzcash{JazzCash} easypaisa{Easypaisa} otherOnline{Other online} other{Other}}",
   "@payMethod": {
     "description": "Payment method name.",
     "placeholders": {
@@ -819,5 +819,25 @@
         "type": "String"
       }
     }
+  },
+  "entryMethodOtherNamed": "Other, type a name",
+  "@entryMethodOtherNamed": {
+    "description": "Payment method picker: other, with a name the person types."
+  },
+  "entryMethodNameTitle": "Name this payment method",
+  "@entryMethodNameTitle": {
+    "description": "Dialog title for an own payment method name."
+  },
+  "entryMethodNameHint": "For example: Meezan app",
+  "@entryMethodNameHint": {
+    "description": "Hint in the own payment method name field."
+  },
+  "entryMethodNameSave": "Use this name",
+  "@entryMethodNameSave": {
+    "description": "Confirms the own payment method name."
+  },
+  "entryErrorMethodLabelTooLong": "Keep the name under 40 characters",
+  "@entryErrorMethodLabelTooLong": {
+    "description": "Validation: own method name too long."
   }
 }

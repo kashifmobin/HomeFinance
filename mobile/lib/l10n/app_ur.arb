@@ -77,7 +77,7 @@
   "accountsAdd": "اکاؤنٹ شامل کریں",
   "accountsEmptyTitle": "بتائیں آپ کے پیسے کہاں ہیں",
   "accountsEmptyBody": "اپنے بٹوے کی نقدی سے شروع کریں، پھر بینک اکاؤنٹ، JazzCash یا Easypaisa شامل کریں۔",
-  "accountKind": "{kind, select, cash{نقد} bank{بینک} jazzcash{JazzCash} easypaisa{Easypaisa} otherWallet{دوسرا والٹ} card{کارڈ} gullak{گلک} other{اکاؤنٹ}}",
+  "accountKind": "{kind, select, cash{نقد} bank{بینک} jazzcash{JazzCash} easypaisa{Easypaisa} nayapay{NayaPay} sadapay{SadaPay} otherWallet{دوسرا والٹ} card{کارڈ} gullak{گلک} other{اکاؤنٹ}}",
   "accountNewTitle": "نیا اکاؤنٹ",
   "accountEditTitle": "اکاؤنٹ میں تبدیلی",
   "accountKindLabel": "قسم",
@@ -106,7 +106,7 @@
   "entryCategoryLabel": "زمرہ",
   "entryUncategorized": "بغیر زمرہ",
   "entryMethodLabel": "ادائیگی کا طریقہ",
-  "payMethod": "{method, select, cash{نقد} card{کارڈ} bankTransfer{بینک ٹرانسفر} jazzcash{JazzCash} easypaisa{Easypaisa} otherOnline{دیگر آن لائن} other{دیگر}}",
+  "payMethod": "{method, select, cash{نقد} card{کارڈ} cardOnline{کارڈ (آن لائن)} raast{Raast} nayapay{NayaPay} sadapay{SadaPay} bankTransfer{بینک ٹرانسفر} jazzcash{JazzCash} easypaisa{Easypaisa} otherOnline{دیگر آن لائن} other{دیگر}}",
   "entryDateLabel": "تاریخ",
   "entryToday": "آج",
   "entryYesterday": "کل",
@@ -175,5 +175,10 @@
   "quickAddNoteHint": "نوٹ لکھیں",
   "quickAddFavouritesLabel": "آپ کے معمول کے",
   "quickAddFavourite": "{label} {amount}",
-  "quickAddFavouriteSemantics": "{label}، {amount}، ابھی دوبارہ شامل کریں"
+  "quickAddFavouriteSemantics": "{label}، {amount}، ابھی دوبارہ شامل کریں",
+  "entryMethodOtherNamed": "دیگر، نام لکھیں",
+  "entryMethodNameTitle": "اس ادائیگی کے طریقے کا نام",
+  "entryMethodNameHint": "مثال کے طور پر: Meezan app",
+  "entryMethodNameSave": "یہ نام استعمال کریں",
+  "entryErrorMethodLabelTooLong": "نام 40 حروف سے کم رکھیں"
 }

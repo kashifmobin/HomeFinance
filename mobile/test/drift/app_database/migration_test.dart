@@ -11,6 +11,7 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -137,6 +138,59 @@ void main() {
         expect((t.id, t.amount, t.note, t.method), ('t-1', 15000, 'chai', 'cash'));
         expect((await newDb.select(newDb.accounts).getSingle()).openingBalance, 100000);
         expect(await newDb.select(newDb.transactionTags).get(), isEmpty);
+      },
+    );
+  });
+
+  test('v3 to v4 keeps transactions; method_label starts empty', () async {
+    const ts = '2026-11-20T09:00:00.000Z';
+    await verifier.testWithDataIntegrity(
+      oldVersion: 3,
+      newVersion: 4,
+      createOld: v3.DatabaseAtV3.new,
+      createNew: v4.DatabaseAtV4.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.profiles,
+          v3.ProfilesCompanion.insert(
+            id: 'p-1',
+            kind: 'user',
+            displayName: 'A',
+            createdAt: ts,
+            updatedAt: ts,
+          ),
+        );
+        batch.insert(
+          oldDb.accounts,
+          v3.AccountsCompanion.insert(
+            id: 'cash',
+            ownerProfileId: 'p-1',
+            name: 'Cash',
+            type: 'cash',
+            createdAt: ts,
+            updatedAt: ts,
+          ),
+        );
+        batch.insert(
+          oldDb.transactions,
+          v3.TransactionsCompanion.insert(
+            id: 't-1',
+            profileId: 'p-1',
+            type: 'expense',
+            accountId: 'cash',
+            amount: 500,
+            occurredOn: '2026-11-20',
+            occurredAt: ts,
+            method: const Value('other'),
+            createdAt: ts,
+            updatedAt: ts,
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        final t = await newDb.select(newDb.transactions).getSingle();
+        expect((t.id, t.method, t.methodLabel), ('t-1', 'other', null));
       },
     );
   });

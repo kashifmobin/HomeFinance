@@ -28,7 +28,8 @@ create type profile_kind   as enum ('user','managed');
 create type family_role    as enum ('owner','parent','adult','teen','child');
 create type account_type   as enum ('cash','bank','wallet','card','gullak','other');
 create type txn_type       as enum ('expense','income','transfer','adjustment');
-create type pay_method     as enum ('cash','card','bank_transfer','jazzcash','easypaisa','other_online','other');
+create type pay_method     as enum ('cash','card','bank_transfer','jazzcash','easypaisa','other_online','other',
+                                    'card_online','raast','nayapay','sadapay');  -- append only
 create type purpose_type   as enum ('spend','save','give');       -- spent / saved / charity
 create type visibility     as enum ('private','family');
 create type goal_scope     as enum ('personal','family');
@@ -211,6 +212,7 @@ create table transactions (
   occurred_on date not null,
   occurred_at timestamptz not null,
   method pay_method not null default 'cash',
+  method_label text,                                    -- own name for method 'other' ("Meezan app"), 1-40 chars
   category_id uuid references categories(id),
   purpose purpose_type not null default 'spend',
   note text,                                            -- the "why"

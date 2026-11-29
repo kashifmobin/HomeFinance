@@ -59,6 +59,9 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
   String? _accountId;
   String? _toAccountId;
   PayMethod? _method; // null = follow the account
+
+  /// The person's own name when the method is `other` ("Meezan app"), else empty.
+  String _methodLabel = '';
   CategoryRow? _category;
   PurposeType? _purpose; // null = follow the category
   late DateTime _day = _today();
@@ -114,6 +117,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
       _accountId = row.accountId;
       _toAccountId = row.toAccountId;
       _method = row.method;
+      _methodLabel = row.methodLabel ?? '';
       _category = category;
       _purpose = row.purpose;
       _day = DateTime.parse(row.occurredOn);
@@ -124,6 +128,46 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
   }
 
   static final _tagSeparator = RegExp('[,\u060C]');
+
+  /// Built-in methods, the person's own names used before, and "Other, type a name".
+  Future<void> _pickMethod(PayMethod current, AppLocalizations l10n) async {
+    final profileId = ref.read(currentProfileIdProvider);
+    final labels = profileId == null
+        ? const <String>[]
+        : await ref.read(transactionsDaoProvider).usedMethodLabels(profileId);
+    if (!mounted) return;
+    const newName = '\u0000new';
+    final selected = current == PayMethod.other && _methodLabel.isNotEmpty
+        ? 'label:$_methodLabel'
+        : current.dbValue;
+    final picked = await _pick<String>([
+      for (final m in PayMethod.values) (m.dbValue, null, l10n.payMethod(m.name)),
+      for (final label in labels) ('label:$label', null, label),
+      (newName, const Icon(Icons.add), l10n.entryMethodOtherNamed),
+    ], selected);
+    if (picked == null || !mounted) return;
+    if (picked == newName) {
+      final name = await _askMethodName(l10n);
+      if (name == null || name.trim().isEmpty || !mounted) return;
+      setState(() {
+        _method = PayMethod.other;
+        _methodLabel = name.trim();
+      });
+    } else if (picked.startsWith('label:')) {
+      setState(() {
+        _method = PayMethod.other;
+        _methodLabel = picked.substring('label:'.length);
+      });
+    } else {
+      setState(() {
+        _method = PayMethod.values.firstWhere((m) => m.dbValue == picked);
+        _methodLabel = '';
+      });
+    }
+  }
+
+  Future<String?> _askMethodName(AppLocalizations l10n) =>
+      showDialog<String>(context: context, builder: (context) => const _MethodNameDialog());
 
   /// Turns what is typed in the tag field into chips (on a comma, or all of it on submit).
   void _takeTags({bool all = false}) {
@@ -204,6 +248,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
       accountId: account?.id,
       toAccountId: _type == EntryType.transfer ? toAccount?.id : null,
       method: _effectiveMethod(account),
+      methodLabel: _methodLabel,
       purpose: _effectivePurpose,
       occurredOn: _day,
       categoryId: _category?.id,
@@ -267,6 +312,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
         EntryFieldError.counterpartyTooLong => l10n.entryErrorCounterpartyTooLong,
         EntryFieldError.tooManyTags => l10n.entryErrorTooManyTags,
         EntryFieldError.tagTooLong => l10n.entryErrorTagTooLong,
+        EntryFieldError.methodLabelTooLong => l10n.entryErrorMethodLabelTooLong,
         EntryFieldError.noteTooLong => l10n.entryErrorNoteTooLong,
       };
 
@@ -380,6 +426,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                         setState(() {
                           _accountId = picked;
                           _method = null; // the method follows the new account
+                          _methodLabel = '';
                         });
                       }
                     },
@@ -428,13 +475,11 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                     Divider(height: 1, color: colors.border),
                     _PickerRow(
                       label: l10n.entryMethodLabel,
-                      value: l10n.payMethod(method.name),
-                      onTap: () async {
-                        final picked = await _pick([
-                          for (final m in PayMethod.values) (m, null, l10n.payMethod(m.name)),
-                        ], method);
-                        if (picked != null) setState(() => _method = picked);
-                      },
+                      value: method == PayMethod.other && _methodLabel.isNotEmpty
+                          ? _methodLabel
+                          : l10n.payMethod(method.name),
+                      error: _errorText('method', l10n),
+                      onTap: () => _pickMethod(method, l10n),
                     ),
                   ],
                   Divider(height: 1, color: colors.border),
@@ -529,6 +574,50 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Asks for the person's own payment method name. Owns its text controller, so it is disposed
+/// only after the dialog has finished closing.
+class _MethodNameDialog extends StatefulWidget {
+  const _MethodNameDialog();
+
+  @override
+  State<_MethodNameDialog> createState() => _MethodNameDialogState();
+}
+
+class _MethodNameDialogState extends State<_MethodNameDialog> {
+  final _name = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.entryMethodNameTitle),
+      content: TextField(
+        controller: _name,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        decoration: InputDecoration(hintText: l10n.entryMethodNameHint),
+        onSubmitted: (v) => Navigator.of(context).pop(v),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.lockForgotCancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_name.text),
+          child: Text(l10n.entryMethodNameSave),
+        ),
+      ],
     );
   }
 }

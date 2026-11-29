@@ -30,7 +30,11 @@ class AccountIcon extends StatelessWidget {
             color: colors.ink,
           ),
           AccountKind.card => Icon(Icons.credit_card, size: iconSize, color: colors.ink),
-          AccountKind.jazzcash || AccountKind.easypaisa || AccountKind.otherWallet => Icon(
+          AccountKind.jazzcash ||
+          AccountKind.easypaisa ||
+          AccountKind.nayapay ||
+          AccountKind.sadapay ||
+          AccountKind.otherWallet => Icon(
             Icons.account_balance_wallet_outlined,
             size: iconSize,
             color: colors.ink,

@@ -300,6 +300,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'bank': 'Bank',
       'jazzcash': 'JazzCash',
       'easypaisa': 'Easypaisa',
+      'nayapay': 'NayaPay',
+      'sadapay': 'SadaPay',
       'otherWallet': 'Other wallet',
       'card': 'Card',
       'gullak': 'Gullak',
@@ -409,6 +411,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(method, {
       'cash': 'Cash',
       'card': 'Card',
+      'cardOnline': 'Card (online)',
+      'raast': 'Raast',
+      'nayapay': 'NayaPay',
+      'sadapay': 'SadaPay',
       'bankTransfer': 'Bank transfer',
       'jazzcash': 'JazzCash',
       'easypaisa': 'Easypaisa',
@@ -662,4 +668,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String quickAddFavouriteSemantics(String label, String amount) {
     return 'Add $label, $amount, again now';
   }
+
+  @override
+  String get entryMethodOtherNamed => 'Other, type a name';
+
+  @override
+  String get entryMethodNameTitle => 'Name this payment method';
+
+  @override
+  String get entryMethodNameHint => 'For example: Meezan app';
+
+  @override
+  String get entryMethodNameSave => 'Use this name';
+
+  @override
+  String get entryErrorMethodLabelTooLong => 'Keep the name under 40 characters';
 }

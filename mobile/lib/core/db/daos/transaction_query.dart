@@ -38,7 +38,7 @@ class TransactionQuery {
   final int? minAmount;
   final int? maxAmount;
 
-  /// Free text: matches note, who/where, or a tag (case-insensitive, anywhere in the text),
+  /// Free text: matches note, who/where, own payment method name, or a tag (case-insensitive, anywhere in the text),
   /// or a category in [textCategoryIds] (categories whose shown name matches; the names are
   /// translated in the app, not stored, so the caller resolves them).
   final String text;

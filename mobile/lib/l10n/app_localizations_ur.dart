@@ -298,6 +298,8 @@ class AppLocalizationsUr extends AppLocalizations {
       'bank': 'بینک',
       'jazzcash': 'JazzCash',
       'easypaisa': 'Easypaisa',
+      'nayapay': 'NayaPay',
+      'sadapay': 'SadaPay',
       'otherWallet': 'دوسرا والٹ',
       'card': 'کارڈ',
       'gullak': 'گلک',
@@ -407,6 +409,10 @@ class AppLocalizationsUr extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(method, {
       'cash': 'نقد',
       'card': 'کارڈ',
+      'cardOnline': 'کارڈ (آن لائن)',
+      'raast': 'Raast',
+      'nayapay': 'NayaPay',
+      'sadapay': 'SadaPay',
       'bankTransfer': 'بینک ٹرانسفر',
       'jazzcash': 'JazzCash',
       'easypaisa': 'Easypaisa',
@@ -660,4 +666,19 @@ class AppLocalizationsUr extends AppLocalizations {
   String quickAddFavouriteSemantics(String label, String amount) {
     return '$label، $amount، ابھی دوبارہ شامل کریں';
   }
+
+  @override
+  String get entryMethodOtherNamed => 'دیگر، نام لکھیں';
+
+  @override
+  String get entryMethodNameTitle => 'اس ادائیگی کے طریقے کا نام';
+
+  @override
+  String get entryMethodNameHint => 'مثال کے طور پر: Meezan app';
+
+  @override
+  String get entryMethodNameSave => 'یہ نام استعمال کریں';
+
+  @override
+  String get entryErrorMethodLabelTooLong => 'نام 40 حروف سے کم رکھیں';
 }

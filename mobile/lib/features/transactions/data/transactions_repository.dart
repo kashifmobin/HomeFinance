@@ -67,6 +67,7 @@ class TransactionsRepository {
           occurredOn: isoDate(input.occurredOn),
           occurredAt: _occurredAt(input.occurredOn, now).toUtc(),
           method: Value(input.method),
+          methodLabel: Value(input.methodLabel),
           categoryId: Value(input.categoryId),
           purpose: Value(input.purpose),
           note: Value(input.note),
@@ -99,6 +100,7 @@ class TransactionsRepository {
         accountId: template.accountId,
         toAccountId: template.toAccountId,
         method: template.method,
+        methodLabel: template.methodLabel,
         purpose: template.purpose,
         occurredOn: day ?? DateTime(now.year, now.month, now.day),
         categoryId: template.categoryId,
@@ -130,6 +132,7 @@ class TransactionsRepository {
               ? const Value.absent()
               : Value(_occurredAt(input.occurredOn, now).toUtc()),
           method: Value(input.method),
+          methodLabel: Value(input.methodLabel),
           categoryId: Value(input.categoryId),
           purpose: Value(input.purpose),
           note: Value(input.note),

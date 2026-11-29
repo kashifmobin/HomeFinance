@@ -1,12 +1,14 @@
 import '../../../core/db/tables/ledger_enums.dart';
 
-/// The account choices people pick from (ACC-01). JazzCash and Easypaisa are first-class, so
-/// they get their own choice; in the database they are `wallet` accounts with a provider.
+/// The account choices people pick from (ACC-01). JazzCash, Easypaisa, NayaPay and SadaPay are
+/// first-class, so they get their own choice; in the database they are `wallet` accounts with a provider.
 enum AccountKind {
   cash(AccountType.cash),
   bank(AccountType.bank),
   jazzcash(AccountType.wallet, provider: 'JazzCash'),
   easypaisa(AccountType.wallet, provider: 'Easypaisa'),
+  nayapay(AccountType.wallet, provider: 'NayaPay'),
+  sadapay(AccountType.wallet, provider: 'SadaPay'),
   otherWallet(AccountType.wallet),
   card(AccountType.card),
   gullak(AccountType.gullak);
@@ -34,6 +36,8 @@ enum AccountKind {
     AccountType.wallet => switch (provider?.toLowerCase()) {
       'jazzcash' => jazzcash,
       'easypaisa' => easypaisa,
+      'nayapay' => nayapay,
+      'sadapay' => sadapay,
       _ => otherWallet,
     },
   };

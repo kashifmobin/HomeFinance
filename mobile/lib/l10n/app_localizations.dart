@@ -558,7 +558,7 @@ abstract class AppLocalizations {
   /// Kind of account. Gullak (گلک) is a traditional clay money pot; keep the word Gullak.
   ///
   /// In en, this message translates to:
-  /// **'{kind, select, cash{Cash} bank{Bank} jazzcash{JazzCash} easypaisa{Easypaisa} otherWallet{Other wallet} card{Card} gullak{Gullak} other{Account}}'**
+  /// **'{kind, select, cash{Cash} bank{Bank} jazzcash{JazzCash} easypaisa{Easypaisa} nayapay{NayaPay} sadapay{SadaPay} otherWallet{Other wallet} card{Card} gullak{Gullak} other{Account}}'**
   String accountKind(String kind);
 
   /// Title of the new-account form.
@@ -732,7 +732,7 @@ abstract class AppLocalizations {
   /// Payment method name.
   ///
   /// In en, this message translates to:
-  /// **'{method, select, cash{Cash} card{Card} bankTransfer{Bank transfer} jazzcash{JazzCash} easypaisa{Easypaisa} otherOnline{Other online} other{Other}}'**
+  /// **'{method, select, cash{Cash} card{Card} cardOnline{Card (online)} raast{Raast} nayapay{NayaPay} sadapay{SadaPay} bankTransfer{Bank transfer} jazzcash{JazzCash} easypaisa{Easypaisa} otherOnline{Other online} other{Other}}'**
   String payMethod(String method);
 
   /// Date row label.
@@ -1148,6 +1148,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add {label}, {amount}, again now'**
   String quickAddFavouriteSemantics(String label, String amount);
+
+  /// Payment method picker: other, with a name the person types.
+  ///
+  /// In en, this message translates to:
+  /// **'Other, type a name'**
+  String get entryMethodOtherNamed;
+
+  /// Dialog title for an own payment method name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name this payment method'**
+  String get entryMethodNameTitle;
+
+  /// Hint in the own payment method name field.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: Meezan app'**
+  String get entryMethodNameHint;
+
+  /// Confirms the own payment method name.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this name'**
+  String get entryMethodNameSave;
+
+  /// Validation: own method name too long.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the name under 40 characters'**
+  String get entryErrorMethodLabelTooLong;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

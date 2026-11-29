@@ -18,13 +18,18 @@ enum PurposeType { spend, save, give }
 /// `visibility` (TXN-12; family sharing arrives in Phase 3).
 enum Visibility { private, family }
 
-/// `pay_method` (TXN-04).
+/// `pay_method` (TXN-04). `other` may carry a name the person typed (`method_label`).
+/// New values are appended to the Postgres enum by migration; never rename a stored value.
 enum PayMethod {
   cash('cash'),
   card('card'),
+  cardOnline('card_online'),
   bankTransfer('bank_transfer'),
+  raast('raast'),
   jazzcash('jazzcash'),
   easypaisa('easypaisa'),
+  nayapay('nayapay'),
+  sadapay('sadapay'),
   otherOnline('other_online'),
   other('other');
 
