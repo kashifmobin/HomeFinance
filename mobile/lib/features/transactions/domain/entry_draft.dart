@@ -5,15 +5,20 @@ import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../accounts/domain/account_kind.dart';
 
-/// Expense or income (transfers are slice 4, adjustments slice 10).
+/// Expense, income or transfer (adjustments come with reconciliation, slice 10).
 enum EntryType {
   expense(TxnType.expense, CategoryKind.expense),
-  income(TxnType.income, CategoryKind.income);
+  income(TxnType.income, CategoryKind.income),
+
+  /// Moves money between two of your accounts. Not income or expense (TXN-03).
+  transfer(TxnType.transfer, null);
 
   const EntryType(this.txnType, this.categoryKind);
 
   final TxnType txnType;
-  final CategoryKind categoryKind;
+
+  /// Null for transfers, which have no category.
+  final CategoryKind? categoryKind;
 }
 
 /// What can be wrong with an entry. The UI maps each to localized text.
@@ -22,6 +27,8 @@ enum EntryFieldError {
   amountInvalid,
   amountNotPositive,
   accountRequired,
+  toAccountRequired,
+  sameAccount,
   noteTooLong,
 }
 
@@ -45,6 +52,7 @@ class EntryInput {
     required this.method,
     required this.purpose,
     required this.occurredOn,
+    this.toAccountId,
     this.categoryId,
     this.note,
   });
@@ -53,7 +61,12 @@ class EntryInput {
 
   /// Positive, in the account's currency.
   final Money amount;
+
+  /// The account the money is in (expense, income) or leaves (transfer).
   final String accountId;
+
+  /// Where a transfer goes; null otherwise.
+  final String? toAccountId;
   final PayMethod method;
   final PurposeType purpose;
 
@@ -75,6 +88,7 @@ class EntryDraft {
     required this.method,
     required this.purpose,
     required this.occurredOn,
+    this.toAccountId,
     this.categoryId,
     this.note = '',
   });
@@ -87,6 +101,7 @@ class EntryDraft {
   /// The chosen account's currency.
   final Currency currency;
   final String? accountId;
+  final String? toAccountId;
   final PayMethod method;
   final PurposeType purpose;
   final DateTime occurredOn;
@@ -103,6 +118,10 @@ class EntryDraft {
       else if (!amount.isPositive)
         'amount': EntryFieldError.amountNotPositive,
       if (accountId == null) 'account': EntryFieldError.accountRequired,
+      if (type == EntryType.transfer && toAccountId == null)
+        'toAccount': EntryFieldError.toAccountRequired
+      else if (type == EntryType.transfer && toAccountId == accountId)
+        'toAccount': EntryFieldError.sameAccount,
       if (note.trim().length > maxNote) 'note': EntryFieldError.noteTooLong,
     };
   }
@@ -115,10 +134,12 @@ class EntryDraft {
       amount: Money.tryParse(amountText, currency)!,
       accountId: accountId!,
       method: method,
-      // Purpose (spent / saved / given) describes money going out; income stays `spend`.
-      purpose: type == EntryType.income ? PurposeType.spend : purpose,
+      // Purpose (spent / saved / given) describes money going out; income and transfers stay
+      // `spend`, and only transfers have a destination and never a category.
+      purpose: type == EntryType.expense ? purpose : PurposeType.spend,
       occurredOn: DateTime(occurredOn.year, occurredOn.month, occurredOn.day),
-      categoryId: categoryId,
+      toAccountId: type == EntryType.transfer ? toAccountId : null,
+      categoryId: type == EntryType.transfer ? null : categoryId,
       note: note.isEmpty ? null : note,
     );
   }

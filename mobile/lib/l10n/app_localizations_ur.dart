@@ -381,6 +381,7 @@ class AppLocalizationsUr extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(type, {
       'expense': 'خرچ',
       'income': 'آمدنی',
+      'transfer': 'منتقلی',
       'other': 'اندراج',
     });
     return '$_temp0';
@@ -449,6 +450,7 @@ class AppLocalizationsUr extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(type, {
       'expense': 'خرچ محفوظ ہو گیا',
       'income': 'آمدنی محفوظ ہو گئی',
+      'transfer': 'منتقلی محفوظ ہو گئی',
       'other': 'محفوظ ہو گیا',
     });
     return '$_temp0';
@@ -478,4 +480,22 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get entryNoAccountsBody =>
       'ہر اندراج کسی اکاؤنٹ سے نکلتا یا اس میں جاتا ہے، جیسے نقد یا JazzCash۔';
+
+  @override
+  String get entryFromAccountLabel => 'کس اکاؤنٹ سے';
+
+  @override
+  String get entryToAccountLabel => 'کس اکاؤنٹ میں';
+
+  @override
+  String get entryErrorToAccountRequired => 'منتخب کریں کہ رقم کہاں جائے گی';
+
+  @override
+  String get entryErrorSameAccount => 'دو مختلف اکاؤنٹ منتخب کریں';
+
+  @override
+  String get entryErrorCurrencyDiffers => 'دونوں اکاؤنٹس کی کرنسی ایک ہونی چاہیے';
+
+  @override
+  String get entryTransferNeedsTwo => 'رقم منتقل کرنے کے لیے دوسرا اکاؤنٹ شامل کریں۔';
 }

@@ -13,6 +13,7 @@ EntryInput entry({
   EntryType type = EntryType.expense,
   int amount = 15000,
   String account = 'cash',
+  String? to,
   Currency currency = Currency.pkr,
   DateTime? on,
   String? category,
@@ -21,6 +22,7 @@ EntryInput entry({
   type: type,
   amount: Money.minor(amount, currency),
   accountId: account,
+  toAccountId: to,
   method: PayMethod.jazzcash,
   purpose: purpose,
   occurredOn: on ?? DateTime(2026, 11, 29),
@@ -99,5 +101,52 @@ void main() {
     await db.settingsDao.setCurrentProfile(null);
     await expectLater(repo.create(entry()), fails(EntrySaveError.notSignedIn));
     expect(await db.select(db.transactions).get(), isEmpty);
+  });
+
+  group('transfers (TXN-03)', () {
+    setUp(() async {
+      await insertAccount(db, 'bank', opening: 1000000);
+    });
+
+    test('move money, keep the total, and are neither income nor expense', () async {
+      final before = await db.accountsDao.watchTotals('p-1').first;
+      final id = await repo.create(
+        entry(type: EntryType.transfer, account: 'bank', to: 'cash', amount: 500000),
+      );
+      final row = (await db.transactionsDao.findById(id))!;
+      expect((row.type, row.accountId, row.toAccountId), (TxnType.transfer, 'bank', 'cash'));
+      expect(await db.accountsDao.balanceOf('bank'), Money.minor(500000, Currency.pkr));
+      expect(await db.accountsDao.balanceOf('cash'), Money.minor(600000, Currency.pkr));
+      expect(await db.accountsDao.watchTotals('p-1').first, before);
+
+      final totals = await db.transactionsDao.periodTotals(
+        'p-1',
+        from: '2026-11-01',
+        to: '2026-11-30',
+      );
+      expect((totals.income.minor, totals.expense.minor), (0, 0));
+    });
+
+    test("refuse another profile's target, the same account, or another currency", () async {
+      await insertProfile(db, 'p-2');
+      await insertAccount(db, 'theirs', owner: 'p-2');
+      await insertAccount(db, 'usd', currency: 'USD');
+      Matcher fails(EntrySaveError e) =>
+          throwsA(isA<EntrySaveException>().having((x) => x.error, 'error', e));
+
+      await expectLater(
+        repo.create(entry(type: EntryType.transfer, to: 'theirs')),
+        fails(EntrySaveError.accountMissing),
+      );
+      await expectLater(
+        repo.create(entry(type: EntryType.transfer, to: 'cash')),
+        fails(EntrySaveError.accountMissing),
+      );
+      await expectLater(
+        repo.create(entry(type: EntryType.transfer, to: 'usd')),
+        fails(EntrySaveError.transferCurrencyDiffers),
+      );
+      expect(await db.select(db.transactions).get(), isEmpty);
+    });
   });
 }

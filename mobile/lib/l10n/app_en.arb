@@ -446,9 +446,9 @@
   "@entryTitle": {
     "description": "Title of the expense/income form."
   },
-  "entryType": "{type, select, expense{Expense} income{Income} other{Entry}}",
+  "entryType": "{type, select, expense{Expense} income{Income} transfer{Transfer} other{Entry}}",
   "@entryType": {
-    "description": "Expense or income toggle.",
+    "description": "Expense, income or transfer toggle.",
     "placeholders": {
       "type": {
         "type": "String"
@@ -517,7 +517,7 @@
   "@entrySave": {
     "description": "Save button on the entry form."
   },
-  "entrySaved": "{type, select, expense{Expense saved} income{Income saved} other{Saved}}",
+  "entrySaved": "{type, select, expense{Expense saved} income{Income saved} transfer{Transfer saved} other{Saved}}",
   "@entrySaved": {
     "description": "Snackbar after saving an entry.",
     "placeholders": {
@@ -557,5 +557,29 @@
   "entryNoAccountsBody": "Every entry comes out of or goes into an account, like Cash or JazzCash.",
   "@entryNoAccountsBody": {
     "description": "Entry form when there are no accounts."
+  },
+  "entryFromAccountLabel": "From account",
+  "@entryFromAccountLabel": {
+    "description": "Transfer: account the money leaves."
+  },
+  "entryToAccountLabel": "To account",
+  "@entryToAccountLabel": {
+    "description": "Transfer: account the money goes into."
+  },
+  "entryErrorToAccountRequired": "Choose where the money goes",
+  "@entryErrorToAccountRequired": {
+    "description": "Validation: transfer has no destination."
+  },
+  "entryErrorSameAccount": "Choose two different accounts",
+  "@entryErrorSameAccount": {
+    "description": "Validation: transfer to the same account."
+  },
+  "entryErrorCurrencyDiffers": "Both accounts must use the same currency",
+  "@entryErrorCurrencyDiffers": {
+    "description": "Transfer between accounts in different currencies."
+  },
+  "entryTransferNeedsTwo": "Add a second account to move money between them.",
+  "@entryTransferNeedsTwo": {
+    "description": "Transfer chosen with only one account."
   }
 }

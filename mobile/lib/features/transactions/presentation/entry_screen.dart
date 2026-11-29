@@ -27,8 +27,8 @@ final pickableCategoriesProvider = StreamProvider.autoDispose
       return ref.watch(categoriesDaoProvider).watchPickable(profileId, kind);
     });
 
-/// Add an expense or income (TXN-01, TXN-02, TXN-04, TXN-11). Saves to Drift only, so it
-/// works offline. Only the amount and account are required.
+/// Add an expense, income or transfer (TXN-01 to TXN-04, TXN-11). Saves to Drift only, so it
+/// works offline. Only the amount and account (and, for a transfer, the target) are required.
 class EntryScreen extends ConsumerStatefulWidget {
   const EntryScreen({super.key, this.clock});
 
@@ -45,6 +45,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
 
   EntryType _type = EntryType.expense;
   String? _accountId;
+  String? _toAccountId;
   PayMethod? _method; // null = follow the account
   CategoryRow? _category;
   PurposeType? _purpose; // null = follow the category
@@ -76,6 +77,15 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
     return accounts.isEmpty ? null : accounts.first;
   }
 
+  /// The transfer target: the chosen one if it is still valid, else the first other account.
+  AccountRow? _toAccount(List<AccountRow> accounts, AccountRow? from) {
+    final others = accounts.where((a) => a.id != from?.id).toList();
+    for (final a in others) {
+      if (a.id == _toAccountId) return a;
+    }
+    return others.isEmpty ? null : others.first;
+  }
+
   PayMethod _effectiveMethod(AccountRow? account) =>
       _method ??
       (account == null
@@ -84,13 +94,14 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
 
   PurposeType get _effectivePurpose => _purpose ?? _category?.purpose ?? PurposeType.spend;
 
-  Future<void> _save(AccountRow? account) async {
+  Future<void> _save(AccountRow? account, AccountRow? toAccount) async {
     final l10n = AppLocalizations.of(context);
     final draft = EntryDraft(
       type: _type,
       amountText: _amount.text,
       currency: Currency.tryFromCode(account?.currency ?? 'PKR') ?? Currency.pkr,
       accountId: account?.id,
+      toAccountId: _type == EntryType.transfer ? toAccount?.id : null,
       method: _effectiveMethod(account),
       purpose: _effectivePurpose,
       occurredOn: _day,
@@ -125,19 +136,24 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
           EntrySaveError.notSignedIn => l10n.accountErrorNotSignedIn,
           EntrySaveError.accountMissing ||
           EntrySaveError.currencyMismatch => l10n.entryErrorAccountMissing,
+          EntrySaveError.transferCurrencyDiffers => l10n.entryErrorCurrencyDiffers,
         };
       });
     }
   }
 
-  String? _errorText(String field, AppLocalizations l10n) => switch (_errors[field]) {
-    null => null,
-    EntryFieldError.amountRequired => l10n.entryErrorAmountRequired,
-    EntryFieldError.amountInvalid => l10n.accountErrorAmount,
-    EntryFieldError.amountNotPositive => l10n.entryErrorAmountNotPositive,
-    EntryFieldError.accountRequired => l10n.entryErrorAccountRequired,
-    EntryFieldError.noteTooLong => l10n.entryErrorNoteTooLong,
-  };
+  String? _errorText(String field, AppLocalizations l10n, {bool hasTwoAccounts = true}) =>
+      switch (_errors[field]) {
+        null => null,
+        EntryFieldError.amountRequired => l10n.entryErrorAmountRequired,
+        EntryFieldError.amountInvalid => l10n.accountErrorAmount,
+        EntryFieldError.amountNotPositive => l10n.entryErrorAmountNotPositive,
+        EntryFieldError.accountRequired => l10n.entryErrorAccountRequired,
+        EntryFieldError.toAccountRequired =>
+          hasTwoAccounts ? l10n.entryErrorToAccountRequired : l10n.entryTransferNeedsTwo,
+        EntryFieldError.sameAccount => l10n.entryErrorSameAccount,
+        EntryFieldError.noteTooLong => l10n.entryErrorNoteTooLong,
+      };
 
   String _dayLabel(AppLocalizations l10n, String locale) {
     final today = _today();
@@ -176,7 +192,10 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
     final colors = AppColors.of(context);
     final accountsAsync = ref.watch(accountBalancesProvider);
     final accounts = _openAccounts([...?accountsAsync.value?.map((b) => b.account)]);
-    final categories = ref.watch(pickableCategoriesProvider(_type.categoryKind)).value ?? const [];
+    final categoryKind = _type.categoryKind;
+    final categories = categoryKind == null
+        ? const <CategoryRow>[]
+        : ref.watch(pickableCategoriesProvider(categoryKind)).value ?? const <CategoryRow>[];
 
     if (accountsAsync.hasValue && accounts.isEmpty) {
       return Scaffold(
@@ -186,6 +205,9 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
     }
 
     final account = _account(accounts);
+    final isTransfer = _type == EntryType.transfer;
+    final toAccount = isTransfer ? _toAccount(accounts, account) : null;
+    final toKind = toAccount == null ? null : AccountKind.of(toAccount.type, toAccount.provider);
     final kind = account == null ? null : AccountKind.of(account.type, account.provider);
     final currency = Currency.tryFromCode(account?.currency ?? 'PKR') ?? Currency.pkr;
     final method = _effectiveMethod(account);
@@ -205,7 +227,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
               showSelectedIcon: false,
               onSelectionChanged: (s) => setState(() {
                 _type = s.single;
-                _category = null; // expense and income categories differ
+                _category = null; // expense and income categories differ; transfers have none
                 _purpose = null;
               }),
             ),
@@ -235,7 +257,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
               child: Column(
                 children: [
                   _PickerRow(
-                    label: l10n.entryAccountLabel,
+                    label: isTransfer ? l10n.entryFromAccountLabel : l10n.entryAccountLabel,
                     value: account?.name ?? '',
                     leading: kind == null ? null : AccountIcon(kind, size: 32),
                     error: _errorText('account', l10n),
@@ -252,36 +274,59 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                       }
                     },
                   ),
-                  Divider(height: 1, color: colors.border),
-                  _PickerRow(
-                    label: l10n.entryCategoryLabel,
-                    value: _category == null
-                        ? l10n.entryUncategorized
-                        : categoryLabel(l10n, _category!),
-                    onTap: () async {
-                      // '' = uncategorized (null means the sheet was dismissed).
-                      final picked = await _pick<String>([
-                        ('', null, l10n.entryUncategorized),
-                        for (final c in categories) (c.id, null, categoryLabel(l10n, c)),
-                      ], _category?.id ?? '');
-                      if (picked == null || !mounted) return;
-                      setState(() {
-                        _category = categories.where((c) => c.id == picked).firstOrNull;
-                        _purpose = null;
-                      });
-                    },
-                  ),
-                  Divider(height: 1, color: colors.border),
-                  _PickerRow(
-                    label: l10n.entryMethodLabel,
-                    value: l10n.payMethod(method.name),
-                    onTap: () async {
-                      final picked = await _pick([
-                        for (final m in PayMethod.values) (m, null, l10n.payMethod(m.name)),
-                      ], method);
-                      if (picked != null) setState(() => _method = picked);
-                    },
-                  ),
+                  if (isTransfer) ...[
+                    Divider(height: 1, color: colors.border),
+                    _PickerRow(
+                      label: l10n.entryToAccountLabel,
+                      value: toAccount?.name ?? '',
+                      leading: toKind == null ? null : AccountIcon(toKind, size: 32),
+                      error: _errorText('toAccount', l10n, hasTwoAccounts: accounts.length > 1),
+                      onTap: () async {
+                        final picked = await _pick([
+                          for (final a in accounts)
+                            if (a.id != account?.id)
+                              (
+                                a.id,
+                                AccountIcon(AccountKind.of(a.type, a.provider), size: 32),
+                                a.name,
+                              ),
+                        ], toAccount?.id);
+                        if (picked != null) setState(() => _toAccountId = picked);
+                      },
+                    ),
+                  ],
+                  if (!isTransfer) ...[
+                    Divider(height: 1, color: colors.border),
+                    _PickerRow(
+                      label: l10n.entryCategoryLabel,
+                      value: _category == null
+                          ? l10n.entryUncategorized
+                          : categoryLabel(l10n, _category!),
+                      onTap: () async {
+                        // '' = uncategorized (null means the sheet was dismissed).
+                        final picked = await _pick<String>([
+                          ('', null, l10n.entryUncategorized),
+                          for (final c in categories) (c.id, null, categoryLabel(l10n, c)),
+                        ], _category?.id ?? '');
+                        if (picked == null || !mounted) return;
+                        setState(() {
+                          _category = categories.where((c) => c.id == picked).firstOrNull;
+                          _purpose = null;
+                        });
+                      },
+                    ),
+                    Divider(height: 1, color: colors.border),
+                    _PickerRow(
+                      label: l10n.entryMethodLabel,
+                      value: l10n.payMethod(method.name),
+                      onTap: () async {
+                        final picked = await _pick([
+                          for (final m in PayMethod.values) (m, null, l10n.payMethod(m.name)),
+                        ], method);
+                        if (picked != null) setState(() => _method = picked);
+                      },
+                    ),
+                  ],
                   Divider(height: 1, color: colors.border),
                   _PickerRow(
                     label: l10n.entryDateLabel,
@@ -330,7 +375,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
             ],
             const SizedBox(height: AppSpace.s6),
             FilledButton(
-              onPressed: _saving ? null : () => _save(account),
+              onPressed: _saving ? null : () => _save(account, toAccount),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(AppSize.minTapTarget),
               ),

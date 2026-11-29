@@ -151,6 +151,56 @@ void main() {
     expect((await db.select(db.transactions).getSingle()).amount, 15000);
   });
 
+  testWidgets('transfer: from and to accounts, no category or method', (tester) async {
+    final db = await pumpApp(tester, savedLocale: 'en', signedIn: true);
+    await insertAccount(db, 'bank', owner: me, type: AccountType.bank, opening: 1000000);
+    await insertAccount(db, 'cash', owner: me, createdAt: DateTime.utc(2026, 11, 21));
+    await openEntry(tester, 'Add entry');
+    await tester.tap(find.text('Transfer'));
+    await settle(tester);
+    expect(find.text('From account'), findsOneWidget);
+    expect(find.text('To account'), findsOneWidget);
+    expect(find.text('Category'), findsNothing);
+    expect(find.text('Payment method'), findsNothing);
+    expect(find.byType(SegmentedButton<PurposeType>), findsNothing);
+    await checkGuidelines(tester);
+
+    await tester.enterText(find.byType(TextField).first, '5,000');
+    await tapInForm(tester, find.widgetWithText(FilledButton, 'Save'));
+    expect(find.text('Transfer saved'), findsOneWidget);
+    final row = (await db.select(db.transactions).get()).single;
+    expect(
+      (row.type, row.accountId, row.toAccountId, row.amount),
+      (TxnType.transfer, 'bank', 'cash', 500000),
+    );
+  });
+
+  testWidgets('transfer with one account asks for a second', (tester) async {
+    final db = await pumpApp(tester, savedLocale: 'en', signedIn: true);
+    await insertAccount(db, 'cash', owner: me);
+    await openEntry(tester, 'Add entry');
+    await tester.tap(find.text('Transfer'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField).first, '100');
+    await tapInForm(tester, find.widgetWithText(FilledButton, 'Save'));
+    await tester.drag(_form, const Offset(0, 2000));
+    await settle(tester);
+    expect(find.text('Add a second account to move money between them.'), findsOneWidget);
+    expect(await db.select(db.transactions).get(), isEmpty);
+  });
+
+  testWidgets('transfer in Urdu', (tester) async {
+    final db = await pumpApp(tester, savedLocale: 'ur', signedIn: true);
+    await insertAccount(db, 'a', owner: me);
+    await insertAccount(db, 'b', owner: me, createdAt: DateTime.utc(2026, 11, 21));
+    await openEntry(tester, 'اندراج شامل کریں');
+    await tester.tap(find.text('منتقلی'));
+    await settle(tester);
+    expect(find.text('کس اکاؤنٹ سے'), findsOneWidget);
+    expect(find.text('کس اکاؤنٹ میں'), findsOneWidget);
+    await checkGuidelines(tester);
+  });
+
   for (final locale in ['en', 'ur']) {
     testWidgets('entry form ($locale) works at 200% text without overflow', (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);

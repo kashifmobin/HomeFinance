@@ -9,7 +9,7 @@ import '../../../core/db/daos/transactions_dao.dart';
 import '../../../core/db/db_providers.dart';
 import '../domain/entry_draft.dart';
 
-enum EntrySaveError { notSignedIn, accountMissing, currencyMismatch }
+enum EntrySaveError { notSignedIn, accountMissing, currencyMismatch, transferCurrencyDiffers }
 
 class EntrySaveException implements Exception {
   const EntrySaveException(this.error);
@@ -19,7 +19,7 @@ class EntrySaveException implements Exception {
   String toString() => 'EntrySaveException($error)';
 }
 
-/// Saves expenses and income to the local database (offline; synced in Phase 3).
+/// Saves expenses, income and transfers to the local database (offline; synced in Phase 3).
 class TransactionsRepository {
   TransactionsRepository(
     this._transactions,
@@ -48,6 +48,18 @@ class TransactionsRepository {
     if (account.currency != input.amount.currency.code) {
       throw const EntrySaveException(EntrySaveError.currencyMismatch);
     }
+    final toId = input.toAccountId;
+    if (toId != null) {
+      // Both legs are your own accounts in one currency; the database also rejects a
+      // transfer to the same account. Cross-currency transfers aren't supported yet.
+      final to = await _accounts.findById(toId);
+      if (to == null || to.ownerProfileId != profileId || toId == account.id) {
+        throw const EntrySaveException(EntrySaveError.accountMissing);
+      }
+      if (to.currency != account.currency) {
+        throw const EntrySaveException(EntrySaveError.transferCurrencyDiffers);
+      }
+    }
 
     final now = _clock();
     final day = input.occurredOn;
@@ -61,6 +73,7 @@ class TransactionsRepository {
         profileId: profileId,
         type: input.type.txnType,
         accountId: input.accountId,
+        toAccountId: Value(input.toAccountId),
         amount: input.amount.minor,
         currency: Value(account.currency),
         occurredOn: isoDate(day),

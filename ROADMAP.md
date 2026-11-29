@@ -43,8 +43,8 @@ Time estimates assume one developer working with Claude in VS Code; adjust freel
 | 1 | Schema v2: `accounts`, `categories` (default set in English and Urdu), `transactions` in Drift with the v1→v2 migration and test, matching Prisma migration with `server_seq` triggers; DAOs and derived-balance queries (opening + income − expense ± transfers) with tests | Done |
 | 2 | Accounts: create, edit and list (Cash, Bank, JazzCash, Easypaisa, other wallet, Card, Gullak), live balance per account and total (ACC-01, ACC-02) | Done |
 | 3 | Add expense and income: amount, account, method, category, date, note, purpose type (spent / saved / charity) (TXN-01, TXN-02, TXN-04, TXN-11) | Done |
-| 4 | Transfers between accounts, kept out of income and expense totals (TXN-03) | Next |
-| 5 | Transaction list and detail; edit, soft delete with undo; tags and optional person/place (TXN-05, TXN-06) | To do |
+| 4 | Transfers between accounts, kept out of income and expense totals (TXN-03) | Done |
+| 5 | Transaction list and detail; edit, soft delete with undo; tags and optional person/place (TXN-05, TXN-06) | Next |
 | 6 | Search and filter by date, category, account, method, amount, text and tag, under 300 ms on 50k rows (TXN-09) | To do |
 | 7 | Quick add: amount keypad first, last-used choices prefilled, save in 3 taps or fewer, timed test under 5 s (FAST-01) | To do |
 | 8 | Favourites: one-tap repeat entries suggested from history (FAST-02) | To do |

@@ -693,10 +693,10 @@ abstract class AppLocalizations {
   /// **'New entry'**
   String get entryTitle;
 
-  /// Expense or income toggle.
+  /// Expense, income or transfer toggle.
   ///
   /// In en, this message translates to:
-  /// **'{type, select, expense{Expense} income{Income} other{Entry}}'**
+  /// **'{type, select, expense{Expense} income{Income} transfer{Transfer} other{Entry}}'**
   String entryType(String type);
 
   /// Amount field label.
@@ -780,7 +780,7 @@ abstract class AppLocalizations {
   /// Snackbar after saving an entry.
   ///
   /// In en, this message translates to:
-  /// **'{type, select, expense{Expense saved} income{Income saved} other{Saved}}'**
+  /// **'{type, select, expense{Expense saved} income{Income saved} transfer{Transfer saved} other{Saved}}'**
   String entrySaved(String type);
 
   /// Snackbar action that removes the entry just saved.
@@ -830,6 +830,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every entry comes out of or goes into an account, like Cash or JazzCash.'**
   String get entryNoAccountsBody;
+
+  /// Transfer: account the money leaves.
+  ///
+  /// In en, this message translates to:
+  /// **'From account'**
+  String get entryFromAccountLabel;
+
+  /// Transfer: account the money goes into.
+  ///
+  /// In en, this message translates to:
+  /// **'To account'**
+  String get entryToAccountLabel;
+
+  /// Validation: transfer has no destination.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where the money goes'**
+  String get entryErrorToAccountRequired;
+
+  /// Validation: transfer to the same account.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose two different accounts'**
+  String get entryErrorSameAccount;
+
+  /// Transfer between accounts in different currencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Both accounts must use the same currency'**
+  String get entryErrorCurrencyDiffers;
+
+  /// Transfer chosen with only one account.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a second account to move money between them.'**
+  String get entryTransferNeedsTwo;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

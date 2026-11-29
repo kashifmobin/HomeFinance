@@ -100,7 +100,7 @@
   "accountTileSemantics": "{name}، {kind}، بیلنس {amount}",
   "homeAddEntry": "اندراج شامل کریں",
   "entryTitle": "نیا اندراج",
-  "entryType": "{type, select, expense{خرچ} income{آمدنی} other{اندراج}}",
+  "entryType": "{type, select, expense{خرچ} income{آمدنی} transfer{منتقلی} other{اندراج}}",
   "entryAmountLabel": "رقم",
   "entryAccountLabel": "اکاؤنٹ",
   "entryCategoryLabel": "زمرہ",
@@ -114,7 +114,7 @@
   "entryPurpose": "{purpose, select, spend{خرچ کی} save{بچائی} give{خیرات میں دی} other{خرچ کی}}",
   "entryNoteLabel": "نوٹ: کس لیے تھا؟",
   "entrySave": "محفوظ کریں",
-  "entrySaved": "{type, select, expense{خرچ محفوظ ہو گیا} income{آمدنی محفوظ ہو گئی} other{محفوظ ہو گیا}}",
+  "entrySaved": "{type, select, expense{خرچ محفوظ ہو گیا} income{آمدنی محفوظ ہو گئی} transfer{منتقلی محفوظ ہو گئی} other{محفوظ ہو گیا}}",
   "entryUndo": "واپس لیں",
   "entryErrorAmountRequired": "رقم لکھیں",
   "entryErrorAmountNotPositive": "صفر سے زیادہ رقم لکھیں",
@@ -122,5 +122,11 @@
   "entryErrorNoteTooLong": "نوٹ 500 حروف سے کم رکھیں",
   "entryErrorAccountMissing": "وہ اکاؤنٹ ہٹا دیا گیا ہے۔ کوئی اور منتخب کریں۔",
   "entryNoAccountsTitle": "پہلے اکاؤنٹ شامل کریں",
-  "entryNoAccountsBody": "ہر اندراج کسی اکاؤنٹ سے نکلتا یا اس میں جاتا ہے، جیسے نقد یا JazzCash۔"
+  "entryNoAccountsBody": "ہر اندراج کسی اکاؤنٹ سے نکلتا یا اس میں جاتا ہے، جیسے نقد یا JazzCash۔",
+  "entryFromAccountLabel": "کس اکاؤنٹ سے",
+  "entryToAccountLabel": "کس اکاؤنٹ میں",
+  "entryErrorToAccountRequired": "منتخب کریں کہ رقم کہاں جائے گی",
+  "entryErrorSameAccount": "دو مختلف اکاؤنٹ منتخب کریں",
+  "entryErrorCurrencyDiffers": "دونوں اکاؤنٹس کی کرنسی ایک ہونی چاہیے",
+  "entryTransferNeedsTwo": "رقم منتقل کرنے کے لیے دوسرا اکاؤنٹ شامل کریں۔"
 }

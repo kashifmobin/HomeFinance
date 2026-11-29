@@ -8,6 +8,7 @@ EntryDraft draft({
   EntryType type = EntryType.expense,
   String amount = '150',
   String? account = 'cash',
+  String? to,
   PurposeType purpose = PurposeType.spend,
   String note = '',
 }) => EntryDraft(
@@ -15,6 +16,7 @@ EntryDraft draft({
   amountText: amount,
   currency: Currency.pkr,
   accountId: account,
+  toAccountId: to,
   method: PayMethod.cash,
   purpose: purpose,
   occurredOn: DateTime(2026, 11, 29, 18, 30),
@@ -63,4 +65,29 @@ void main() {
   });
 
   test('isoDate pads', () => expect(isoDate(DateTime(2026, 3, 4)), '2026-03-04'));
+
+  test('a transfer needs a different target; no category, purpose spend', () {
+    expect(draft(type: EntryType.transfer).errors(), {
+      'toAccount': EntryFieldError.toAccountRequired,
+    });
+    expect(draft(type: EntryType.transfer, to: 'cash').errors(), {
+      'toAccount': EntryFieldError.sameAccount,
+    });
+    final input = EntryDraft(
+      type: EntryType.transfer,
+      amountText: '5000',
+      currency: Currency.pkr,
+      accountId: 'bank',
+      toAccountId: 'cash',
+      method: PayMethod.bankTransfer,
+      purpose: PurposeType.give,
+      occurredOn: DateTime(2026, 11, 29),
+      categoryId: 'food',
+    ).validate()!;
+    expect((input.toAccountId, input.categoryId, input.purpose), ('cash', null, PurposeType.spend));
+  });
+
+  test('only transfers keep a target account', () {
+    expect(draft(to: 'bank').validate()!.toAccountId, isNull);
+  });
 }

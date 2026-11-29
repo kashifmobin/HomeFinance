@@ -383,6 +383,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(type, {
       'expense': 'Expense',
       'income': 'Income',
+      'transfer': 'Transfer',
       'other': 'Entry',
     });
     return '$_temp0';
@@ -451,6 +452,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(type, {
       'expense': 'Expense saved',
       'income': 'Income saved',
+      'transfer': 'Transfer saved',
       'other': 'Saved',
     });
     return '$_temp0';
@@ -480,4 +482,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get entryNoAccountsBody =>
       'Every entry comes out of or goes into an account, like Cash or JazzCash.';
+
+  @override
+  String get entryFromAccountLabel => 'From account';
+
+  @override
+  String get entryToAccountLabel => 'To account';
+
+  @override
+  String get entryErrorToAccountRequired => 'Choose where the money goes';
+
+  @override
+  String get entryErrorSameAccount => 'Choose two different accounts';
+
+  @override
+  String get entryErrorCurrencyDiffers => 'Both accounts must use the same currency';
+
+  @override
+  String get entryTransferNeedsTwo => 'Add a second account to move money between them.';
 }
