@@ -32,7 +32,7 @@ void main() {
       for (final k in AccountKind.values) {
         expect(AccountKind.of(k.type, k.provider), k, reason: k.name);
       }
-      expect(AccountKind.of(AccountType.wallet, 'SadaPay'), AccountKind.otherWallet);
+      expect(AccountKind.of(AccountType.wallet, 'Bykea'), AccountKind.otherWallet);
       expect(AccountKind.of(AccountType.wallet, 'jazzcash'), AccountKind.jazzcash);
     });
   });
