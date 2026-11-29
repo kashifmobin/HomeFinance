@@ -373,6 +373,10 @@ class EntryListRow extends StatelessWidget {
     messenger.showSnackBar(
       SnackBar(
         content: Text(l10n.entryDeleted),
+        // Undo snackbars close on their own (Flutter keeps snackbars with an action
+        // open until dismissed by default).
+        persist: false,
+        duration: const Duration(seconds: 5),
         action: SnackBarAction(label: l10n.entryUndo, onPressed: () => repo.restore(entry.id)),
       ),
     );
@@ -428,34 +432,40 @@ class EntryListRow extends StatelessWidget {
               children: [
                 if (account != null) AccountIcon(AccountKind.of(account.type, account.provider)),
                 const SizedBox(width: AppSpace.s4),
+                // Text takes the room it needs, cut short with "…" when long; the amount keeps
+                // up to two fifths of the row and wraps rather than pushing the layout around.
                 Expanded(
-                  child: OverflowBar(
-                    alignment: MainAxisAlignment.spaceBetween,
-                    overflowAlignment: OverflowBarAlignment.end,
-                    spacing: AppSpace.s4,
+                  flex: 3,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(title, style: text.bodyLarge),
-                          if (detail.isNotEmpty)
-                            Text(
-                              detail,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.bodySmall?.copyWith(color: colors.inkMuted),
-                            ),
-                        ],
-                      ),
                       Text(
-                        amount,
-                        style: text.titleMedium?.copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                          color: entry.type == TxnType.transfer ? colors.inkMuted : colors.ink,
-                        ),
+                        title,
+                        style: text.bodyLarge,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
+                      if (detail.isNotEmpty)
+                        Text(
+                          detail,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodySmall?.copyWith(color: colors.inkMuted),
+                        ),
                     ],
+                  ),
+                ),
+                const SizedBox(width: AppSpace.s4),
+                Flexible(
+                  flex: 2,
+                  child: Text(
+                    amount,
+                    textAlign: TextAlign.end,
+                    style: text.titleMedium?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      color: entry.type == TxnType.transfer ? colors.inkMuted : colors.ink,
+                    ),
                   ),
                 ),
               ],

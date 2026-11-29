@@ -9,8 +9,10 @@ import '../../../app/theme/tokens/spacing.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/daos/accounts_dao.dart';
 import '../../../core/db/daos/budgets_dao.dart';
+import '../../../core/db/daos/transaction_query.dart';
 import '../../../core/db/daos/transactions_dao.dart';
 import '../../../core/db/db_providers.dart';
+import '../../../core/db/tables/ledger_enums.dart';
 import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../core/money/money_formatter.dart';
@@ -108,8 +110,13 @@ class HomeDashboard extends ConsumerWidget {
               _Figure(
                 label: l10n.homeMoneyIn,
                 value: month == null ? '' : m(month.income, plus: true),
+                onTap: () => _openMonth(context, ref, TxnType.income),
               ),
-              _Figure(label: l10n.homeMoneyOut, value: month == null ? '' : m(month.expense)),
+              _Figure(
+                label: l10n.homeMoneyOut,
+                value: month == null ? '' : m(month.expense),
+                onTap: () => _openMonth(context, ref, TxnType.expense),
+              ),
             ],
           ),
         ),
@@ -157,6 +164,16 @@ class HomeDashboard extends ConsumerWidget {
   }
 }
 
+/// Opens Activity filtered to this month's income or expenses, so the figure on Home can be
+/// checked entry by entry.
+void _openMonth(BuildContext context, WidgetRef ref, TxnType type) {
+  final m = monthRange(DateTime.now());
+  ref
+      .read(entryQueryProvider.notifier)
+      .setFilters(TransactionQuery(from: m.from, to: m.to, types: {type}));
+  context.push(AppRoutes.activity);
+}
+
 class _Section extends StatelessWidget {
   const _Section({required this.title, required this.child, this.onTap});
 
@@ -198,15 +215,35 @@ class _Section extends StatelessWidget {
 }
 
 class _Figure extends StatelessWidget {
-  const _Figure({required this.label, required this.value});
+  const _Figure({required this.label, required this.value, required this.onTap});
 
   final String label;
   final String value;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final text = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      label: '$label $value',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSize.minTapTarget, minWidth: 96),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpace.s1),
+            child: _figureColumn(colors, text),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _figureColumn(AppColors colors, TextTheme text) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,

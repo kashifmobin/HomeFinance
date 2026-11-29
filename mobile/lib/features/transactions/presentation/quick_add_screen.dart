@@ -199,6 +199,10 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
       messenger.showSnackBar(
         SnackBar(
           content: Text(savedWithWarning(l10n.entrySaved(_type.name), warning)),
+          // Undo snackbars close on their own (Flutter keeps snackbars with an action
+          // open until dismissed by default).
+          persist: false,
+          duration: const Duration(seconds: 5),
           action: SnackBarAction(label: l10n.entryUndo, onPressed: () => repo.undoCreate(id)),
         ),
       );
@@ -235,6 +239,10 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
       messenger.showSnackBar(
         SnackBar(
           content: Text(savedWithWarning(l10n.entrySaved(_type.name), warning)),
+          // Undo snackbars close on their own (Flutter keeps snackbars with an action
+          // open until dismissed by default).
+          persist: false,
+          duration: const Duration(seconds: 5),
           action: SnackBarAction(label: l10n.entryUndo, onPressed: () => repo.undoCreate(id)),
         ),
       );
@@ -276,6 +284,10 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
       messenger.showSnackBar(
         SnackBar(
           content: Text(savedWithWarning(l10n.sameAsYesterdayAdded(ids.length), warning)),
+          // Undo snackbars close on their own (Flutter keeps snackbars with an action
+          // open until dismissed by default).
+          persist: false,
+          duration: const Duration(seconds: 5),
           action: SnackBarAction(label: l10n.entryUndo, onPressed: () => repo.deleteMany(ids)),
         ),
       );
