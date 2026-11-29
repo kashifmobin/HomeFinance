@@ -243,4 +243,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lockForgotCancel => 'Go back';
+
+  @override
+  String categorySystemName(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'food_groceries': 'Food & groceries',
+      'eating_out': 'Eating out',
+      'transport_fuel': 'Transport & fuel',
+      'utilities': 'Utilities',
+      'rent': 'Rent',
+      'education': 'Education',
+      'health': 'Health',
+      'home_maintenance': 'Home maintenance',
+      'clothing': 'Clothing',
+      'entertainment': 'Entertainment',
+      'family_gifts': 'Family & gifts',
+      'charity': 'Charity, Sadaqah & Zakat',
+      'savings': 'Savings',
+      'debt_repayment': 'Debt repayment',
+      'other_expense': 'Other',
+      'salary': 'Salary',
+      'business': 'Business',
+      'pocket_money': 'Pocket money',
+      'gift_eidi': 'Gift / Eidi',
+      'refund': 'Refund',
+      'loan_received': 'Loan received',
+      'other_income': 'Other',
+      'other': '',
+    });
+    return '$_temp0';
+  }
 }

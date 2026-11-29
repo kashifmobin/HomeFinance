@@ -2,30 +2,93 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:uuid/uuid.dart';
 
+import 'app_database.steps.dart';
+import 'daos/accounts_dao.dart';
+import 'daos/categories_dao.dart';
 import 'daos/profiles_dao.dart';
 import 'daos/settings_dao.dart';
+import 'daos/transactions_dao.dart';
+import 'seed/system_categories.dart';
+import 'tables/accounts.dart';
 import 'tables/app_settings.dart';
+import 'tables/categories.dart';
+import 'tables/ledger_enums.dart';
 import 'tables/profiles.dart';
+import 'tables/transactions.dart';
 
 part 'app_database.g.dart';
 
 /// The app's local database: the source of truth for every screen (offline-first).
 ///
-/// Schema changes: bump [schemaVersion], add a step to [migration], then run
-/// `dart run drift_dev make-migrations` to snapshot the schema and generate the upgrade test.
-@DriftDatabase(tables: [Profiles, AppSettings], daos: [ProfilesDao, SettingsDao])
+/// Schema changes: bump [schemaVersion], run `dart run drift_dev make-migrations` to snapshot
+/// the schema and regenerate `app_database.steps.dart` and the upgrade tests, then add the
+/// `fromNToN+1` step to [migration].
+///
+/// History: v1 profiles + app_settings (Phase 0). v2 accounts, categories (with the default
+/// set), transactions (Phase 1).
+@DriftDatabase(
+  tables: [Profiles, AppSettings, Accounts, Categories, Transactions],
+  daos: [ProfilesDao, SettingsDao, AccountsDao, CategoriesDao, TransactionsDao],
+)
 class AppDatabase extends _$AppDatabase {
-  AppDatabase(super.executor);
+  AppDatabase(super.executor, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
 
   /// The on-device database file.
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'home_ledger'));
 
+  final DateTime Function() _clock;
+
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (m) => m.createAll(),
+    onCreate: (m) async {
+      await m.createAll();
+      await categoriesDao.insertSystemDefaults(_clock().toUtc());
+    },
+    onUpgrade: (m, from, to) async {
+      // Foreign keys are checked after the upgrade (beforeOpen turns them back on).
+      await customStatement('PRAGMA foreign_keys = OFF');
+      await transaction(
+        () => m.runMigrationSteps(
+          from: from,
+          to: to,
+          steps: migrationSteps(
+            from1To2: (m, schema) async {
+              await m.createTable(schema.accounts);
+              await m.createTable(schema.categories);
+              await m.createTable(schema.transactions);
+              for (final index in [
+                schema.accountsOwnerProfileIdIdx,
+                schema.categoriesOwnerProfileIdIdx,
+                schema.transactionsProfileOccurredIdx,
+                schema.transactionsAccountIdIdx,
+                schema.transactionsToAccountIdIdx,
+                schema.transactionsCategoryIdIdx,
+                schema.transactionsAccountExternalRefKey,
+              ]) {
+                await m.create(index);
+              }
+              // Plain SQL on v2 columns only, so this step keeps working after later schema
+              // changes to `categories`.
+              final now = _clock().toUtc().toIso8601String();
+              for (final c in systemCategories) {
+                await customStatement(
+                  'INSERT OR IGNORE INTO categories (id, system_key, name, kind, purpose, '
+                  'is_system, created_at, updated_at, version) VALUES (?, ?, ?, ?, ?, 1, ?, ?, 1)',
+                  [c.id, c.key, c.name, c.kind.name, c.purpose.name, now, now],
+                );
+              }
+            },
+          ),
+        ),
+      );
+      final broken = await customSelect('PRAGMA foreign_key_check').get();
+      if (broken.isNotEmpty) {
+        throw StateError('Foreign key check failed after upgrading from v$from to v$to');
+      }
+    },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
       // The single settings row, with this install's id. No-op if it already exists.

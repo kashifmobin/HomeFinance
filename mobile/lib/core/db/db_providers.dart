@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app_database.dart';
+import 'daos/accounts_dao.dart';
+import 'daos/categories_dao.dart';
 import 'daos/profiles_dao.dart';
 import 'daos/settings_dao.dart';
+import 'daos/transactions_dao.dart';
 
 /// The local database. Tests override this with an in-memory database.
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
@@ -17,6 +20,18 @@ final settingsDaoProvider = Provider<SettingsDao>(
 
 final profilesDaoProvider = Provider<ProfilesDao>(
   (ref) => ref.watch(appDatabaseProvider).profilesDao,
+);
+
+final accountsDaoProvider = Provider<AccountsDao>(
+  (ref) => ref.watch(appDatabaseProvider).accountsDao,
+);
+
+final categoriesDaoProvider = Provider<CategoriesDao>(
+  (ref) => ref.watch(appDatabaseProvider).categoriesDao,
+);
+
+final transactionsDaoProvider = Provider<TransactionsDao>(
+  (ref) => ref.watch(appDatabaseProvider).transactionsDao,
 );
 
 /// This install's settings (language, theme, onboarding), live from the local database.

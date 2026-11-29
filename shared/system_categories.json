@@ -1,0 +1,27 @@
+{
+  "$comment": "Default (system) categories, FEATURES.md 'Default categories'. Same fixed ids on the device (mobile/lib/core/db/seed/system_categories.dart) and the server (Prisma migration 20261129144003_ledger); tests on both sides compare against this file. Display names come from the app's .arb files by key; `name` is the English fallback. Never change an id or key once shipped; add new rows instead.",
+  "categories": [
+    { "id": "00000000-0000-4000-8000-000000000101", "key": "food_groceries", "kind": "expense", "purpose": "spend", "name": "Food & groceries" },
+    { "id": "00000000-0000-4000-8000-000000000102", "key": "eating_out", "kind": "expense", "purpose": "spend", "name": "Eating out" },
+    { "id": "00000000-0000-4000-8000-000000000103", "key": "transport_fuel", "kind": "expense", "purpose": "spend", "name": "Transport & fuel" },
+    { "id": "00000000-0000-4000-8000-000000000104", "key": "utilities", "kind": "expense", "purpose": "spend", "name": "Utilities" },
+    { "id": "00000000-0000-4000-8000-000000000105", "key": "rent", "kind": "expense", "purpose": "spend", "name": "Rent" },
+    { "id": "00000000-0000-4000-8000-000000000106", "key": "education", "kind": "expense", "purpose": "spend", "name": "Education" },
+    { "id": "00000000-0000-4000-8000-000000000107", "key": "health", "kind": "expense", "purpose": "spend", "name": "Health" },
+    { "id": "00000000-0000-4000-8000-000000000108", "key": "home_maintenance", "kind": "expense", "purpose": "spend", "name": "Home maintenance" },
+    { "id": "00000000-0000-4000-8000-000000000109", "key": "clothing", "kind": "expense", "purpose": "spend", "name": "Clothing" },
+    { "id": "00000000-0000-4000-8000-000000000110", "key": "entertainment", "kind": "expense", "purpose": "spend", "name": "Entertainment" },
+    { "id": "00000000-0000-4000-8000-000000000111", "key": "family_gifts", "kind": "expense", "purpose": "spend", "name": "Family & gifts" },
+    { "id": "00000000-0000-4000-8000-000000000112", "key": "charity", "kind": "expense", "purpose": "give", "name": "Charity, Sadaqah & Zakat" },
+    { "id": "00000000-0000-4000-8000-000000000113", "key": "savings", "kind": "expense", "purpose": "save", "name": "Savings" },
+    { "id": "00000000-0000-4000-8000-000000000114", "key": "debt_repayment", "kind": "expense", "purpose": "spend", "name": "Debt repayment" },
+    { "id": "00000000-0000-4000-8000-000000000115", "key": "other_expense", "kind": "expense", "purpose": "spend", "name": "Other" },
+    { "id": "00000000-0000-4000-8000-000000000201", "key": "salary", "kind": "income", "purpose": "spend", "name": "Salary" },
+    { "id": "00000000-0000-4000-8000-000000000202", "key": "business", "kind": "income", "purpose": "spend", "name": "Business" },
+    { "id": "00000000-0000-4000-8000-000000000203", "key": "pocket_money", "kind": "income", "purpose": "spend", "name": "Pocket money" },
+    { "id": "00000000-0000-4000-8000-000000000204", "key": "gift_eidi", "kind": "income", "purpose": "spend", "name": "Gift / Eidi" },
+    { "id": "00000000-0000-4000-8000-000000000205", "key": "refund", "kind": "income", "purpose": "spend", "name": "Refund" },
+    { "id": "00000000-0000-4000-8000-000000000206", "key": "loan_received", "kind": "income", "purpose": "spend", "name": "Loan received" },
+    { "id": "00000000-0000-4000-8000-000000000207", "key": "other_income", "kind": "income", "purpose": "spend", "name": "Other" }
+  ]
+}

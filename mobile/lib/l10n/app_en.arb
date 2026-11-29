@@ -304,5 +304,14 @@
   "lockForgotCancel": "Go back",
   "@lockForgotCancel": {
     "description": "Button that closes the forgot-PIN dialog."
+  },
+  "categorySystemName": "{key, select, food_groceries{Food & groceries} eating_out{Eating out} transport_fuel{Transport & fuel} utilities{Utilities} rent{Rent} education{Education} health{Health} home_maintenance{Home maintenance} clothing{Clothing} entertainment{Entertainment} family_gifts{Family & gifts} charity{Charity, Sadaqah & Zakat} savings{Savings} debt_repayment{Debt repayment} other_expense{Other} salary{Salary} business{Business} pocket_money{Pocket money} gift_eidi{Gift / Eidi} refund{Refund} loan_received{Loan received} other_income{Other} other{}}",
+  "@categorySystemName": {
+    "description": "Name of a default category, by its system_key (shared/system_categories.json). Empty for an unknown key; the app then shows the stored English name.",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
   }
 }

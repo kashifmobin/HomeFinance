@@ -21,6 +21,55 @@ enum ProfileKind {
   @@map("profile_kind")
 }
 
+enum AccountType {
+  cash
+  bank
+  wallet
+  card
+  gullak
+  other
+
+  @@map("account_type")
+}
+
+/// adjustment is the only type whose amount may be negative (reconciliation).
+enum TxnType {
+  expense
+  income
+  transfer
+  adjustment
+
+  @@map("txn_type")
+}
+
+enum PayMethod {
+  cash
+  card
+  bank_transfer
+  jazzcash
+  easypaisa
+  other_online
+  other
+
+  @@map("pay_method")
+}
+
+/// spent / saved / charity
+enum PurposeType {
+  spend
+  save
+  give
+
+  @@map("purpose_type")
+}
+
+enum Visibility {
+  private
+  family
+
+  @@map("visibility")
+}
+
 // ---------- Authentication (server only, not synced) ----------
 
 model User {
@@ -169,7 +218,136 @@ model Profile {
   manager Profile?  @relation("ManagedProfiles", fields: [managedBy], references: [id], onDelete: Restrict)
   managed Profile[] @relation("ManagedProfiles")
 
+  ownedAccounts       Account[]     @relation("AccountOwner")
+  heldAccounts        Account[]     @relation("AccountHeldBy")
+  categories          Category[]
+  ownTransactions     Transaction[] @relation("TransactionProfile")
+  enteredTransactions Transaction[] @relation("TransactionCreatedBy")
+
   @@index([userId])
   @@index([serverSeq])
   @@map("profiles")
+}
+
+// ---------- Ledger (synced) ----------
+// Money columns are BigInt minor units (paisa). Balances are derived, never stored.
+// family_id, goal_id, bill_id, loan_id, occasion_id, recurring_id and import_batch_id get
+// their foreign keys when those tables arrive.
+
+model Account {
+  id             String      @id @db.Uuid
+  ownerProfileId String      @map("owner_profile_id") @db.Uuid
+  familyId       String?     @map("family_id") @db.Uuid
+  name           String
+  type           AccountType
+  /// 'HBL', 'JazzCash', 'Easypaisa', ...
+  provider       String?
+  /// Label only: last 4 digits (check constraint in SQL)
+  last4          String?
+  currency       String      @default("PKR") @db.Char(3)
+  openingBalance BigInt      @default(0) @map("opening_balance")
+  heldBy         String?     @map("held_by") @db.Uuid
+  archivedAt     DateTime?   @map("archived_at") @db.Timestamptz(6)
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt      DateTime?   @map("deleted_at") @db.Timestamptz(6)
+  deviceId       String?     @map("device_id")
+  version        Int         @default(1)
+  /// set_server_seq trigger; see Profile.serverSeq
+  serverSeq      BigInt      @default(autoincrement()) @map("server_seq")
+
+  owner             Profile       @relation("AccountOwner", fields: [ownerProfileId], references: [id], onDelete: Restrict)
+  holder            Profile?      @relation("AccountHeldBy", fields: [heldBy], references: [id], onDelete: Restrict)
+  transactions      Transaction[] @relation("TransactionAccount")
+  incomingTransfers Transaction[] @relation("TransactionToAccount")
+
+  @@index([ownerProfileId])
+  @@index([serverSeq])
+  @@map("accounts")
+}
+
+/// System (default) rows: no owner, a system_key, fixed ids from shared/system_categories.json.
+/// User rows: an owner and no key (check constraint in SQL).
+model Category {
+  id             String      @id @db.Uuid
+  ownerProfileId String?     @map("owner_profile_id") @db.Uuid
+  parentId       String?     @map("parent_id") @db.Uuid
+  systemKey      String?     @unique @map("system_key")
+  /// English fallback for system rows; the app translates by system_key
+  name           String
+  /// expense | income only (check constraint in SQL)
+  kind           TxnType
+  icon           String?
+  color          String?
+  purpose        PurposeType @default(spend)
+  isSystem       Boolean     @default(false) @map("is_system")
+  archivedAt     DateTime?   @map("archived_at") @db.Timestamptz(6)
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt      DateTime?   @map("deleted_at") @db.Timestamptz(6)
+  deviceId       String?     @map("device_id")
+  version        Int         @default(1)
+  serverSeq      BigInt      @default(autoincrement()) @map("server_seq")
+
+  owner        Profile?      @relation(fields: [ownerProfileId], references: [id], onDelete: Restrict)
+  parent       Category?     @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children     Category[]    @relation("CategoryTree")
+  transactions Transaction[]
+
+  @@index([ownerProfileId])
+  @@index([serverSeq])
+  @@map("categories")
+}
+
+/// amount: minor units, > 0 except adjustments (signed, never 0). A transfer moves amount from
+/// account_id to to_account_id and is neither income nor expense. Checks are in the SQL.
+model Transaction {
+  id             String      @id @db.Uuid
+  profileId      String      @map("profile_id") @db.Uuid
+  type           TxnType
+  accountId      String      @map("account_id") @db.Uuid
+  toAccountId    String?     @map("to_account_id") @db.Uuid
+  amount         BigInt
+  currency       String      @default("PKR") @db.Char(3)
+  occurredOn     DateTime    @map("occurred_on") @db.Date
+  occurredAt     DateTime    @map("occurred_at") @db.Timestamptz(6)
+  method         PayMethod   @default(cash)
+  categoryId     String?     @map("category_id") @db.Uuid
+  purpose        PurposeType @default(spend)
+  /// The "why". Never logged.
+  note           String?
+  /// Merchant / person / who gave
+  counterparty   String?
+  occasionId     String?     @map("occasion_id") @db.Uuid
+  goalId         String?     @map("goal_id") @db.Uuid
+  billId         String?     @map("bill_id") @db.Uuid
+  loanId         String?     @map("loan_id") @db.Uuid
+  recurringId    String?     @map("recurring_id") @db.Uuid
+  visibility     Visibility  @default(private)
+  /// manual | pasted_text | shared_text | recurring | voice | import
+  source         String      @default("manual")
+  externalRef    String?     @map("external_ref")
+  institution    String?
+  importBatchId  String?     @map("import_batch_id") @db.Uuid
+  dedupeHash     String?     @map("dedupe_hash")
+  attachmentPath String?     @map("attachment_path")
+  createdBy      String?     @map("created_by") @db.Uuid
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt      DateTime?   @map("deleted_at") @db.Timestamptz(6)
+  deviceId       String?     @map("device_id")
+  version        Int         @default(1)
+  serverSeq      BigInt      @default(autoincrement()) @map("server_seq")
+
+  profile   Profile   @relation("TransactionProfile", fields: [profileId], references: [id], onDelete: Restrict)
+  account   Account   @relation("TransactionAccount", fields: [accountId], references: [id], onDelete: Restrict)
+  toAccount Account?  @relation("TransactionToAccount", fields: [toAccountId], references: [id], onDelete: Restrict)
+  category  Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  enteredBy Profile?  @relation("TransactionCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+
+  @@index([accountId])
+  @@index([toAccountId])
+  @@index([categoryId])
+  @@index([serverSeq])
+  @@map("transactions")
 }

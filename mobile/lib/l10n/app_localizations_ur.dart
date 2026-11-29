@@ -241,4 +241,34 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get lockForgotCancel => 'واپس جائیں';
+
+  @override
+  String categorySystemName(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'food_groceries': 'کھانا اور سودا سلف',
+      'eating_out': 'باہر کھانا',
+      'transport_fuel': 'سفر اور پیٹرول',
+      'utilities': 'یوٹیلٹی بل',
+      'rent': 'کرایہ',
+      'education': 'تعلیم',
+      'health': 'صحت',
+      'home_maintenance': 'گھر کی مرمت',
+      'clothing': 'کپڑے',
+      'entertainment': 'تفریح',
+      'family_gifts': 'خاندان اور تحفے',
+      'charity': 'صدقہ، خیرات اور زکوٰۃ',
+      'savings': 'بچت',
+      'debt_repayment': 'قرض کی ادائیگی',
+      'other_expense': 'دیگر',
+      'salary': 'تنخواہ',
+      'business': 'کاروبار',
+      'pocket_money': 'جیب خرچ',
+      'gift_eidi': 'تحفہ / عیدی',
+      'refund': 'رقم کی واپسی',
+      'loan_received': 'ملا ہوا قرض',
+      'other_income': 'دیگر',
+      'other': '',
+    });
+    return '$_temp0';
+  }
 }

@@ -512,6 +512,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go back'**
   String get lockForgotCancel;
+
+  /// Name of a default category, by its system_key (shared/system_categories.json). Empty for an unknown key; the app then shows the stored English name.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, food_groceries{Food & groceries} eating_out{Eating out} transport_fuel{Transport & fuel} utilities{Utilities} rent{Rent} education{Education} health{Health} home_maintenance{Home maintenance} clothing{Clothing} entertainment{Entertainment} family_gifts{Family & gifts} charity{Charity, Sadaqah & Zakat} savings{Savings} debt_repayment{Debt repayment} other_expense{Other} salary{Salary} business{Business} pocket_money{Pocket money} gift_eidi{Gift / Eidi} refund{Refund} loan_received{Loan received} other_income{Other} other{}}'**
+  String categorySystemName(String key);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

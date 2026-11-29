@@ -158,9 +158,9 @@ create table accounts (
   name text not null,
   type account_type not null,
   provider text,                                   -- 'HBL','JazzCash','Easypaisa',...
-  last4 text,                                      -- label only
+  last4 text check (last4 ~ '^[0-9]{4}$'),         -- label only
   currency char(3) not null default 'PKR',
-  opening_balance bigint not null default 0,       -- minor units
+  opening_balance bigint not null default 0,       -- minor units; may be negative (card in debt)
   held_by uuid references profiles(id),            -- parent holds a child's money
   archived_at timestamptz,
   created_at timestamptz default now(), updated_at timestamptz default now(),
@@ -171,14 +171,22 @@ create table categories (
   id uuid primary key,
   owner_profile_id uuid references profiles(id),   -- null = system default
   parent_id uuid references categories(id),
-  name text not null,
+  system_key text unique,                          -- system rows only, e.g. 'food_groceries'
+  name text not null,                              -- system rows: English fallback
   kind txn_type not null check (kind in ('expense','income')),
   icon text, color text,
   purpose purpose_type not null default 'spend',   -- e.g. Charity => 'give'
-  is_system boolean default false,
+  is_system boolean not null default false,
   archived_at timestamptz,
-  updated_at timestamptz default now(), deleted_at timestamptz, device_id text, version int default 1
+  created_at timestamptz default now(),
+  updated_at timestamptz default now(), deleted_at timestamptz, device_id text, version int default 1,
+  -- system rows: no owner, has a key; user rows: an owner, no key
+  check ((is_system and system_key is not null and owner_profile_id is null)
+      or (not is_system and system_key is null and owner_profile_id is not null))
 );
+-- System categories have fixed ids and keys listed in shared/system_categories.json; the
+-- server migration and the app seed the same rows. The app shows their names from the .arb
+-- files by system_key (English and Urdu); a user's own categories show `name` as typed.
 
 -- Gifts / occasions
 create table occasions (
@@ -197,7 +205,8 @@ create table transactions (
   type txn_type not null,
   account_id uuid not null references accounts(id),
   to_account_id uuid references accounts(id),           -- for transfers
-  amount bigint not null check (amount > 0),            -- minor units, always positive
+  amount bigint not null,                               -- minor units, |amount| <= 10^15
+  -- positive, except adjustments: signed (reconciliation raises or lowers a balance), never 0
   currency char(3) not null default 'PKR',
   occurred_on date not null,
   occurred_at timestamptz not null,
@@ -221,8 +230,13 @@ create table transactions (
   created_by uuid references profiles(id),              -- parent entering for child
   created_at timestamptz default now(), updated_at timestamptz default now(),
   deleted_at timestamptz, device_id text, version int default 1,
-  check (type <> 'transfer' or to_account_id is not null)
+  check (amount > 0 or (type = 'adjustment' and amount <> 0)),
+  check (type <> 'transfer' or (to_account_id is not null and to_account_id <> account_id)),
+  check (type = 'transfer' or to_account_id is null)
 );
+-- Foreign keys to tables that don't exist yet (occasions, goals, bills, loans, recurring_rules,
+-- import_batches; accounts.family_id -> families) are added in the phase that creates them.
+-- A transaction's amount and currency are its account's currency (enforced on write).
 create index on transactions (profile_id, occurred_on desc) where deleted_at is null;
 create index on transactions (account_id);
 create index on transactions (category_id);
@@ -400,6 +414,9 @@ On the device, synced tables use the same names and columns as the server, with 
   − transfers out + transfers in
   ± adjustments
   − goal contributions funded from the account (+ withdrawals).
+  Over rows with `deleted_at is null`. On the device: `AccountsDao.watchBalances` / `balanceOf`
+  (one SQL query, nothing stored); goal contributions join in Phase 2. The profile total is
+  summed per currency and includes archived accounts (they still hold money).
 - **Goal saved amount** = `sum(goal_contributions.amount)`.
 - **Budget used** = sum of expenses in category and month.
 - **Saved / Spent / Given** = group transactions by `purpose` (goal contributions count as `save`).
@@ -430,7 +447,7 @@ Role capabilities:
 **Managed → own login:** a parent creates a one-time code for a managed profile; the child signs up and redeems it, which sets `profiles.user_id` on the existing profile. History and accounts stay; the parent keeps oversight according to the role and visibility defaults.
 
 ## Default seed
-System categories listed in FEATURES.md; default accounts proposed at onboarding (Cash, Bank, Wallet); default currency PKR; payment methods enumerated above.
+System categories listed in FEATURES.md, with fixed ids in `shared/system_categories.json` (seeded by the server migration and by the app on create/upgrade); default accounts proposed at onboarding (Cash, Bank, Wallet); default currency PKR; payment methods enumerated above.
 
 ## Migrations
 - Server: Prisma migrations in `backend/prisma/migrations/` (with custom SQL for enums, partial indexes, check constraints and triggers), never edit applied migrations; changes stay backward compatible for one release so older app versions keep working.

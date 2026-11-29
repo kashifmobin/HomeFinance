@@ -84,11 +84,20 @@ export function requireTestDatabaseUrl(): string {
   return url;
 }
 
-/** Empties the auth tables between DB tests. */
+/**
+ * Empties user data between DB tests. Keeps the default (system) categories the migration
+ * seeded: `TRUNCATE profiles CASCADE` would wipe the whole categories table.
+ */
 export async function resetDatabase(db: Db): Promise<void> {
-  await db.$executeRawUnsafe(
-    'TRUNCATE audit_log, refresh_tokens, sessions, devices, otp_codes, profiles, users CASCADE',
-  );
+  await db.$transaction([
+    db.$executeRawUnsafe(
+      'TRUNCATE transactions, accounts, audit_log, refresh_tokens, sessions, devices, otp_codes',
+    ),
+    db.$executeRawUnsafe('DELETE FROM categories WHERE NOT is_system'),
+    db.$executeRawUnsafe('DELETE FROM profiles WHERE managed_by IS NOT NULL'),
+    db.$executeRawUnsafe('DELETE FROM profiles'),
+    db.$executeRawUnsafe('DELETE FROM users'),
+  ]);
 }
 
 export function testDevice(overrides: Partial<{ deviceId: string; platform: string }> = {}) {
