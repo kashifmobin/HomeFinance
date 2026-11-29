@@ -214,7 +214,7 @@ create table transactions (
   category_id uuid references categories(id),
   purpose purpose_type not null default 'spend',
   note text,                                            -- the "why"
-  counterparty text,                                    -- merchant / person / who gave
+  counterparty text,                                    -- "who or where": merchant / person / place / who gave (TXN-05)
   occasion_id uuid references occasions(id),
   goal_id uuid,                                         -- FK to goals added below
   bill_id uuid,                                         -- FK to bills added below
@@ -258,10 +258,17 @@ create table import_batches (
 );
 -- the raw statement file is parsed on the device and never uploaded or stored
 
-create table transaction_tags (
-  transaction_id uuid references transactions(id),
-  tag text, primary key (transaction_id, tag)
+create table transaction_tags (                    -- synced (sync columns, server_seq trigger)
+  id uuid primary key,
+  transaction_id uuid not null references transactions(id),
+  profile_id uuid not null references profiles(id),  -- the transaction's profile (authz filter, no join)
+  tag text not null,                                 -- normalised: trimmed, lower-case, no leading '#', 1-30 chars
+  created_at timestamptz default now(), updated_at timestamptz default now(),
+  deleted_at timestamptz, device_id text, version int default 1
 );
+create unique index on transaction_tags (transaction_id, tag) where deleted_at is null;
+create index on transaction_tags (profile_id, tag) where deleted_at is null;
+-- Removing a tag soft-deletes its row; adding it again inserts a new row. At most 10 per entry.
 
 -- Pending items from pasted/shared text or imported statements, before the user confirms
 create table pending_captures (
