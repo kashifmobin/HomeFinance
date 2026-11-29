@@ -129,4 +129,118 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOutCancel => 'Stay signed in';
+
+  @override
+  String get homeMenuAppLock => 'App lock';
+
+  @override
+  String get appLockTitle => 'App lock';
+
+  @override
+  String get appLockIntro =>
+      'Ask for a PIN when Home Ledger opens, and when you come back after a minute away.';
+
+  @override
+  String get appLockSetPin => 'Set a PIN';
+
+  @override
+  String get appLockNewPinLabel => 'New PIN (4 to 6 digits)';
+
+  @override
+  String get appLockConfirmPinLabel => 'Enter the PIN again';
+
+  @override
+  String get appLockPinInvalid => 'Use 4 to 6 digits.';
+
+  @override
+  String get appLockPinMismatch => 'The PINs don\'t match. Enter your new PIN again.';
+
+  @override
+  String get appLockNext => 'Next';
+
+  @override
+  String get appLockTurnOn => 'Turn on app lock';
+
+  @override
+  String get appLockOnStatus => 'App lock is on';
+
+  @override
+  String get appLockBiometricSwitch => 'Unlock with fingerprint';
+
+  @override
+  String get appLockBiometricUnavailable =>
+      'To use your fingerprint here, set it up in your phone\'s settings first.';
+
+  @override
+  String get appLockTurnOff => 'Turn off app lock';
+
+  @override
+  String get appLockTurnOffTitle => 'Turn off app lock?';
+
+  @override
+  String get appLockTurnOffBody => 'Enter your PIN to turn it off.';
+
+  @override
+  String get appLockTurnOffConfirm => 'Turn off';
+
+  @override
+  String get appLockKeepOn => 'Keep it on';
+
+  @override
+  String get appLockWrongPin => 'That PIN is wrong.';
+
+  @override
+  String get appLockTurnedOn => 'App lock is on.';
+
+  @override
+  String get appLockTurnedOff => 'App lock is off.';
+
+  @override
+  String get lockTitle => 'Enter your PIN';
+
+  @override
+  String get lockPinLabel => 'PIN';
+
+  @override
+  String get lockUnlock => 'Unlock';
+
+  @override
+  String get lockUseBiometric => 'Use fingerprint';
+
+  @override
+  String get lockBiometricReason => 'Unlock Home Ledger';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Wrong PIN. $count tries left before a short wait.',
+      one: 'Wrong PIN. 1 try left before a short wait.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    return 'Too many wrong tries. Try again in $seconds s.';
+  }
+
+  @override
+  String lockWaitMinutes(int minutes) {
+    return 'Too many wrong tries. Try again in $minutes min.';
+  }
+
+  @override
+  String get lockForgotPin => 'Forgot PIN?';
+
+  @override
+  String get lockForgotTitle => 'Sign out to reset your PIN?';
+
+  @override
+  String get lockForgotBody =>
+      'You\'ll sign in again with your email or Google, then you can set a new PIN. Your entries stay on this phone.';
+
+  @override
+  String get lockForgotCancel => 'Go back';
 }

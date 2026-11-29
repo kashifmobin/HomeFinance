@@ -1,3 +1,5 @@
+import '../../../core/text/ascii_digits.dart';
+
 /// Input rules for the sign-in screens, kept out of the widgets so they can be unit tested.
 abstract final class SignInInput {
   static const codeLength = 6;
@@ -10,20 +12,6 @@ abstract final class SignInInput {
     return e.length <= 254 && _email.hasMatch(e);
   }
 
-  /// Keeps digits only, turning Urdu/Arabic-Indic digits (۰–۹, ٠–٩) into 0–9, since Urdu
-  /// keyboards type those by default. The result has at most [codeLength] digits.
-  static String normalizeCode(String input) {
-    final out = StringBuffer();
-    for (final rune in input.runes) {
-      final digit = switch (rune) {
-        >= 0x30 && <= 0x39 => rune - 0x30, // 0-9
-        >= 0x06F0 && <= 0x06F9 => rune - 0x06F0, // ۰-۹ (Urdu, Persian)
-        >= 0x0660 && <= 0x0669 => rune - 0x0660, // ٠-٩ (Arabic)
-        _ => null,
-      };
-      if (digit != null) out.write(digit);
-      if (out.length == codeLength) break;
-    }
-    return out.toString();
-  }
+  /// Digits only (Urdu/Arabic-Indic digits become 0–9), at most [codeLength] of them.
+  static String normalizeCode(String input) => asciiDigits(input, max: codeLength);
 }

@@ -314,6 +314,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stay signed in'**
   String get signOutCancel;
+
+  /// Home menu item that opens the app lock settings.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get homeMenuAppLock;
+
+  /// Title of the app lock settings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get appLockTitle;
+
+  /// Explains what app lock does.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a PIN when Home Ledger opens, and when you come back after a minute away.'**
+  String get appLockIntro;
+
+  /// Button that starts setting an app lock PIN.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a PIN'**
+  String get appLockSetPin;
+
+  /// Label of the field for a new PIN.
+  ///
+  /// In en, this message translates to:
+  /// **'New PIN (4 to 6 digits)'**
+  String get appLockNewPinLabel;
+
+  /// Label of the field that confirms the new PIN.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the PIN again'**
+  String get appLockConfirmPinLabel;
+
+  /// Error: the PIN is too short or too long.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 4 to 6 digits.'**
+  String get appLockPinInvalid;
+
+  /// Error: the confirmation PIN differs; the user starts over.
+  ///
+  /// In en, this message translates to:
+  /// **'The PINs don\'t match. Enter your new PIN again.'**
+  String get appLockPinMismatch;
+
+  /// Button that moves from the new PIN to confirming it.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get appLockNext;
+
+  /// Button that saves the PIN and turns the lock on.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on app lock'**
+  String get appLockTurnOn;
+
+  /// Status line on the settings screen when the lock is on.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock is on'**
+  String get appLockOnStatus;
+
+  /// Switch that allows fingerprint unlock (phones only offer apps the fingerprint; Face ID may come with iPhone).
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with fingerprint'**
+  String get appLockBiometricSwitch;
+
+  /// Shown when the phone has no fingerprint set up.
+  ///
+  /// In en, this message translates to:
+  /// **'To use your fingerprint here, set it up in your phone\'s settings first.'**
+  String get appLockBiometricUnavailable;
+
+  /// Button that starts turning the lock off.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off app lock'**
+  String get appLockTurnOff;
+
+  /// Title of the dialog that turns the lock off.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off app lock?'**
+  String get appLockTurnOffTitle;
+
+  /// Body of the dialog that turns the lock off.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your PIN to turn it off.'**
+  String get appLockTurnOffBody;
+
+  /// Dialog button that turns the lock off.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get appLockTurnOffConfirm;
+
+  /// Dialog button that closes without turning the lock off.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it on'**
+  String get appLockKeepOn;
+
+  /// Error: wrong PIN when turning the lock off.
+  ///
+  /// In en, this message translates to:
+  /// **'That PIN is wrong.'**
+  String get appLockWrongPin;
+
+  /// Snackbar after the lock is turned on.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock is on.'**
+  String get appLockTurnedOn;
+
+  /// Snackbar after the lock is turned off.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock is off.'**
+  String get appLockTurnedOff;
+
+  /// Title of the lock screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your PIN'**
+  String get lockTitle;
+
+  /// Label of the PIN field on the lock screen and in dialogs.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get lockPinLabel;
+
+  /// Button that checks the PIN.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get lockUnlock;
+
+  /// Button that shows the fingerprint prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Use fingerprint'**
+  String get lockUseBiometric;
+
+  /// Reason shown in the system fingerprint prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Home Ledger'**
+  String get lockBiometricReason;
+
+  /// Error after a wrong PIN, with tries left before a wait.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Wrong PIN. 1 try left before a short wait.} other{Wrong PIN. {count} tries left before a short wait.}}'**
+  String lockWrongPin(int count);
+
+  /// Shown while PIN entry is paused, countdown in seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong tries. Try again in {seconds} s.'**
+  String lockWaitSeconds(int seconds);
+
+  /// Shown while PIN entry is paused, in whole minutes (rounded up).
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong tries. Try again in {minutes} min.'**
+  String lockWaitMinutes(int minutes);
+
+  /// Button on the lock screen for a forgotten PIN.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot PIN?'**
+  String get lockForgotPin;
+
+  /// Title of the forgot-PIN dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out to reset your PIN?'**
+  String get lockForgotTitle;
+
+  /// Explains what happens after signing out to reset the PIN.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll sign in again with your email or Google, then you can set a new PIN. Your entries stay on this phone.'**
+  String get lockForgotBody;
+
+  /// Button that closes the forgot-PIN dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get lockForgotCancel;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

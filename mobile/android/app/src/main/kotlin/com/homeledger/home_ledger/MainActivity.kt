@@ -1,5 +1,6 @@
 package com.homeledger.home_ledger
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// FlutterFragmentActivity (not FlutterActivity) so local_auth can show the BiometricPrompt (AUTH-02).
+class MainActivity : FlutterFragmentActivity()

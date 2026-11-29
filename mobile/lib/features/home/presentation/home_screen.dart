@@ -51,6 +51,10 @@ class HomeScreen extends ConsumerWidget {
             tooltip: l10n.homeMenuTooltip,
             itemBuilder: (context) => [
               PopupMenuItem<void>(
+                onTap: () => context.push(AppRoutes.appLock),
+                child: Text(l10n.homeMenuAppLock),
+              ),
+              PopupMenuItem<void>(
                 onTap: () => _confirmSignOut(context, ref),
                 child: Text(l10n.signOut),
               ),

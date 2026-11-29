@@ -9,11 +9,14 @@ import 'package:home_ledger/core/api/api_providers.dart';
 import 'package:home_ledger/core/db/app_database.dart';
 import 'package:home_ledger/core/db/db_providers.dart';
 import 'package:home_ledger/core/db/tables/profiles.dart';
+import 'package:home_ledger/features/app_lock/data/biometric_auth.dart';
+import 'package:home_ledger/features/app_lock/domain/app_lock_controller.dart';
 import 'package:home_ledger/features/auth/data/google_id_token_source.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../core/db/test_database.dart';
+import 'app_lock_fakes.dart';
 import 'fake_api.dart';
 
 /// Secure-storage contents for a signed-in session whose access token is still valid.
@@ -40,12 +43,17 @@ void mockPlatform({Map<String, String> secure = const {}}) {
 
 /// Pumps the whole app on a fresh in-memory database and a [FakeApi] (no real network).
 /// [savedLocale] null = first launch (language screen). [signedIn] stores a session and profile.
+/// [secure] adds secure-storage values (e.g. `lockedStorage`); [biometric] defaults to a phone
+/// without fingerprint or face; [clock] drives the app-lock timers.
 Future<AppDatabase> pumpApp(
   WidgetTester tester, {
   String? savedLocale,
   bool signedIn = false,
   FakeApi? api,
   GoogleIdTokenSource? google,
+  Map<String, String> secure = const {},
+  BiometricAuth? biometric,
+  DateTime Function()? clock,
 }) async {
   final db = openTestDatabase();
   addTearDown(() async {
@@ -71,7 +79,7 @@ Future<AppDatabase> pumpApp(
     );
     await db.settingsDao.setCurrentProfile(ApiFixtures.profileId);
   }
-  mockPlatform(secure: signedIn ? signedInTokens() : const {});
+  mockPlatform(secure: {if (signedIn) ...signedInTokens(), ...secure});
 
   final fake = api ?? FakeApi();
   await tester.pumpWidget(
@@ -85,6 +93,9 @@ Future<AppDatabase> pumpApp(
           Dio(BaseOptions(baseUrl: 'http://localhost:3000'))..httpClientAdapter = fake,
         ),
         googleIdTokenSourceProvider.overrideWithValue(google),
+        pinStoreProvider.overrideWith((ref) => fastPinStore()),
+        biometricAuthProvider.overrideWithValue(biometric ?? FakeBiometric(available: false)),
+        if (clock != null) appLockClockProvider.overrideWithValue(clock),
       ],
       child: const HomeLedgerApp(),
     ),

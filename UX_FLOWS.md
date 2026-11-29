@@ -65,6 +65,9 @@ Insights → period selector (week/month/quarter/year/custom) → cards:
 | Adult | Own login | Everything |
 | Parent/Owner | Own login | Everything + family management and oversight |
 
+## Flow 11 — App lock (optional)
+Home menu → App lock → Set a PIN (4–6 digits) → enter it again → on. Then a switch for fingerprint unlock (asks for a scan first; off and explained if the phone has none; face isn't offered because most Android phones don't let apps use it) and "Turn off app lock" (asks for the PIN). When locked (cold start, or back after a minute away) the lock screen shows over the app: PIN field, Unlock, "Use fingerprint" (offered straight away when on), and "Forgot PIN?", which signs out after a confirmation so a new PIN can be set after signing in again. After 5 wrong PINs: "Try again in 30 s", growing with more wrong tries. Phase 1 follow-up: once there is an outbox, "Forgot PIN" must warn about changes that haven't synced before signing out.
+
 ## Empty states and onboarding
 - Onboarding (≤5 screens): language (English / اردو) → currency → create accounts with opening balances (Cash, Bank, Wallet) → pick starting categories → optional: evening reminder.
 - Each empty list shows one clear action.

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/db/db_providers.dart';
 import '../core/db/tables/app_settings.dart';
+import '../features/app_lock/presentation/app_lock_gate.dart';
 import '../l10n/app_localizations.dart';
 import 'config/app_config.dart';
 import 'router.dart';
@@ -49,10 +50,12 @@ class HomeLedgerApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       // Urdu gets its own type (font, line height, no letter-spacing) on the same colours.
+      // The app lock covers everything below it, in the same theme and language.
       builder: (context, child) {
-        if (Localizations.localeOf(context).languageCode != 'ur') return child!;
+        final gated = AppLockGate(child: child!);
+        if (Localizations.localeOf(context).languageCode != 'ur') return gated;
         final brightness = Theme.of(context).brightness;
-        return Theme(data: AppTheme.build(brightness, urdu: true), child: child!);
+        return Theme(data: AppTheme.build(brightness, urdu: true), child: gated);
       },
       routerConfig: ref.watch(routerProvider),
     );

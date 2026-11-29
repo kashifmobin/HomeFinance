@@ -12,6 +12,19 @@ Time estimates assume one developer working with Claude in VS Code; adjust freel
 - Auth screens, app lock skeleton.
 **Done when:** a user can sign up and log in on Android against the local API, switch between English and Urdu (RTL), and see an empty Home offline.
 
+**Phase 0 slices** (work is done one slice at a time on `feature/phase-0-foundations`; keep this list up to date when a slice is committed):
+
+| Slice | Scope | Status |
+| --- | --- | --- |
+| 1 | Monorepo layout, planning docs, local setup scripts, OpenAPI skeleton, per-folder CI | Done |
+| 2 | Backend skeleton: config, health checks, route authz registry | Done |
+| 3 | Backend auth: email OTP, Google sign-in, sessions, refresh rotation, `/me` (AUTH-01, AUTH-03) | Done |
+| 4 | Flutter skeleton with flavors, `Money` class, Minimal Light theme | Done |
+| 5 | Local Drift database (`profiles`, `app_settings`) with DAO and schema tests | Done |
+| 6 | Language choice (English/Urdu, RTL) and Urdu font (LOC-03, SET-01) | Done |
+| 7 | App sign-in: email code and Google screens, secure token storage and refresh, generated API client, sign out; the signed-in profile is saved to Drift (AUTH-01) | Done |
+| 8 | App lock skeleton: optional PIN/biometric on open (AUTH-02) | Done |
+
 ## Phase 1 — Personal ledger MVP (3–4 weeks)
 - Accounts with balances (ACC-01..03)
 - Transactions: add/edit/delete/undo, categories, methods, notes (TXN-01..06, 09, 11)

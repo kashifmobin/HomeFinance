@@ -128,4 +128,117 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get signOutCancel => 'سائن اِن رہیں';
+
+  @override
+  String get homeMenuAppLock => 'ایپ لاک';
+
+  @override
+  String get appLockTitle => 'ایپ لاک';
+
+  @override
+  String get appLockIntro => 'ہوم لیجر کھولتے وقت، اور ایک منٹ بعد واپس آنے پر پن مانگیں۔';
+
+  @override
+  String get appLockSetPin => 'پن مقرر کریں';
+
+  @override
+  String get appLockNewPinLabel => 'نیا پن (4 سے 6 ہندسے)';
+
+  @override
+  String get appLockConfirmPinLabel => 'پن دوبارہ درج کریں';
+
+  @override
+  String get appLockPinInvalid => '4 سے 6 ہندسے استعمال کریں۔';
+
+  @override
+  String get appLockPinMismatch => 'دونوں پن ایک جیسے نہیں۔ نیا پن دوبارہ درج کریں۔';
+
+  @override
+  String get appLockNext => 'آگے';
+
+  @override
+  String get appLockTurnOn => 'ایپ لاک آن کریں';
+
+  @override
+  String get appLockOnStatus => 'ایپ لاک آن ہے';
+
+  @override
+  String get appLockBiometricSwitch => 'فنگر پرنٹ سے کھولیں';
+
+  @override
+  String get appLockBiometricUnavailable =>
+      'یہاں فنگر پرنٹ استعمال کرنے کے لیے پہلے فون کی سیٹنگز میں اسے سیٹ کریں۔';
+
+  @override
+  String get appLockTurnOff => 'ایپ لاک بند کریں';
+
+  @override
+  String get appLockTurnOffTitle => 'ایپ لاک بند کریں؟';
+
+  @override
+  String get appLockTurnOffBody => 'بند کرنے کے لیے اپنا پن درج کریں۔';
+
+  @override
+  String get appLockTurnOffConfirm => 'بند کریں';
+
+  @override
+  String get appLockKeepOn => 'آن رہنے دیں';
+
+  @override
+  String get appLockWrongPin => 'یہ پن غلط ہے۔';
+
+  @override
+  String get appLockTurnedOn => 'ایپ لاک آن ہو گیا۔';
+
+  @override
+  String get appLockTurnedOff => 'ایپ لاک بند ہو گیا۔';
+
+  @override
+  String get lockTitle => 'اپنا پن درج کریں';
+
+  @override
+  String get lockPinLabel => 'پن';
+
+  @override
+  String get lockUnlock => 'کھولیں';
+
+  @override
+  String get lockUseBiometric => 'فنگر پرنٹ استعمال کریں';
+
+  @override
+  String get lockBiometricReason => 'ہوم لیجر کھولیں';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'غلط پن۔ تھوڑی دیر رکنے سے پہلے $count کوششیں باقی ہیں۔',
+      one: 'غلط پن۔ تھوڑی دیر رکنے سے پہلے ایک کوشش باقی ہے۔',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    return 'بہت زیادہ غلط کوششیں۔ $seconds سیکنڈ بعد دوبارہ کوشش کریں۔';
+  }
+
+  @override
+  String lockWaitMinutes(int minutes) {
+    return 'بہت زیادہ غلط کوششیں۔ $minutes منٹ بعد دوبارہ کوشش کریں۔';
+  }
+
+  @override
+  String get lockForgotPin => 'پن بھول گئے؟';
+
+  @override
+  String get lockForgotTitle => 'پن دوبارہ بنانے کے لیے سائن آؤٹ کریں؟';
+
+  @override
+  String get lockForgotBody =>
+      'آپ ای میل یا Google سے دوبارہ سائن اِن کریں گے، پھر نیا پن مقرر کر سکیں گے۔ آپ کے اندراجات اسی فون پر رہیں گے۔';
+
+  @override
+  String get lockForgotCancel => 'واپس جائیں';
 }

@@ -28,6 +28,8 @@ dependencies:
   package_info_plus: ^10.2.2
   home_ledger_api:
     path: packages/home_ledger_api
+  local_auth: ^3.0.2
+  cryptography: ^2.9.0
 
 dev_dependencies:
   flutter_test:
