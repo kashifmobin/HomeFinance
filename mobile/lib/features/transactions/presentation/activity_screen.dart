@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -19,13 +21,8 @@ import '../../accounts/domain/accounts_providers.dart';
 import '../../accounts/presentation/account_icon.dart';
 import '../../categories/presentation/category_label.dart';
 import '../domain/entry_draft.dart';
-
-/// The latest entries, newest first. Search, filters and paging arrive in slice 6.
-final recentEntriesProvider = StreamProvider.autoDispose<List<TransactionRow>>((ref) {
-  final profileId = ref.watch(currentProfileIdProvider);
-  if (profileId == null) return Stream.value(const []);
-  return ref.watch(transactionsDaoProvider).watchRecent(profileId, limit: 200);
-});
+import '../domain/entry_search.dart';
+import 'filter_sheet.dart';
 
 final _visibleCategoriesProvider = StreamProvider.autoDispose<Map<String, CategoryRow>>((ref) {
   final profileId = ref.watch(currentProfileIdProvider);
@@ -36,22 +33,134 @@ final _visibleCategoriesProvider = StreamProvider.autoDispose<Map<String, Catego
       .map((list) => {for (final c in list) c.id: c});
 });
 
-/// Entries grouped by day (TXN-05, TXN-06). Tap one to edit or delete it.
-class ActivityScreen extends ConsumerWidget {
+/// Entries grouped by day, with search and filters (TXN-05, TXN-06, TXN-09). Tap one to edit.
+class ActivityScreen extends ConsumerStatefulWidget {
   const ActivityScreen({super.key, this.clock});
 
-  /// For tests ("Today" / "Yesterday").
+  /// For tests ("Today" / "Yesterday", month presets).
   final DateTime Function()? clock;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ActivityScreen> createState() => _ActivityScreenState();
+}
+
+class _ActivityScreenState extends ConsumerState<ActivityScreen> {
+  late final _search = TextEditingController(text: ref.read(entryQueryProvider).text);
+  Timer? _debounce;
+
+  DateTime get _today => (widget.clock ?? DateTime.now)();
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _onSearch(String text) {
+    setState(() {}); // show or hide the clear button
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 250), () => _applyText(text));
+  }
+
+  /// Category names are translated in the app, so matching names are found here.
+  void _applyText(String text) {
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context);
-    final entries = ref.watch(recentEntriesProvider);
-    final accounts = <String, AccountRow>{
+    final needle = text.trim().toLowerCase();
+    final categories = ref.read(_visibleCategoriesProvider).value?.values ?? const <CategoryRow>[];
+    final ids = needle.isEmpty
+        ? <String>{}
+        : {
+            for (final c in categories)
+              if (categoryLabel(l10n, c).toLowerCase().contains(needle)) c.id,
+          };
+    ref.read(entryQueryProvider.notifier).setText(text, ids);
+  }
+
+  Future<void> _openFilters(List<AccountRow> accounts, List<CategoryRow> categories) async {
+    final picked = await showFilterSheet(
+      context,
+      current: ref.read(entryQueryProvider),
+      accounts: accounts,
+      categories: categories,
+      today: _today,
+    );
+    if (picked != null) ref.read(entryQueryProvider.notifier).setFilters(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = AppColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final query = ref.watch(entryQueryProvider);
+    final entries = ref.watch(entrySearchResultsProvider);
+    final accountRows = [
       for (final b in ref.watch(accountBalancesProvider).value ?? const <AccountBalance>[])
-        b.account.id: b.account,
-    };
-    final categories = ref.watch(_visibleCategoriesProvider).value ?? const {};
+        b.account,
+    ];
+    final accounts = <String, AccountRow>{for (final a in accountRows) a.id: a};
+    final categories = ref.watch(_visibleCategoriesProvider).value ?? const <String, CategoryRow>{};
+    final searching = !query.isEmpty;
+    final filterCount = query.activeFilters;
+
+    final header = Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpace.gutterMobile,
+        AppSpace.s2,
+        AppSpace.gutterMobile,
+        0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _search,
+            onChanged: _onSearch,
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: l10n.activitySearchHint,
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: _search.text.isEmpty
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.close),
+                      tooltip: l10n.activitySearchClear,
+                      onPressed: () {
+                        setState(_search.clear);
+                        _debounce?.cancel();
+                        _applyText('');
+                      },
+                    ),
+            ),
+          ),
+          const SizedBox(height: AppSpace.s2),
+          Wrap(
+            spacing: AppSpace.s2,
+            runSpacing: AppSpace.s2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              (filterCount == 0 ? OutlinedButton.icon : FilledButton.tonalIcon)(
+                onPressed: () => _openFilters(
+                  accountRows,
+                  categories.values.where((c) => c.archivedAt == null).toList(),
+                ),
+                icon: const Icon(Icons.tune),
+                label: Text(
+                  filterCount == 0 ? l10n.activityFilters : l10n.activityFiltersCount(filterCount),
+                ),
+              ),
+              if (filterCount > 0)
+                TextButton(
+                  onPressed: () => ref.read(entryQueryProvider.notifier).clearFilters(),
+                  child: Text(l10n.activityClearFilters),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.activityTitle)),
@@ -64,15 +173,72 @@ class ActivityScreen extends ConsumerWidget {
           : null,
       body: SafeArea(
         child: switch (entries) {
-          AsyncData(:final value) when value.isEmpty => const _Empty(),
-          AsyncData(:final value) => _List(
-            entries: value,
-            accounts: accounts,
-            categories: categories,
-            today: (clock ?? DateTime.now)(),
+          AsyncData(:final value) when value.isEmpty && !searching => const _Empty(),
+          AsyncData(:final value) => Column(
+            children: [
+              header,
+              Expanded(
+                child: value.isEmpty
+                    ? _NoMatches(
+                        onClear: filterCount > 0
+                            ? () => ref.read(entryQueryProvider.notifier).clearFilters()
+                            : null,
+                      )
+                    : _List(
+                        entries: value,
+                        accounts: accounts,
+                        categories: categories,
+                        today: _today,
+                        footer: value.length >= entryListLimit
+                            ? Padding(
+                                padding: const EdgeInsetsDirectional.all(AppSpace.gutterMobile),
+                                child: Text(
+                                  l10n.activityShowingLatest,
+                                  style: text.bodySmall?.copyWith(color: colors.inkMuted),
+                                  textAlign: TextAlign.center,
+                                ),
+                              )
+                            : null,
+                      ),
+              ),
+            ],
           ),
           _ => const SizedBox.shrink(),
         },
+      ),
+    );
+  }
+}
+
+class _NoMatches extends StatelessWidget {
+  const _NoMatches({this.onClear});
+
+  final VoidCallback? onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = AppColors.of(context);
+    final text = Theme.of(context).textTheme;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsetsDirectional.all(AppSpace.gutterMobile),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.activityNoMatchesTitle, style: text.titleLarge, textAlign: TextAlign.center),
+            const SizedBox(height: AppSpace.s2),
+            Text(
+              l10n.activityNoMatchesBody,
+              style: text.bodyLarge?.copyWith(color: colors.inkMuted),
+              textAlign: TextAlign.center,
+            ),
+            if (onClear != null) ...[
+              const SizedBox(height: AppSpace.s4),
+              OutlinedButton(onPressed: onClear, child: Text(l10n.activityClearFilters)),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -118,8 +284,10 @@ class _List extends StatelessWidget {
     required this.accounts,
     required this.categories,
     required this.today,
+    this.footer,
   });
 
+  final Widget? footer;
   final List<TransactionRow> entries;
   final Map<String, AccountRow> accounts;
   final Map<String, CategoryRow> categories;
@@ -165,6 +333,7 @@ class _List extends StatelessWidget {
       }
       children.add(_EntryRow(entry: e, accounts: accounts, categories: categories, fmt: fmt));
     }
+    if (footer != null) children.add(footer!);
     // Room for the floating button over the last row.
     children.add(const SizedBox(height: 96));
     return ListView(children: children);

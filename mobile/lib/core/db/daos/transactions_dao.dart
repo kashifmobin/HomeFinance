@@ -6,6 +6,7 @@ import '../../money/money.dart';
 import '../app_database.dart';
 import '../tables/transaction_tags.dart';
 import '../tables/transactions.dart';
+import 'transaction_query.dart';
 
 part 'transactions_dao.g.dart';
 
@@ -102,6 +103,75 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase> with _$TransactionsD
       );
     }
   });
+
+  /// Entries matching [query], newest first (TXN-09). Filtered in SQL on the profile's live
+  /// rows; the `(profile_id, occurred_on)` index bounds the scan to one profile.
+  Stream<List<TransactionRow>> watchSearch(
+    String profileId,
+    TransactionQuery query, {
+    int limit = 200,
+  }) => _search(profileId, query, limit).watch();
+
+  Future<List<TransactionRow>> search(
+    String profileId,
+    TransactionQuery query, {
+    int limit = 200,
+  }) => _search(profileId, query, limit).get();
+
+  SimpleSelectStatement<$TransactionsTable, TransactionRow> _search(
+    String profileId,
+    TransactionQuery q,
+    int limit,
+  ) {
+    final stmt = select(transactions)
+      ..where((t) {
+        var e = t.profileId.equals(profileId) & t.deletedAt.isNull();
+        if (q.from != null) e &= t.occurredOn.isBiggerOrEqualValue(q.from!);
+        if (q.to != null) e &= t.occurredOn.isSmallerOrEqualValue(q.to!);
+        if (q.types.isNotEmpty) e &= t.type.isInValues(q.types);
+        if (q.accountIds.isNotEmpty) {
+          e &= t.accountId.isIn(q.accountIds) | t.toAccountId.isIn(q.accountIds);
+        }
+        if (q.categoryIds.isNotEmpty || q.uncategorized) {
+          Expression<bool>? c;
+          if (q.categoryIds.isNotEmpty) c = t.categoryId.isIn(q.categoryIds);
+          if (q.uncategorized) c = c == null ? t.categoryId.isNull() : (c | t.categoryId.isNull());
+          e &= c!;
+        }
+        if (q.methods.isNotEmpty) e &= t.method.isInValues(q.methods);
+        if (q.minAmount != null) e &= t.amount.abs().isBiggerOrEqualValue(q.minAmount!);
+        if (q.maxAmount != null) e &= t.amount.abs().isSmallerOrEqualValue(q.maxAmount!);
+        if (q.tag != null) e &= existsQuery(_liveTag(t, (tag) => tag.tag.equals(q.tag!)));
+        final text = q.text.trim().toLowerCase();
+        if (text.isNotEmpty) {
+          final pattern = '%${_escapeLike(text)}%';
+          var m =
+              t.note.lower().like(pattern, escapeChar: r'\') |
+              t.counterparty.lower().like(pattern, escapeChar: r'\') |
+              existsQuery(_liveTag(t, (tag) => tag.tag.like(pattern, escapeChar: r'\')));
+          if (q.textCategoryIds.isNotEmpty) m |= t.categoryId.isIn(q.textCategoryIds);
+          e &= m;
+        }
+        return e;
+      })
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.occurredOn),
+        (t) => OrderingTerm.desc(t.occurredAt),
+        (t) => OrderingTerm.desc(t.id),
+      ])
+      ..limit(limit);
+    return stmt;
+  }
+
+  SimpleSelectStatement<$TransactionTagsTable, TransactionTagRow> _liveTag(
+    $TransactionsTable t,
+    Expression<bool> Function($TransactionTagsTable tag) match,
+  ) =>
+      select(transactionTags)
+        ..where((tag) => tag.transactionId.equalsExp(t.id) & tag.deletedAt.isNull() & match(tag));
+
+  static String _escapeLike(String s) =>
+      s.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
 
   /// Soft-deletes a transaction (TXN-06). Returns false if it was missing or already deleted.
   Future<bool> softDelete(String id, {required DateTime at}) async {

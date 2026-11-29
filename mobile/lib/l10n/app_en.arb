@@ -677,5 +677,90 @@
   "entryErrorNotFound": "This entry was removed.",
   "@entryErrorNotFound": {
     "description": "Editing an entry that no longer exists."
+  },
+  "activitySearchHint": "Search notes, places, tags, categories",
+  "@activitySearchHint": {
+    "description": "Search field hint on the entries list."
+  },
+  "activitySearchClear": "Clear search",
+  "@activitySearchClear": {
+    "description": "Button that clears the search text."
+  },
+  "activityFilters": "Filters",
+  "@activityFilters": {
+    "description": "Button that opens the filters."
+  },
+  "activityFiltersCount": "{count, plural, =1{Filters, 1 on} other{Filters, {count} on}}",
+  "@activityFiltersCount": {
+    "description": "Filters button label when some are on.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityClearFilters": "Clear filters",
+  "@activityClearFilters": {
+    "description": "Removes all filters but keeps the search text."
+  },
+  "activityNoMatchesTitle": "No entries match",
+  "@activityNoMatchesTitle": {
+    "description": "No search results."
+  },
+  "activityNoMatchesBody": "Try other words or fewer filters.",
+  "@activityNoMatchesBody": {
+    "description": "No search results."
+  },
+  "activityShowingLatest": "Showing the latest 200. Narrow the search to see older entries.",
+  "@activityShowingLatest": {
+    "description": "Shown when the results hit the limit."
+  },
+  "filterTypeLabel": "Type",
+  "@filterTypeLabel": {
+    "description": "Filter section: entry type."
+  },
+  "filterDateAny": "Any time",
+  "@filterDateAny": {
+    "description": "Date filter: no limit."
+  },
+  "filterThisMonth": "This month",
+  "@filterThisMonth": {
+    "description": "Date filter preset."
+  },
+  "filterLastMonth": "Last month",
+  "@filterLastMonth": {
+    "description": "Date filter preset."
+  },
+  "filterCustomRange": "Choose dates",
+  "@filterCustomRange": {
+    "description": "Date filter: pick a range."
+  },
+  "filterCategoriesLabel": "Categories",
+  "@filterCategoriesLabel": {
+    "description": "Filter section: categories."
+  },
+  "filterMethodsLabel": "Payment methods",
+  "@filterMethodsLabel": {
+    "description": "Filter section: payment methods."
+  },
+  "filterAmountMin": "At least",
+  "@filterAmountMin": {
+    "description": "Minimum amount field."
+  },
+  "filterAmountMax": "At most",
+  "@filterAmountMax": {
+    "description": "Maximum amount field."
+  },
+  "filterTagLabel": "Tag",
+  "@filterTagLabel": {
+    "description": "Tag filter field."
+  },
+  "filterShowResults": "Show results",
+  "@filterShowResults": {
+    "description": "Applies the filters."
+  },
+  "filterClearAll": "Clear all",
+  "@filterClearAll": {
+    "description": "Clears every filter in the sheet."
   }
 }

@@ -560,4 +560,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entryErrorNotFound => 'This entry was removed.';
+
+  @override
+  String get activitySearchHint => 'Search notes, places, tags, categories';
+
+  @override
+  String get activitySearchClear => 'Clear search';
+
+  @override
+  String get activityFilters => 'Filters';
+
+  @override
+  String activityFiltersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Filters, $count on',
+      one: 'Filters, 1 on',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activityClearFilters => 'Clear filters';
+
+  @override
+  String get activityNoMatchesTitle => 'No entries match';
+
+  @override
+  String get activityNoMatchesBody => 'Try other words or fewer filters.';
+
+  @override
+  String get activityShowingLatest =>
+      'Showing the latest 200. Narrow the search to see older entries.';
+
+  @override
+  String get filterTypeLabel => 'Type';
+
+  @override
+  String get filterDateAny => 'Any time';
+
+  @override
+  String get filterThisMonth => 'This month';
+
+  @override
+  String get filterLastMonth => 'Last month';
+
+  @override
+  String get filterCustomRange => 'Choose dates';
+
+  @override
+  String get filterCategoriesLabel => 'Categories';
+
+  @override
+  String get filterMethodsLabel => 'Payment methods';
+
+  @override
+  String get filterAmountMin => 'At least';
+
+  @override
+  String get filterAmountMax => 'At most';
+
+  @override
+  String get filterTagLabel => 'Tag';
+
+  @override
+  String get filterShowResults => 'Show results';
+
+  @override
+  String get filterClearAll => 'Clear all';
 }

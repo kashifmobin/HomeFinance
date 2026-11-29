@@ -558,4 +558,73 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get entryErrorNotFound => 'یہ اندراج ہٹا دیا گیا ہے۔';
+
+  @override
+  String get activitySearchHint => 'نوٹ، جگہ، ٹیگ یا زمرہ تلاش کریں';
+
+  @override
+  String get activitySearchClear => 'تلاش صاف کریں';
+
+  @override
+  String get activityFilters => 'فلٹر';
+
+  @override
+  String activityFiltersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فلٹر، $count لگے ہوئے',
+      one: 'فلٹر، 1 لگا ہوا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activityClearFilters => 'فلٹر ہٹائیں';
+
+  @override
+  String get activityNoMatchesTitle => 'کوئی اندراج نہیں ملا';
+
+  @override
+  String get activityNoMatchesBody => 'دوسرے الفاظ آزمائیں یا کم فلٹر لگائیں۔';
+
+  @override
+  String get activityShowingLatest =>
+      'تازہ ترین 200 دکھائے جا رہے ہیں۔ پرانے اندراج دیکھنے کے لیے تلاش محدود کریں۔';
+
+  @override
+  String get filterTypeLabel => 'قسم';
+
+  @override
+  String get filterDateAny => 'کوئی بھی وقت';
+
+  @override
+  String get filterThisMonth => 'اس مہینے';
+
+  @override
+  String get filterLastMonth => 'پچھلے مہینے';
+
+  @override
+  String get filterCustomRange => 'تاریخیں منتخب کریں';
+
+  @override
+  String get filterCategoriesLabel => 'زمرے';
+
+  @override
+  String get filterMethodsLabel => 'ادائیگی کے طریقے';
+
+  @override
+  String get filterAmountMin => 'کم از کم';
+
+  @override
+  String get filterAmountMax => 'زیادہ سے زیادہ';
+
+  @override
+  String get filterTagLabel => 'ٹیگ';
+
+  @override
+  String get filterShowResults => 'نتائج دکھائیں';
+
+  @override
+  String get filterClearAll => 'سب ہٹائیں';
 }

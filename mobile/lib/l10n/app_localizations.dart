@@ -974,6 +974,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This entry was removed.'**
   String get entryErrorNotFound;
+
+  /// Search field hint on the entries list.
+  ///
+  /// In en, this message translates to:
+  /// **'Search notes, places, tags, categories'**
+  String get activitySearchHint;
+
+  /// Button that clears the search text.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get activitySearchClear;
+
+  /// Button that opens the filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get activityFilters;
+
+  /// Filters button label when some are on.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Filters, 1 on} other{Filters, {count} on}}'**
+  String activityFiltersCount(int count);
+
+  /// Removes all filters but keeps the search text.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get activityClearFilters;
+
+  /// No search results.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries match'**
+  String get activityNoMatchesTitle;
+
+  /// No search results.
+  ///
+  /// In en, this message translates to:
+  /// **'Try other words or fewer filters.'**
+  String get activityNoMatchesBody;
+
+  /// Shown when the results hit the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the latest 200. Narrow the search to see older entries.'**
+  String get activityShowingLatest;
+
+  /// Filter section: entry type.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get filterTypeLabel;
+
+  /// Date filter: no limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get filterDateAny;
+
+  /// Date filter preset.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get filterThisMonth;
+
+  /// Date filter preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get filterLastMonth;
+
+  /// Date filter: pick a range.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose dates'**
+  String get filterCustomRange;
+
+  /// Filter section: categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get filterCategoriesLabel;
+
+  /// Filter section: payment methods.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment methods'**
+  String get filterMethodsLabel;
+
+  /// Minimum amount field.
+  ///
+  /// In en, this message translates to:
+  /// **'At least'**
+  String get filterAmountMin;
+
+  /// Maximum amount field.
+  ///
+  /// In en, this message translates to:
+  /// **'At most'**
+  String get filterAmountMax;
+
+  /// Tag filter field.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get filterTagLabel;
+
+  /// Applies the filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results'**
+  String get filterShowResults;
+
+  /// Clears every filter in the sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get filterClearAll;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
