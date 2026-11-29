@@ -186,6 +186,46 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase> with _$TransactionsD
             ..limit(1))
           .getSingleOrNull();
 
+  /// Repeat entries suggested from history (FAST-02): entries of [type] with the same
+  /// account, category, amount and note (ignoring case and outer spaces) entered at least
+  /// [minUses] times on or after [since] (`YYYY-MM-DD`). Most used first, then most recent.
+  /// Each result is the latest entry of its group plus how often it was used. Groups whose
+  /// account or category is archived or deleted are left out.
+  Future<List<({TransactionRow template, int uses})>> repeatSuggestions(
+    String profileId, {
+    required TxnType type,
+    required String since,
+    int minUses = 2,
+    int limit = 6,
+  }) async {
+    // SQLite returns the bare t.* columns from the row that has MAX(created_at).
+    final rows = await customSelect(
+      """
+SELECT t.*, MAX(t.created_at) AS last_created, COUNT(*) AS uses
+FROM transactions t
+JOIN accounts a ON a.id = t.account_id AND a.deleted_at IS NULL AND a.archived_at IS NULL
+WHERE t.profile_id = ?1 AND t.deleted_at IS NULL AND t.type = ?5
+  AND t.occurred_on >= ?2
+  AND (t.category_id IS NULL OR EXISTS (
+    SELECT 1 FROM categories c
+    WHERE c.id = t.category_id AND c.deleted_at IS NULL AND c.archived_at IS NULL))
+GROUP BY t.type, t.account_id, COALESCE(t.category_id, ''), t.amount,
+  COALESCE(lower(trim(t.note)), '')
+HAVING COUNT(*) >= ?3
+ORDER BY uses DESC, last_created DESC
+LIMIT ?4""",
+      variables: [
+        Variable.withString(profileId),
+        Variable.withString(since),
+        Variable.withInt(minUses),
+        Variable.withInt(limit),
+        Variable.withString(type.name),
+      ],
+      readsFrom: {transactions, attachedDatabase.accounts, attachedDatabase.categories},
+    ).get();
+    return [for (final r in rows) (template: transactions.map(r.data), uses: r.read<int>('uses'))];
+  }
+
   /// Soft-deletes a transaction (TXN-06). Returns false if it was missing or already deleted.
   Future<bool> softDelete(String id, {required DateTime at}) async {
     final n = await customUpdate(

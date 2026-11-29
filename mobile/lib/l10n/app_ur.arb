@@ -172,5 +172,8 @@
   "quickAddBackspace": "آخری ہندسہ مٹائیں",
   "quickAddDecimal": "اعشاریہ",
   "quickAddAmountSemantics": "رقم {amount}",
-  "quickAddNoteHint": "نوٹ لکھیں"
+  "quickAddNoteHint": "نوٹ لکھیں",
+  "quickAddFavouritesLabel": "آپ کے معمول کے",
+  "quickAddFavourite": "{label} {amount}",
+  "quickAddFavouriteSemantics": "{label}، {amount}، ابھی دوبارہ شامل کریں"
 }

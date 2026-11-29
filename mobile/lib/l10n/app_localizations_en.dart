@@ -649,4 +649,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickAddNoteHint => 'Add a note';
+
+  @override
+  String get quickAddFavouritesLabel => 'Your usual';
+
+  @override
+  String quickAddFavourite(String label, String amount) {
+    return '$label $amount';
+  }
+
+  @override
+  String quickAddFavouriteSemantics(String label, String amount) {
+    return 'Add $label, $amount, again now';
+  }
 }

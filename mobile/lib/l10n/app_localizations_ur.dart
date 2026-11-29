@@ -647,4 +647,17 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get quickAddNoteHint => 'نوٹ لکھیں';
+
+  @override
+  String get quickAddFavouritesLabel => 'آپ کے معمول کے';
+
+  @override
+  String quickAddFavourite(String label, String amount) {
+    return '$label $amount';
+  }
+
+  @override
+  String quickAddFavouriteSemantics(String label, String amount) {
+    return '$label، $amount، ابھی دوبارہ شامل کریں';
+  }
 }

@@ -1,4 +1,6 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home_ledger/core/db/app_database.dart';
 import 'package:home_ledger/core/db/tables/ledger_enums.dart';
 import 'package:home_ledger/features/transactions/presentation/entry_screen.dart';
 import 'package:home_ledger/features/transactions/presentation/quick_add_screen.dart';
@@ -159,4 +161,59 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('favourites: one tap saves a repeat entry for today, with undo', (tester) async {
+    final db = await pumpApp(tester, savedLocale: 'en', signedIn: true);
+    await insertAccount(db, 'cash', owner: me, opening: 100000);
+    final today = DateTime.now();
+    final on = DateTime(
+      today.year,
+      today.month,
+      today.day,
+    ).subtract(const Duration(days: 1)).toIso8601String().substring(0, 10);
+    await tester.runAsync(() async {
+      for (var i = 0; i < 2; i++) {
+        final id = await insertTxn(
+          db,
+          type: TxnType.expense,
+          account: 'cash',
+          amount: 15000,
+          profile: me,
+          on: on,
+        );
+        await (db.update(
+          db.transactions,
+        )..where((t) => t.id.equals(id))).write(const TransactionsCompanion(note: Value('Chai')));
+      }
+    });
+
+    var taps = 0;
+    await tester.tap(find.text('Add entry'));
+    taps++;
+    await settle(tester);
+    expect(find.text('Your usual'), findsOneWidget);
+    await checkGuidelines(tester);
+    await tester.tap(find.text('Chai Rs 150'));
+    taps++;
+    await settle(tester);
+
+    expect(taps, 2);
+    expect(find.text('Expense saved'), findsOneWidget);
+    final rows = await db.select(db.transactions).get();
+    expect(rows, hasLength(3));
+    final saved = rows.firstWhere((r) => r.occurredOn != on);
+    expect((saved.amount, saved.note, saved.accountId), (15000, 'Chai', 'cash'));
+
+    await tester.tap(find.text('Undo'));
+    await settle(tester);
+    expect(await db.transactionsDao.findById(saved.id), isNull);
+  });
+
+  testWidgets('no favourites heading without history', (tester) async {
+    final db = await pumpApp(tester, savedLocale: 'en', signedIn: true);
+    await insertAccount(db, 'cash', owner: me);
+    await tester.tap(find.text('Add entry'));
+    await settle(tester);
+    expect(find.text('Your usual'), findsNothing);
+  });
 }

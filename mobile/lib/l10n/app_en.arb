@@ -791,5 +791,33 @@
   "quickAddNoteHint": "Add a note",
   "@quickAddNoteHint": {
     "description": "Chip that opens the note field."
+  },
+  "quickAddFavouritesLabel": "Your usual",
+  "@quickAddFavouritesLabel": {
+    "description": "Heading over one-tap repeat entries suggested from history."
+  },
+  "quickAddFavourite": "{label} {amount}",
+  "@quickAddFavourite": {
+    "description": "A one-tap repeat entry, e.g. \"Chai Rs 150\".",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "quickAddFavouriteSemantics": "Add {label}, {amount}, again now",
+  "@quickAddFavouriteSemantics": {
+    "description": "Screen-reader label for a one-tap repeat entry.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

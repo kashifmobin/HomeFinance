@@ -13,6 +13,7 @@ import '../../../core/db/daos/accounts_dao.dart';
 import '../../../core/db/db_providers.dart';
 import '../../../core/db/tables/ledger_enums.dart';
 import '../../../core/money/currency.dart';
+import '../../../core/money/money.dart';
 import '../../../core/money/money_formatter.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../accounts/domain/account_kind.dart';
@@ -22,6 +23,7 @@ import '../../categories/presentation/category_label.dart';
 import '../data/transactions_repository.dart';
 import '../domain/amount_keypad.dart';
 import '../domain/entry_draft.dart';
+import '../domain/entry_search.dart';
 import '../domain/quick_add_defaults.dart';
 import 'entry_screen.dart';
 import 'option_sheet.dart';
@@ -146,6 +148,31 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
     }
   }
 
+  /// One tap on a favourite saves it for today (FAST-02).
+  Future<void> _repeat(TransactionRow template) async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _saving = true);
+    final repo = ref.read(transactionsRepositoryProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final id = await repo.repeat(template, day: _today());
+      if (!mounted) return;
+      context.pop();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.entrySaved(_type.name)),
+          action: SnackBarAction(label: l10n.entryUndo, onPressed: () => repo.undoCreate(id)),
+        ),
+      );
+    } on EntrySaveException {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = l10n.entryErrorAccountMissing;
+      });
+    }
+  }
+
   void _moreDetails() => context.pushReplacement(
     AppRoutes.entryNew,
     extra: EntryPrefill(
@@ -236,6 +263,8 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
       );
     }
 
+    final favourites = ref.watch(repeatSuggestionsProvider(_type)).value ?? const [];
+    final fmt = MoneyFormatter(locale);
     final canSave = _loaded && !_saving && AmountKeypad.value(_text, _currency) != null;
     final display = _display(locale);
     final account = _account;
@@ -264,6 +293,26 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                     showSelectedIcon: false,
                     onSelectionChanged: (s) => _switchType(s.single),
                   ),
+                  if (favourites.isNotEmpty) ...[
+                    const SizedBox(height: AppSpace.s4),
+                    Text(
+                      l10n.quickAddFavouritesLabel,
+                      style: text.titleSmall?.copyWith(color: colors.inkMuted),
+                    ),
+                    const SizedBox(height: AppSpace.s2),
+                    Wrap(
+                      spacing: AppSpace.s2,
+                      runSpacing: AppSpace.s2,
+                      children: [
+                        for (final f in favourites)
+                          _FavouriteChip(
+                            template: f.template,
+                            fmt: fmt,
+                            onTap: _saving ? null : () => _repeat(f.template),
+                          ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: AppSpace.s4),
                   Semantics(
                     liveRegion: true,
@@ -349,6 +398,44 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
     );
   }
 }
+
+/// A one-tap repeat entry: its note (or category) and amount.
+class _FavouriteChip extends ConsumerWidget {
+  const _FavouriteChip({required this.template, required this.fmt, required this.onTap});
+
+  final TransactionRow template;
+  final MoneyFormatter fmt;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final categoryId = template.categoryId;
+    final category = categoryId == null ? null : ref.watch(_categoryProvider(categoryId)).value;
+    final note = template.note?.trim();
+    final label = note != null && note.isNotEmpty
+        ? note
+        : (category == null ? l10n.entryUncategorized : categoryLabel(l10n, category));
+    final amount = fmt.format(
+      Money.minor(template.amount, Currency.tryFromCode(template.currency) ?? Currency.pkr),
+      hideZeroFraction: true,
+    );
+    return Semantics(
+      button: true,
+      label: l10n.quickAddFavouriteSemantics(label, amount),
+      excludeSemantics: true,
+      child: ActionChip(
+        avatar: const Icon(Icons.replay),
+        label: Text(l10n.quickAddFavourite(label, amount)),
+        onPressed: onTap,
+      ),
+    );
+  }
+}
+
+final _categoryProvider = FutureProvider.autoDispose.family<CategoryRow?, String>(
+  (ref, id) => ref.watch(categoriesDaoProvider).findById(id),
+);
 
 /// The app's own number pad: same layout in both languages (digits are always 0–9, left to
 /// right, like phone dial pads), so Urdu keyboards and their digits don't get in the way.

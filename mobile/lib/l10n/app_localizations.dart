@@ -1130,6 +1130,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a note'**
   String get quickAddNoteHint;
+
+  /// Heading over one-tap repeat entries suggested from history.
+  ///
+  /// In en, this message translates to:
+  /// **'Your usual'**
+  String get quickAddFavouritesLabel;
+
+  /// A one-tap repeat entry, e.g. "Chai Rs 150".
+  ///
+  /// In en, this message translates to:
+  /// **'{label} {amount}'**
+  String quickAddFavourite(String label, String amount);
+
+  /// Screen-reader label for a one-tap repeat entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {label}, {amount}, again now'**
+  String quickAddFavouriteSemantics(String label, String amount);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

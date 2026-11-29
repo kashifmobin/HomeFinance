@@ -7,6 +7,9 @@ import '../../../core/db/daos/accounts_dao.dart';
 import '../../../core/db/daos/settings_dao.dart';
 import '../../../core/db/daos/transactions_dao.dart';
 import '../../../core/db/db_providers.dart';
+import '../../../core/db/tables/ledger_enums.dart';
+import '../../../core/money/currency.dart';
+import '../../../core/money/money.dart';
 import '../domain/entry_draft.dart';
 
 enum EntrySaveError {
@@ -77,6 +80,32 @@ class TransactionsRepository {
       await _saveTags(id, ctx, input.tags, now);
     });
     return id;
+  }
+
+  /// Saves a copy of [template] for [day] (default today): a favourite tapped once (FAST-02).
+  /// Same checks as [create]; tags are not copied.
+  Future<String> repeat(TransactionRow template, {DateTime? day}) {
+    final now = _clock();
+    final type = switch (template.type) {
+      TxnType.income => EntryType.income,
+      TxnType.transfer => EntryType.transfer,
+      _ => EntryType.expense,
+    };
+    final currency = Currency.tryFromCode(template.currency) ?? Currency.pkr;
+    return create(
+      EntryInput(
+        type: type,
+        amount: Money.minor(template.amount, currency),
+        accountId: template.accountId,
+        toAccountId: template.toAccountId,
+        method: template.method,
+        purpose: template.purpose,
+        occurredOn: day ?? DateTime(now.year, now.month, now.day),
+        categoryId: template.categoryId,
+        note: template.note,
+        counterparty: template.counterparty,
+      ),
+    );
   }
 
   /// Edits an entry (TXN-06): same checks as [create], bumps `version`.

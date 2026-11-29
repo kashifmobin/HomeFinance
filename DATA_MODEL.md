@@ -348,7 +348,8 @@ create table recurring_rules (
   updated_at timestamptz default now(), deleted_at timestamptz, device_id text, version int default 1
 );
 
--- Favourites for one-tap entry
+-- Favourites for one-tap entry. Phase 1 suggests favourites from history without this table
+-- (TransactionsDao.repeatSuggestions); the table arrives with pin/rename/hide in Phase 2.
 create table favourites (
   id uuid primary key,
   profile_id uuid not null references profiles(id),

@@ -42,3 +42,17 @@ final entrySearchResultsProvider = StreamProvider.autoDispose<List<TransactionRo
   final last = DateTime(day.year, day.month + 1, 0);
   return (from: isoDate(first), to: isoDate(last));
 }
+
+/// How far back favourites look (FAST-02).
+const Duration favouritesWindow = Duration(days: 90);
+
+/// Repeat entries of [type] suggested from history, most used first.
+final repeatSuggestionsProvider = FutureProvider.autoDispose
+    .family<List<({TransactionRow template, int uses})>, EntryType>((ref, type) async {
+      final profileId = ref.watch(currentProfileIdProvider);
+      if (profileId == null) return const [];
+      final since = isoDate(DateTime.now().subtract(favouritesWindow));
+      return ref
+          .watch(transactionsDaoProvider)
+          .repeatSuggestions(profileId, type: type.txnType, since: since);
+    });
