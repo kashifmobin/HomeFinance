@@ -9,6 +9,7 @@ import '../features/accounts/presentation/accounts_screen.dart';
 import '../features/app_lock/presentation/app_lock_settings_screen.dart';
 import '../features/auth/presentation/code_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
+import '../features/budgets/presentation/budgets_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/settings/presentation/language_screen.dart';
 import '../features/transactions/presentation/activity_screen.dart';
@@ -44,6 +45,9 @@ abstract final class AppRoutes {
 
   /// Entries list (from Home until the bottom bar arrives).
   static const activity = '/activity';
+
+  /// Monthly budgets (from Home until the dashboard arrives).
+  static const budgets = '/budgets';
 }
 
 /// Where the app should be for these settings, or null to stay at [location].
@@ -97,6 +101,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => EntryScreen(transactionId: state.pathParameters['id']),
       ),
       GoRoute(path: AppRoutes.activity, builder: (context, state) => const ActivityScreen()),
+      GoRoute(path: AppRoutes.budgets, builder: (context, state) => const BudgetsScreen()),
       GoRoute(
         path: AppRoutes.accounts,
         builder: (context, state) => const AccountsScreen(),

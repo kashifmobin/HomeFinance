@@ -91,7 +91,7 @@ export function requireTestDatabaseUrl(): string {
 export async function resetDatabase(db: Db): Promise<void> {
   await db.$transaction([
     db.$executeRawUnsafe(
-      'TRUNCATE transaction_tags, transactions, accounts, audit_log, refresh_tokens, sessions, devices, otp_codes',
+      'TRUNCATE budgets, transaction_tags, transactions, accounts, audit_log, refresh_tokens, sessions, devices, otp_codes',
     ),
     db.$executeRawUnsafe('DELETE FROM categories WHERE NOT is_system'),
     db.$executeRawUnsafe('DELETE FROM profiles WHERE managed_by IS NOT NULL'),

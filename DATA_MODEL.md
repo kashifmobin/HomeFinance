@@ -290,10 +290,15 @@ create table budgets (
   profile_id uuid references profiles(id),
   family_id uuid references families(id),
   category_id uuid references categories(id),   -- null = total budget
-  period_start date not null,                   -- first day of month
-  amount bigint not null,
+  period_start date not null,                   -- first day of month; applies from then on
+  amount bigint not null check (amount >= 0),   -- 0 = no budget from this month
+  created_at timestamptz default now(),
   updated_at timestamptz default now(), deleted_at timestamptz, device_id text, version int default 1
 );
+-- A budget repeats every month: the row in force for a month is the latest period_start on or
+-- before it, per (profile, category; null = month total). Changing a budget writes a row for
+-- the current month, so earlier months keep what they had. One live row per
+-- (profile, category, month).
 
 -- Goals
 create table goals (
@@ -429,7 +434,7 @@ On the device, synced tables use the same names and columns as the server, with 
   (one SQL query, nothing stored); goal contributions join in Phase 2. The profile total is
   summed per currency and includes archived accounts (they still hold money).
 - **Goal saved amount** = `sum(goal_contributions.amount)`.
-- **Budget used** = sum of expenses in category and month.
+- **Budget used** = sum of expenses in the category and month; for the month total, all expenses except those with purpose `save` (putting money aside is not overspending). Transfers and adjustments never count. States: under 80%, 80–100% ("near"), over (integer maths).
 - **Saved / Spent / Given** = group transactions by `purpose` (goal contributions count as `save`).
 - **Held-by-parent balance** for a child = balance of child's accounts where `held_by` is set.
 

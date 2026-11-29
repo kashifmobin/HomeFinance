@@ -16,6 +16,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../accounts/domain/account_kind.dart';
 import '../../accounts/domain/accounts_providers.dart';
 import '../../accounts/presentation/account_icon.dart';
+import '../../budgets/presentation/budget_warning.dart';
 import '../../categories/presentation/category_label.dart';
 import '../data/transactions_repository.dart';
 import '../domain/entry_draft.dart';
@@ -277,10 +278,20 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
       }
       final id = await repo.create(input);
       if (!mounted) return;
+      final warning = input.type == EntryType.expense
+          ? await budgetWarningAfterSave(
+              ref,
+              l10n,
+              MoneyFormatter(Localizations.localeOf(context).languageCode),
+              categoryId: input.categoryId,
+              day: input.occurredOn,
+            )
+          : null;
+      if (!mounted) return;
       context.pop();
       messenger.showSnackBar(
         SnackBar(
-          content: Text(l10n.entrySaved(_type.name)),
+          content: Text(savedWithWarning(l10n.entrySaved(_type.name), warning)),
           action: SnackBarAction(label: l10n.entryUndo, onPressed: () => repo.undoCreate(id)),
         ),
       );

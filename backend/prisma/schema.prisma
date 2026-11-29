@@ -228,6 +228,7 @@ model Profile {
   categories          Category[]
   ownTransactions     Transaction[]    @relation("TransactionProfile")
   transactionTags     TransactionTag[]
+  budgets             Budget[]
   enteredTransactions Transaction[]    @relation("TransactionCreatedBy")
 
   @@index([userId])
@@ -301,6 +302,7 @@ model Category {
   parent       Category?     @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
   children     Category[]    @relation("CategoryTree")
   transactions Transaction[]
+  budgets      Budget[]
 
   @@index([ownerProfileId])
   @@index([serverSeq])
@@ -384,4 +386,30 @@ model TransactionTag {
   @@index([transactionId])
   @@index([serverSeq])
   @@map("transaction_tags")
+}
+
+/// Monthly budget (BUD-01). Applies from period_start (first of a month) until a later row for
+/// the same profile and category (null = month total) takes over; amount 0 = no budget from
+/// that month. One live row per (profile, category, month): partial unique index in SQL.
+model Budget {
+  id          String    @id @db.Uuid
+  profileId   String    @map("profile_id") @db.Uuid
+  familyId    String?   @map("family_id") @db.Uuid
+  categoryId  String?   @map("category_id") @db.Uuid
+  periodStart DateTime  @map("period_start") @db.Date
+  /// Minor units; 0 = no budget from this month (check in SQL)
+  amount      BigInt
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deviceId    String?   @map("device_id")
+  version     Int       @default(1)
+  serverSeq   BigInt    @default(autoincrement()) @map("server_seq")
+
+  profile  Profile   @relation(fields: [profileId], references: [id], onDelete: Restrict)
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([profileId])
+  @@index([serverSeq])
+  @@map("budgets")
 }

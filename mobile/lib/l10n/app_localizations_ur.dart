@@ -765,4 +765,86 @@ class AppLocalizationsUr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get homeMenuBudgets => 'بجٹ';
+
+  @override
+  String get budgetsTitle => 'بجٹ';
+
+  @override
+  String get budgetsEmptyTitle => 'اس مہینے کے خرچ کا منصوبہ بنائیں';
+
+  @override
+  String get budgetsEmptyBody =>
+      'مہینے کا کل بجٹ مقرر کریں، پھر جن زمروں پر نظر رکھنی ہو ان کی حد لگائیں۔';
+
+  @override
+  String get budgetsSetTotal => 'مہینے کا بجٹ مقرر کریں';
+
+  @override
+  String get budgetsTotalName => 'مہینے کا کل';
+
+  @override
+  String get budgetsTotalHelp => 'بچائی گئی رقم کے سوا تمام خرچ شامل ہیں۔';
+
+  @override
+  String get budgetsByCategory => 'زمرے کے لحاظ سے';
+
+  @override
+  String get budgetsAddCategory => 'زمرے کا بجٹ شامل کریں';
+
+  @override
+  String budgetsSpentOf(String spent, String limit) {
+    return '$limit میں سے $spent';
+  }
+
+  @override
+  String budgetsLeft(String amount) {
+    return '$amount باقی';
+  }
+
+  @override
+  String budgetsNear(int percent, String amount) {
+    return '$percent% استعمال، $amount باقی';
+  }
+
+  @override
+  String budgetsOver(String amount) {
+    return '$amount زیادہ خرچ';
+  }
+
+  @override
+  String budgetsCardSemantics(String name, String spent, String limit, String status) {
+    return '$name، $limit میں سے $spent، $status';
+  }
+
+  @override
+  String get budgetsAmountLabel => 'ہر مہینے کا بجٹ';
+
+  @override
+  String get budgetsAmountHelp =>
+      'جب تک آپ تبدیل نہ کریں ہر مہینے یہی رہے گا۔ پچھلے مہینے ویسے ہی رہیں گے۔';
+
+  @override
+  String get budgetsSave => 'بجٹ محفوظ کریں';
+
+  @override
+  String get budgetsRemove => 'بجٹ ہٹائیں';
+
+  @override
+  String get budgetsSaved => 'بجٹ محفوظ ہو گیا';
+
+  @override
+  String get budgetsRemoved => 'بجٹ ہٹا دیا گیا';
+
+  @override
+  String budgetNearMessage(String name, int percent) {
+    return '$name: اس مہینے کے بجٹ کا $percent% استعمال ہو گیا';
+  }
+
+  @override
+  String budgetOverMessage(String name, String amount) {
+    return '$name: اس مہینے کے بجٹ سے $amount زیادہ';
+  }
 }

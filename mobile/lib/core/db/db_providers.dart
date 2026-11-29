@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app_database.dart';
 import 'daos/accounts_dao.dart';
+import 'daos/budgets_dao.dart';
 import 'daos/categories_dao.dart';
 import 'daos/profiles_dao.dart';
 import 'daos/settings_dao.dart';
@@ -25,6 +26,8 @@ final profilesDaoProvider = Provider<ProfilesDao>(
 final accountsDaoProvider = Provider<AccountsDao>(
   (ref) => ref.watch(appDatabaseProvider).accountsDao,
 );
+
+final budgetsDaoProvider = Provider<BudgetsDao>((ref) => ref.watch(appDatabaseProvider).budgetsDao);
 
 final categoriesDaoProvider = Provider<CategoriesDao>(
   (ref) => ref.watch(appDatabaseProvider).categoriesDao,

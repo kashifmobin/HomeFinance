@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import 'app_database.steps.dart';
 import 'daos/accounts_dao.dart';
+import 'daos/budgets_dao.dart';
 import 'daos/categories_dao.dart';
 import 'daos/profiles_dao.dart';
 import 'daos/settings_dao.dart';
@@ -11,6 +12,7 @@ import 'daos/transactions_dao.dart';
 import 'seed/system_categories.dart';
 import 'tables/accounts.dart';
 import 'tables/app_settings.dart';
+import 'tables/budgets.dart';
 import 'tables/categories.dart';
 import 'tables/ledger_enums.dart';
 import 'tables/profiles.dart';
@@ -26,10 +28,10 @@ part 'app_database.g.dart';
 /// `fromNToN+1` step to [migration].
 ///
 /// History: v1 profiles + app_settings (Phase 0). v2 accounts, categories (with the default
-/// set), transactions (Phase 1). v3 transaction_tags (Phase 1). v4 transactions.method_label (Phase 1). v5 accounts.reconciled_at (Phase 1).
+/// set), transactions (Phase 1). v3 transaction_tags (Phase 1). v4 transactions.method_label (Phase 1). v5 accounts.reconciled_at (Phase 1). v6 budgets (Phase 1).
 @DriftDatabase(
-  tables: [Profiles, AppSettings, Accounts, Categories, Transactions, TransactionTags],
-  daos: [ProfilesDao, SettingsDao, AccountsDao, CategoriesDao, TransactionsDao],
+  tables: [Profiles, AppSettings, Accounts, Categories, Transactions, TransactionTags, Budgets],
+  daos: [ProfilesDao, SettingsDao, AccountsDao, CategoriesDao, TransactionsDao, BudgetsDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
@@ -40,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
   final DateTime Function() _clock;
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -92,6 +94,10 @@ class AppDatabase extends _$AppDatabase {
             },
             from4To5: (m, schema) async {
               await m.addColumn(schema.accounts, schema.accounts.reconciledAt);
+            },
+            from5To6: (m, schema) async {
+              await m.createTable(schema.budgets);
+              await m.create(schema.budgetsLiveKey);
             },
           ),
         ),

@@ -240,3 +240,35 @@ describe('account balance checks', () => {
     expect(after.serverSeq > before.serverSeq).toBe(true);
   });
 });
+
+describe('budgets', () => {
+  function budget(data: Partial<Prisma.BudgetUncheckedCreateInput> = {}) {
+    return db.budget.create({
+      data: {
+        id: randomUUID(),
+        profileId,
+        periodStart: new Date('2026-11-01'),
+        amount: 1_200_000n,
+        ...data,
+      },
+    });
+  }
+
+  it('one live row per profile, category and month; get a server_seq', async () => {
+    const total = await budget();
+    expect(total.serverSeq > 0n).toBe(true);
+    await expect(budget()).rejects.toThrow(); // second total for November
+    await expect(budget({ periodStart: new Date('2026-12-01') })).resolves.toBeDefined();
+    const food = await db.category.findFirstOrThrow({ where: { systemKey: 'food_groceries' } });
+    await expect(budget({ categoryId: food.id })).resolves.toBeDefined();
+    await expect(budget({ categoryId: food.id })).rejects.toThrow();
+    await db.budget.update({ where: { id: total.id }, data: { deletedAt: new Date() } });
+    await expect(budget()).resolves.toBeDefined();
+  });
+
+  it('start on the first of a month with an amount of zero or more', async () => {
+    await expect(budget({ periodStart: new Date('2026-11-15') })).rejects.toThrow();
+    await expect(budget({ amount: -1n })).rejects.toThrow();
+    await expect(budget({ amount: 0n })).resolves.toBeDefined();
+  });
+});

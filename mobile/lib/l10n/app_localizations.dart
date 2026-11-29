@@ -1298,6 +1298,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 entry added} other{{count} entries added}}'**
   String sameAsYesterdayAdded(int count);
+
+  /// Home menu item that opens budgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgets'**
+  String get homeMenuBudgets;
+
+  /// Title of the budgets screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgets'**
+  String get budgetsTitle;
+
+  /// Empty budgets title.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan this month\'s spending'**
+  String get budgetsEmptyTitle;
+
+  /// Empty budgets body.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a monthly total, then add limits for the categories you want to watch.'**
+  String get budgetsEmptyBody;
+
+  /// Button to set the month total budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a monthly budget'**
+  String get budgetsSetTotal;
+
+  /// Name of the month total budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly total'**
+  String get budgetsTotalName;
+
+  /// What the total budget counts.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts all expenses except money you saved.'**
+  String get budgetsTotalHelp;
+
+  /// Heading for category budgets.
+  ///
+  /// In en, this message translates to:
+  /// **'By category'**
+  String get budgetsByCategory;
+
+  /// Button to add a category budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category budget'**
+  String get budgetsAddCategory;
+
+  /// Spent of the budget.
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} of {limit}'**
+  String budgetsSpentOf(String spent, String limit);
+
+  /// Budget remaining (under 80%).
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String budgetsLeft(String amount);
+
+  /// Budget 80-100% used.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% used, {amount} left'**
+  String budgetsNear(int percent, String amount);
+
+  /// Budget exceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Over by {amount}'**
+  String budgetsOver(String amount);
+
+  /// Screen-reader label of a budget card.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {spent} of {limit}, {status}'**
+  String budgetsCardSemantics(String name, String spent, String limit, String status);
+
+  /// Budget amount field.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget for each month'**
+  String get budgetsAmountLabel;
+
+  /// Explains how a budget repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats every month until you change it. Earlier months stay as they were.'**
+  String get budgetsAmountHelp;
+
+  /// Saves a budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Save budget'**
+  String get budgetsSave;
+
+  /// Removes a budget from this month on.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove budget'**
+  String get budgetsRemove;
+
+  /// Snackbar after saving a budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget saved'**
+  String get budgetsSaved;
+
+  /// Snackbar after removing a budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget removed'**
+  String get budgetsRemoved;
+
+  /// Shown after saving an expense that brings a budget to 80-100%.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {percent}% of this month\'s budget used'**
+  String budgetNearMessage(String name, int percent);
+
+  /// Shown after saving an expense that goes over a budget.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: over this month\'s budget by {amount}'**
+  String budgetOverMessage(String name, String amount);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

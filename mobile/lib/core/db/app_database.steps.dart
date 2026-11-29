@@ -1832,11 +1832,334 @@ i1.GeneratedColumn<String> _column_63(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NULL',
     );
+
+final class Schema6 extends i0.VersionedSchema {
+  Schema6({required super.database}) : super(version: 6);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    profiles,
+    appSettings,
+    accounts,
+    categories,
+    transactions,
+    transactionTags,
+    budgets,
+    accountsOwnerProfileIdIdx,
+    categoriesOwnerProfileIdIdx,
+    transactionsProfileOccurredIdx,
+    transactionsAccountIdIdx,
+    transactionsToAccountIdIdx,
+    transactionsCategoryIdIdx,
+    transactionsAccountExternalRefKey,
+    transactionTagsLiveKey,
+    transactionTagsProfileTagIdx,
+    budgetsLiveKey,
+  ];
+  late final Shape0 profiles = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'profiles',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY(id)',
+        'CHECK(locale IN (\'en\', \'ur\'))',
+      ],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape1 appSettings = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'app_settings',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY(id)',
+        'CHECK(id = 1)',
+        'CHECK(locale IS NULL OR locale IN (\'en\', \'ur\'))',
+      ],
+      columns: [
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_18,
+        _column_19,
+        _column_20,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape7 accounts = Shape7(
+    source: i0.VersionedTable(
+      entityName: 'accounts',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY(id)',
+        'CHECK(last4 IS NULL OR(length(last4) = 4 AND last4 GLOB \'[0-9][0-9][0-9][0-9]\'))',
+        'CHECK(opening_balance BETWEEN -1000000000000000 AND 1000000000000000)',
+      ],
+      columns: [
+        _column_0,
+        _column_21,
+        _column_22,
+        _column_23,
+        _column_24,
+        _column_25,
+        _column_26,
+        _column_6,
+        _column_27,
+        _column_28,
+        _column_29,
+        _column_63,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 categories = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'categories',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY(id)',
+        'CHECK(kind IN (\'expense\', \'income\'))',
+        'CHECK((is_system = 1 AND system_key IS NOT NULL AND owner_profile_id IS NULL)OR(is_system = 0 AND system_key IS NULL AND owner_profile_id IS NOT NULL))',
+      ],
+      columns: [
+        _column_0,
+        _column_30,
+        _column_31,
+        _column_32,
+        _column_23,
+        _column_2,
+        _column_33,
+        _column_34,
+        _column_35,
+        _column_36,
+        _column_29,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 transactions = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'transactions',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY(id)',
+        'CHECK(amount > 0 OR(type = \'adjustment\' AND amount <> 0))',
+        'CHECK(amount BETWEEN -1000000000000000 AND 1000000000000000)',
+        'CHECK(type <> \'transfer\' OR(to_account_id IS NOT NULL AND to_account_id <> account_id))',
+        'CHECK(type = \'transfer\' OR to_account_id IS NULL)',
+      ],
+      columns: [
+        _column_0,
+        _column_37,
+        _column_24,
+        _column_38,
+        _column_39,
+        _column_40,
+        _column_6,
+        _column_41,
+        _column_42,
+        _column_43,
+        _column_62,
+        _column_44,
+        _column_35,
+        _column_45,
+        _column_46,
+        _column_47,
+        _column_48,
+        _column_49,
+        _column_50,
+        _column_51,
+        _column_52,
+        _column_53,
+        _column_54,
+        _column_55,
+        _column_56,
+        _column_57,
+        _column_58,
+        _column_59,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 transactionTags = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'transaction_tags',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_60,
+        _column_37,
+        _column_61,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 budgets = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'budgets',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY(id)',
+        'CHECK(amount BETWEEN 0 AND 1000000000000000)',
+        'CHECK(substr(period_start, 9, 2) = \'01\')',
+      ],
+      columns: [
+        _column_0,
+        _column_37,
+        _column_22,
+        _column_44,
+        _column_64,
+        _column_40,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index accountsOwnerProfileIdIdx = i1.Index(
+    'accounts_owner_profile_id_idx',
+    'CREATE INDEX accounts_owner_profile_id_idx ON accounts (owner_profile_id)',
+  );
+  final i1.Index categoriesOwnerProfileIdIdx = i1.Index(
+    'categories_owner_profile_id_idx',
+    'CREATE INDEX categories_owner_profile_id_idx ON categories (owner_profile_id)',
+  );
+  final i1.Index transactionsProfileOccurredIdx = i1.Index(
+    'transactions_profile_occurred_idx',
+    'CREATE INDEX transactions_profile_occurred_idx ON transactions (profile_id, occurred_on DESC) WHERE deleted_at IS NULL',
+  );
+  final i1.Index transactionsAccountIdIdx = i1.Index(
+    'transactions_account_id_idx',
+    'CREATE INDEX transactions_account_id_idx ON transactions (account_id)',
+  );
+  final i1.Index transactionsToAccountIdIdx = i1.Index(
+    'transactions_to_account_id_idx',
+    'CREATE INDEX transactions_to_account_id_idx ON transactions (to_account_id)',
+  );
+  final i1.Index transactionsCategoryIdIdx = i1.Index(
+    'transactions_category_id_idx',
+    'CREATE INDEX transactions_category_id_idx ON transactions (category_id)',
+  );
+  final i1.Index transactionsAccountExternalRefKey = i1.Index(
+    'transactions_account_external_ref_key',
+    'CREATE UNIQUE INDEX transactions_account_external_ref_key ON transactions (account_id, external_ref) WHERE external_ref IS NOT NULL',
+  );
+  final i1.Index transactionTagsLiveKey = i1.Index(
+    'transaction_tags_live_key',
+    'CREATE UNIQUE INDEX transaction_tags_live_key ON transaction_tags (transaction_id, tag) WHERE deleted_at IS NULL',
+  );
+  final i1.Index transactionTagsProfileTagIdx = i1.Index(
+    'transaction_tags_profile_tag_idx',
+    'CREATE INDEX transaction_tags_profile_tag_idx ON transaction_tags (profile_id, tag) WHERE deleted_at IS NULL',
+  );
+  final i1.Index budgetsLiveKey = i1.Index(
+    'budgets_live_key',
+    'CREATE UNIQUE INDEX budgets_live_key ON budgets (profile_id, COALESCE(category_id, \'\'), period_start) WHERE deleted_at IS NULL',
+  );
+}
+
+class Shape8 extends i0.VersionedTable {
+  Shape8({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get profileId =>
+      columnsByName['profile_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get familyId =>
+      columnsByName['family_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get categoryId =>
+      columnsByName['category_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get periodStart =>
+      columnsByName['period_start']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get amount =>
+      columnsByName['amount']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get createdAt =>
+      columnsByName['created_at']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get updatedAt =>
+      columnsByName['updated_at']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get deletedAt =>
+      columnsByName['deleted_at']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get deviceId =>
+      columnsByName['device_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get version =>
+      columnsByName['version']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get serverSeq =>
+      columnsByName['server_seq']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<String> _column_64(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'period_start',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
+  required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -1860,6 +2183,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from4To5(migrator, schema);
         return 5;
+      case 5:
+        final schema = Schema6(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from5To6(migrator, schema);
+        return 6;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -1871,11 +2199,13 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
+  required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
     from2To3: from2To3,
     from3To4: from3To4,
     from4To5: from4To5,
+    from5To6: from5To6,
   ),
 );

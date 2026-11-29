@@ -13,6 +13,7 @@ import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
+import 'generated/schema_v6.dart' as v6;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -231,6 +232,44 @@ void main() {
       validateItems: (newDb) async {
         final a = await newDb.select(newDb.accounts).getSingle();
         expect((a.id, a.openingBalance, a.reconciledAt), ('cash', 5000, null));
+      },
+    );
+  });
+
+  test('v5 to v6 adds an empty budgets table and keeps accounts', () async {
+    const ts = '2026-11-20T09:00:00.000Z';
+    await verifier.testWithDataIntegrity(
+      oldVersion: 5,
+      newVersion: 6,
+      createOld: v5.DatabaseAtV5.new,
+      createNew: v6.DatabaseAtV6.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.profiles,
+          v5.ProfilesCompanion.insert(
+            id: 'p-1',
+            kind: 'user',
+            displayName: 'A',
+            createdAt: ts,
+            updatedAt: ts,
+          ),
+        );
+        batch.insert(
+          oldDb.accounts,
+          v5.AccountsCompanion.insert(
+            id: 'cash',
+            ownerProfileId: 'p-1',
+            name: 'Cash',
+            type: 'cash',
+            createdAt: ts,
+            updatedAt: ts,
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        expect((await newDb.select(newDb.accounts).getSingle()).id, 'cash');
+        expect(await newDb.select(newDb.budgets).get(), isEmpty);
       },
     );
   });

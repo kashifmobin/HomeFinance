@@ -767,4 +767,86 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get homeMenuBudgets => 'Budgets';
+
+  @override
+  String get budgetsTitle => 'Budgets';
+
+  @override
+  String get budgetsEmptyTitle => 'Plan this month\'s spending';
+
+  @override
+  String get budgetsEmptyBody =>
+      'Set a monthly total, then add limits for the categories you want to watch.';
+
+  @override
+  String get budgetsSetTotal => 'Set a monthly budget';
+
+  @override
+  String get budgetsTotalName => 'Monthly total';
+
+  @override
+  String get budgetsTotalHelp => 'Counts all expenses except money you saved.';
+
+  @override
+  String get budgetsByCategory => 'By category';
+
+  @override
+  String get budgetsAddCategory => 'Add category budget';
+
+  @override
+  String budgetsSpentOf(String spent, String limit) {
+    return '$spent of $limit';
+  }
+
+  @override
+  String budgetsLeft(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String budgetsNear(int percent, String amount) {
+    return '$percent% used, $amount left';
+  }
+
+  @override
+  String budgetsOver(String amount) {
+    return 'Over by $amount';
+  }
+
+  @override
+  String budgetsCardSemantics(String name, String spent, String limit, String status) {
+    return '$name, $spent of $limit, $status';
+  }
+
+  @override
+  String get budgetsAmountLabel => 'Budget for each month';
+
+  @override
+  String get budgetsAmountHelp =>
+      'Repeats every month until you change it. Earlier months stay as they were.';
+
+  @override
+  String get budgetsSave => 'Save budget';
+
+  @override
+  String get budgetsRemove => 'Remove budget';
+
+  @override
+  String get budgetsSaved => 'Budget saved';
+
+  @override
+  String get budgetsRemoved => 'Budget removed';
+
+  @override
+  String budgetNearMessage(String name, int percent) {
+    return '$name: $percent% of this month\'s budget used';
+  }
+
+  @override
+  String budgetOverMessage(String name, String amount) {
+    return '$name: over this month\'s budget by $amount';
+  }
 }

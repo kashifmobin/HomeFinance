@@ -19,6 +19,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../accounts/domain/account_kind.dart';
 import '../../accounts/domain/accounts_providers.dart';
 import '../../accounts/presentation/account_icon.dart';
+import '../../budgets/presentation/budget_warning.dart';
 import '../../categories/presentation/category_label.dart';
 import '../data/transactions_repository.dart';
 import '../domain/amount_keypad.dart';
@@ -181,10 +182,20 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
     try {
       final id = await repo.create(input);
       if (!mounted) return;
+      final warning = input.type == EntryType.expense
+          ? await budgetWarningAfterSave(
+              ref,
+              l10n,
+              MoneyFormatter(Localizations.localeOf(context).languageCode),
+              categoryId: input.categoryId,
+              day: input.occurredOn,
+            )
+          : null;
+      if (!mounted) return;
       context.pop();
       messenger.showSnackBar(
         SnackBar(
-          content: Text(l10n.entrySaved(_type.name)),
+          content: Text(savedWithWarning(l10n.entrySaved(_type.name), warning)),
           action: SnackBarAction(label: l10n.entryUndo, onPressed: () => repo.undoCreate(id)),
         ),
       );
@@ -207,10 +218,20 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
     try {
       final id = await repo.repeat(template, day: _today());
       if (!mounted) return;
+      final warning = template.type == TxnType.expense
+          ? await budgetWarningAfterSave(
+              ref,
+              l10n,
+              MoneyFormatter(Localizations.localeOf(context).languageCode),
+              categoryId: template.categoryId,
+              day: _today(),
+            )
+          : null;
+      if (!mounted) return;
       context.pop();
       messenger.showSnackBar(
         SnackBar(
-          content: Text(l10n.entrySaved(_type.name)),
+          content: Text(savedWithWarning(l10n.entrySaved(_type.name), warning)),
           action: SnackBarAction(label: l10n.entryUndo, onPressed: () => repo.undoCreate(id)),
         ),
       );
@@ -239,10 +260,19 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
     try {
       final ids = await repo.repeatMany(picked, day: _today());
       if (!mounted) return;
+      // Several categories at once: check the month's total only.
+      final warning = await budgetWarningAfterSave(
+        ref,
+        l10n,
+        MoneyFormatter(Localizations.localeOf(context).languageCode),
+        categoryId: null,
+        day: _today(),
+      );
+      if (!mounted) return;
       context.pop();
       messenger.showSnackBar(
         SnackBar(
-          content: Text(l10n.sameAsYesterdayAdded(ids.length)),
+          content: Text(savedWithWarning(l10n.sameAsYesterdayAdded(ids.length), warning)),
           action: SnackBarAction(label: l10n.entryUndo, onPressed: () => repo.deleteMany(ids)),
         ),
       );

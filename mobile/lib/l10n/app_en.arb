@@ -947,5 +947,149 @@
         "type": "int"
       }
     }
+  },
+  "homeMenuBudgets": "Budgets",
+  "@homeMenuBudgets": {
+    "description": "Home menu item that opens budgets."
+  },
+  "budgetsTitle": "Budgets",
+  "@budgetsTitle": {
+    "description": "Title of the budgets screen."
+  },
+  "budgetsEmptyTitle": "Plan this month's spending",
+  "@budgetsEmptyTitle": {
+    "description": "Empty budgets title."
+  },
+  "budgetsEmptyBody": "Set a monthly total, then add limits for the categories you want to watch.",
+  "@budgetsEmptyBody": {
+    "description": "Empty budgets body."
+  },
+  "budgetsSetTotal": "Set a monthly budget",
+  "@budgetsSetTotal": {
+    "description": "Button to set the month total budget."
+  },
+  "budgetsTotalName": "Monthly total",
+  "@budgetsTotalName": {
+    "description": "Name of the month total budget."
+  },
+  "budgetsTotalHelp": "Counts all expenses except money you saved.",
+  "@budgetsTotalHelp": {
+    "description": "What the total budget counts."
+  },
+  "budgetsByCategory": "By category",
+  "@budgetsByCategory": {
+    "description": "Heading for category budgets."
+  },
+  "budgetsAddCategory": "Add category budget",
+  "@budgetsAddCategory": {
+    "description": "Button to add a category budget."
+  },
+  "budgetsSpentOf": "{spent} of {limit}",
+  "@budgetsSpentOf": {
+    "description": "Spent of the budget.",
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetsLeft": "{amount} left",
+  "@budgetsLeft": {
+    "description": "Budget remaining (under 80%).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetsNear": "{percent}% used, {amount} left",
+  "@budgetsNear": {
+    "description": "Budget 80-100% used.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetsOver": "Over by {amount}",
+  "@budgetsOver": {
+    "description": "Budget exceeded.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetsCardSemantics": "{name}, {spent} of {limit}, {status}",
+  "@budgetsCardSemantics": {
+    "description": "Screen-reader label of a budget card.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetsAmountLabel": "Budget for each month",
+  "@budgetsAmountLabel": {
+    "description": "Budget amount field."
+  },
+  "budgetsAmountHelp": "Repeats every month until you change it. Earlier months stay as they were.",
+  "@budgetsAmountHelp": {
+    "description": "Explains how a budget repeats."
+  },
+  "budgetsSave": "Save budget",
+  "@budgetsSave": {
+    "description": "Saves a budget."
+  },
+  "budgetsRemove": "Remove budget",
+  "@budgetsRemove": {
+    "description": "Removes a budget from this month on."
+  },
+  "budgetsSaved": "Budget saved",
+  "@budgetsSaved": {
+    "description": "Snackbar after saving a budget."
+  },
+  "budgetsRemoved": "Budget removed",
+  "@budgetsRemoved": {
+    "description": "Snackbar after removing a budget."
+  },
+  "budgetNearMessage": "{name}: {percent}% of this month's budget used",
+  "@budgetNearMessage": {
+    "description": "Shown after saving an expense that brings a budget to 80-100%.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetOverMessage": "{name}: over this month's budget by {amount}",
+  "@budgetOverMessage": {
+    "description": "Shown after saving an expense that goes over a budget.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }
