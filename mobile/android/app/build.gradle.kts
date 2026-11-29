@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "com.homeledger.home_ledger"
-    compileSdk = flutter.compileSdkVersion
+    // 37: androidx.core 1.19 (via flutter_local_notifications) needs it. Only the APIs we compile
+    // against; targetSdk and minSdk (which devices) are unchanged.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

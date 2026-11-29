@@ -9,10 +9,12 @@ import 'package:home_ledger/core/api/api_providers.dart';
 import 'package:home_ledger/core/db/app_database.dart';
 import 'package:home_ledger/core/db/db_providers.dart';
 import 'package:home_ledger/core/db/tables/profiles.dart';
+import 'package:home_ledger/core/launch/launch_sources.dart';
 import 'package:home_ledger/core/notifications/nudge_scheduler.dart';
 import 'package:home_ledger/features/app_lock/data/biometric_auth.dart';
 import 'package:home_ledger/features/app_lock/domain/app_lock_controller.dart';
 import 'package:home_ledger/features/auth/data/google_id_token_source.dart';
+import 'package:home_ledger/features/backup/data/file_handoff.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -57,6 +59,8 @@ Future<AppDatabase> pumpApp(
   BiometricAuth? biometric,
   DateTime Function()? clock,
   FakeNudgeScheduler? nudge,
+  FakeLaunchSources? launch,
+  FileHandoff? files,
 }) async {
   final db = openTestDatabase();
   addTearDown(() async {
@@ -100,6 +104,8 @@ Future<AppDatabase> pumpApp(
         biometricAuthProvider.overrideWithValue(biometric ?? FakeBiometric(available: false)),
         if (clock != null) appLockClockProvider.overrideWithValue(clock),
         nudgeSchedulerProvider.overrideWithValue(nudge ?? FakeNudgeScheduler()),
+        launchSourcesProvider.overrideWithValue(launch ?? FakeLaunchSources()),
+        if (files != null) fileHandoffProvider.overrideWithValue(files),
       ],
       child: const HomeLedgerApp(),
     ),

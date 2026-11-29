@@ -9,6 +9,7 @@ import '../features/accounts/presentation/accounts_screen.dart';
 import '../features/app_lock/presentation/app_lock_settings_screen.dart';
 import '../features/auth/presentation/code_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
+import '../features/backup/presentation/backup_screen.dart';
 import '../features/budgets/presentation/budgets_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/insights/presentation/insights_screen.dart';
@@ -48,6 +49,9 @@ abstract final class AppRoutes {
 
   /// Evening reminder settings (FAST-06).
   static const reminder = '/reminder';
+
+  /// CSV export and local backup / restore.
+  static const backup = '/backup';
   static String entryEdit(String id) => '/entry/$id';
 
   /// Entries list (from Home until the bottom bar arrives).
@@ -114,6 +118,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: AppRoutes.reminder, builder: (context, state) => const ReminderScreen()),
+      GoRoute(path: AppRoutes.backup, builder: (context, state) => const BackupScreen()),
       GoRoute(
         path: '/entry/:id',
         builder: (context, state) => EntryScreen(transactionId: state.pathParameters['id']),

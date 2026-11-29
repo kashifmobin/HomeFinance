@@ -1628,6 +1628,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Evening reminder'**
   String get nudgeChannel;
+
+  /// App icon long-press shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Add cash expense'**
+  String get shortcutAddExpense;
+
+  /// App icon long-press shortcut: income such as Eidi.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Eidi'**
+  String get shortcutAddEidi;
+
+  /// Home menu item for export and backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Export and backup'**
+  String get homeMenuBackup;
+
+  /// Title of the export and backup screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Export and backup'**
+  String get backupTitle;
+
+  /// Section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Export entries (CSV)'**
+  String get exportHeading;
+
+  /// Explains the CSV export.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens in Excel or Google Sheets. You choose where to send it.'**
+  String get exportHelp;
+
+  /// Export period choice.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, thisMonth{This month} lastMonth{Last month} thisYear{This year} all{Everything} other{Everything}}'**
+  String exportPeriod(String period);
+
+  /// Creates the CSV and opens the share sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportButton;
+
+  /// Nothing to export.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries in this period'**
+  String get exportNothing;
+
+  /// CSV column headers, separated by | (keep 12 columns in this order).
+  ///
+  /// In en, this message translates to:
+  /// **'Date|Type|Amount|Currency|Account|To account|Category|Payment method|Purpose|Note|Who or where|Tags'**
+  String get csvHeader;
+
+  /// Section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backupHeading;
+
+  /// Explains the backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves everything on this phone to one file. Keep it somewhere safe, like Google Drive. It isn\'t encrypted, so don\'t share it with others.'**
+  String get backupHelp;
+
+  /// Creates the backup file and opens the share sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get backupButton;
+
+  /// Backup failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t make the backup. Try again.'**
+  String get backupFailed;
+
+  /// Picks a backup file to restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a backup'**
+  String get restoreButton;
+
+  /// Confirmation dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this backup?'**
+  String get restoreConfirmTitle;
+
+  /// Confirmation dialog body.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries in the backup are added back. Nothing on this phone is deleted, and entries you added since stay.'**
+  String get restoreConfirmBody;
+
+  /// Confirms the restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreConfirm;
+
+  /// After a restore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Backup restored. Nothing new to add.} =1{Backup restored: 1 entry added or updated.} other{Backup restored: {count} entries added or updated.}}'**
+  String restoreDone(int count);
+
+  /// Restore refused: wrong file.
+  ///
+  /// In en, this message translates to:
+  /// **'That file isn\'t a Home Ledger backup.'**
+  String get restoreErrorNotBackup;
+
+  /// Restore refused: newer backup.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is from a newer version of the app. Update the app, then try again.'**
+  String get restoreErrorNewer;
+
+  /// Restore refused: other account.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup belongs to a different account.'**
+  String get restoreErrorOtherAccount;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

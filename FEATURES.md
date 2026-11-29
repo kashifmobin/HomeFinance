@@ -64,7 +64,7 @@ Each feature has an ID for tracking and for referencing in prompts to Claude (e.
 | DASH-05 | Spent vs Saved vs Given (charity) split | P0 | Percentages per period |
 | DASH-06 | By payment method (cash vs card vs online) | P0 | Chart |
 | DASH-07 | Monthly summary and "habit" insights (e.g. "Food up 22% vs last month") | P1 | Plain-language cards |
-| DASH-08 | Reports by month/quarter/year, export CSV/PDF | P0 | File shared via share sheet |
+| DASH-08 | Reports by month/quarter/year, export CSV/PDF | P0 | File shared via share sheet (Phase 1: CSV for this month / last month / this year / everything; PDF later) |
 
 ## 6. Budgets
 | ID | Feature | Pri | Acceptance |

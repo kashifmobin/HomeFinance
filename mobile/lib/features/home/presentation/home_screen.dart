@@ -75,6 +75,10 @@ class HomeScreen extends ConsumerWidget {
                 child: Text(l10n.homeMenuAccounts),
               ),
               PopupMenuItem<void>(
+                onTap: () => context.push(AppRoutes.backup),
+                child: Text(l10n.homeMenuBackup),
+              ),
+              PopupMenuItem<void>(
                 onTap: () => context.push(AppRoutes.reminder),
                 child: Text(l10n.homeMenuReminder),
               ),

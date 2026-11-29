@@ -1265,5 +1265,103 @@
   "nudgeChannel": "Evening reminder",
   "@nudgeChannel": {
     "description": "Android notification channel name."
+  },
+  "shortcutAddExpense": "Add cash expense",
+  "@shortcutAddExpense": {
+    "description": "App icon long-press shortcut."
+  },
+  "shortcutAddEidi": "Add Eidi",
+  "@shortcutAddEidi": {
+    "description": "App icon long-press shortcut: income such as Eidi."
+  },
+  "homeMenuBackup": "Export and backup",
+  "@homeMenuBackup": {
+    "description": "Home menu item for export and backup."
+  },
+  "backupTitle": "Export and backup",
+  "@backupTitle": {
+    "description": "Title of the export and backup screen."
+  },
+  "exportHeading": "Export entries (CSV)",
+  "@exportHeading": {
+    "description": "Section heading."
+  },
+  "exportHelp": "Opens in Excel or Google Sheets. You choose where to send it.",
+  "@exportHelp": {
+    "description": "Explains the CSV export."
+  },
+  "exportPeriod": "{period, select, thisMonth{This month} lastMonth{Last month} thisYear{This year} all{Everything} other{Everything}}",
+  "@exportPeriod": {
+    "description": "Export period choice.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "exportButton": "Export",
+  "@exportButton": {
+    "description": "Creates the CSV and opens the share sheet."
+  },
+  "exportNothing": "No entries in this period",
+  "@exportNothing": {
+    "description": "Nothing to export."
+  },
+  "csvHeader": "Date|Type|Amount|Currency|Account|To account|Category|Payment method|Purpose|Note|Who or where|Tags",
+  "@csvHeader": {
+    "description": "CSV column headers, separated by | (keep 12 columns in this order)."
+  },
+  "backupHeading": "Backup",
+  "@backupHeading": {
+    "description": "Section heading."
+  },
+  "backupHelp": "Saves everything on this phone to one file. Keep it somewhere safe, like Google Drive. It isn't encrypted, so don't share it with others.",
+  "@backupHelp": {
+    "description": "Explains the backup."
+  },
+  "backupButton": "Back up now",
+  "@backupButton": {
+    "description": "Creates the backup file and opens the share sheet."
+  },
+  "backupFailed": "Couldn't make the backup. Try again.",
+  "@backupFailed": {
+    "description": "Backup failed."
+  },
+  "restoreButton": "Restore from a backup",
+  "@restoreButton": {
+    "description": "Picks a backup file to restore."
+  },
+  "restoreConfirmTitle": "Restore this backup?",
+  "@restoreConfirmTitle": {
+    "description": "Confirmation dialog title."
+  },
+  "restoreConfirmBody": "Entries in the backup are added back. Nothing on this phone is deleted, and entries you added since stay.",
+  "@restoreConfirmBody": {
+    "description": "Confirmation dialog body."
+  },
+  "restoreConfirm": "Restore",
+  "@restoreConfirm": {
+    "description": "Confirms the restore."
+  },
+  "restoreDone": "{count, plural, =0{Backup restored. Nothing new to add.} =1{Backup restored: 1 entry added or updated.} other{Backup restored: {count} entries added or updated.}}",
+  "@restoreDone": {
+    "description": "After a restore.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreErrorNotBackup": "That file isn't a Home Ledger backup.",
+  "@restoreErrorNotBackup": {
+    "description": "Restore refused: wrong file."
+  },
+  "restoreErrorNewer": "This backup is from a newer version of the app. Update the app, then try again.",
+  "@restoreErrorNewer": {
+    "description": "Restore refused: newer backup."
+  },
+  "restoreErrorOtherAccount": "This backup belongs to a different account.",
+  "@restoreErrorOtherAccount": {
+    "description": "Restore refused: other account."
   }
 }

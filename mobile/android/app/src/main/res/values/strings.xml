@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android-side text for the widget and Quick Settings tile (FAST-07). The app's own text is
+     in lib/l10n/*.arb; keep these two languages in step with it. -->
+<resources>
+    <string name="widget_add">Add entry</string>
+    <string name="widget_description">Opens quick add in one tap</string>
+    <string name="tile_label">Add entry</string>
+</resources>

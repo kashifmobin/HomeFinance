@@ -987,4 +987,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nudgeChannel => 'Evening reminder';
+
+  @override
+  String get shortcutAddExpense => 'Add cash expense';
+
+  @override
+  String get shortcutAddEidi => 'Add Eidi';
+
+  @override
+  String get homeMenuBackup => 'Export and backup';
+
+  @override
+  String get backupTitle => 'Export and backup';
+
+  @override
+  String get exportHeading => 'Export entries (CSV)';
+
+  @override
+  String get exportHelp => 'Opens in Excel or Google Sheets. You choose where to send it.';
+
+  @override
+  String exportPeriod(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'thisMonth': 'This month',
+      'lastMonth': 'Last month',
+      'thisYear': 'This year',
+      'all': 'Everything',
+      'other': 'Everything',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get exportButton => 'Export';
+
+  @override
+  String get exportNothing => 'No entries in this period';
+
+  @override
+  String get csvHeader =>
+      'Date|Type|Amount|Currency|Account|To account|Category|Payment method|Purpose|Note|Who or where|Tags';
+
+  @override
+  String get backupHeading => 'Backup';
+
+  @override
+  String get backupHelp =>
+      'Saves everything on this phone to one file. Keep it somewhere safe, like Google Drive. It isn\'t encrypted, so don\'t share it with others.';
+
+  @override
+  String get backupButton => 'Back up now';
+
+  @override
+  String get backupFailed => 'Couldn\'t make the backup. Try again.';
+
+  @override
+  String get restoreButton => 'Restore from a backup';
+
+  @override
+  String get restoreConfirmTitle => 'Restore this backup?';
+
+  @override
+  String get restoreConfirmBody =>
+      'Entries in the backup are added back. Nothing on this phone is deleted, and entries you added since stay.';
+
+  @override
+  String get restoreConfirm => 'Restore';
+
+  @override
+  String restoreDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Backup restored: $count entries added or updated.',
+      one: 'Backup restored: 1 entry added or updated.',
+      zero: 'Backup restored. Nothing new to add.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreErrorNotBackup => 'That file isn\'t a Home Ledger backup.';
+
+  @override
+  String get restoreErrorNewer =>
+      'This backup is from a newer version of the app. Update the app, then try again.';
+
+  @override
+  String get restoreErrorOtherAccount => 'This backup belongs to a different account.';
 }

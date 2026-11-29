@@ -88,4 +88,38 @@ void main() {
     expect(LaunchAction.fromId('quick-add'), LaunchAction.quickAddExpense);
     expect(LaunchAction.fromId('nope'), isNull);
   });
+
+  group('shortcuts, widget and tile (FAST-07)', () {
+    testWidgets('shortcuts are set in the app language', (tester) async {
+      final launch = FakeLaunchSources();
+      final db = await pumpApp(tester, savedLocale: 'ur', signedIn: true, launch: launch);
+      expect(launch.shortcuts, ('نقد خرچ لکھیں', 'عیدی لکھیں'));
+      await db.settingsDao.setLocale('en');
+      await settle(tester);
+      expect(launch.shortcuts, ('Add cash expense', 'Add Eidi'));
+    });
+
+    testWidgets('"Add Eidi" shortcut opens quick add on income', (tester) async {
+      final launch = FakeLaunchSources();
+      final db = await pumpApp(tester, savedLocale: 'en', signedIn: true, launch: launch);
+      await insertAccount(db, 'cash', owner: ApiFixtures.profileId);
+      launch.onAction!(LaunchAction.quickAddIncome);
+      await settle(tester);
+      expect(
+        tester.widget<QuickAddScreen>(find.byType(QuickAddScreen)).initialType,
+        EntryType.income,
+      );
+      expect(find.text('Income'), findsOneWidget);
+    });
+
+    testWidgets('started from the widget or tile: quick add opens (2 taps to save)', (
+      tester,
+    ) async {
+      final launch = FakeLaunchSources(initial: LaunchAction.quickAddExpense);
+      final db = await pumpApp(tester, savedLocale: 'en', signedIn: true, launch: launch);
+      await insertAccount(db, 'cash', owner: ApiFixtures.profileId);
+      await settle(tester);
+      expect(find.byType(QuickAddScreen), findsOneWidget);
+    });
+  });
 }

@@ -1,4 +1,5 @@
 import 'package:home_ledger/core/launch/launch_actions.dart';
+import 'package:home_ledger/core/launch/launch_sources.dart';
 import 'package:home_ledger/core/notifications/nudge_scheduler.dart';
 
 /// Records what the app asks the reminder plugin to do (no real notifications in tests).
@@ -44,4 +45,28 @@ class FakeNudgeScheduler implements NudgeScheduler {
     cancels++;
     scheduledMinutes = null;
   }
+}
+
+/// Stands in for app shortcuts and the widget/tile launch channel.
+class FakeLaunchSources implements LaunchSources {
+  FakeLaunchSources({this.initial});
+
+  LaunchAction? initial;
+  void Function(LaunchAction action)? onAction;
+  (String, String)? shortcuts;
+
+  @override
+  Future<void> init({required void Function(LaunchAction action) onAction}) async =>
+      this.onAction = onAction;
+
+  @override
+  Future<LaunchAction?> takeInitial() async {
+    final a = initial;
+    initial = null;
+    return a;
+  }
+
+  @override
+  Future<void> setShortcuts({required String addExpense, required String addEidi}) async =>
+      shortcuts = (addExpense, addEidi);
 }

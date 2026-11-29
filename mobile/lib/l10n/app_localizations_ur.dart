@@ -985,4 +985,93 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get nudgeChannel => 'شام کی یاد دہانی';
+
+  @override
+  String get shortcutAddExpense => 'نقد خرچ لکھیں';
+
+  @override
+  String get shortcutAddEidi => 'عیدی لکھیں';
+
+  @override
+  String get homeMenuBackup => 'ایکسپورٹ اور بیک اپ';
+
+  @override
+  String get backupTitle => 'ایکسپورٹ اور بیک اپ';
+
+  @override
+  String get exportHeading => 'اندراجات ایکسپورٹ کریں (CSV)';
+
+  @override
+  String get exportHelp =>
+      'Excel یا Google Sheets میں کھلتی ہے۔ آپ خود طے کرتے ہیں کہ کہاں بھیجنی ہے۔';
+
+  @override
+  String exportPeriod(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'thisMonth': 'اس مہینے',
+      'lastMonth': 'پچھلے مہینے',
+      'thisYear': 'اس سال',
+      'all': 'سب کچھ',
+      'other': 'سب کچھ',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get exportButton => 'ایکسپورٹ کریں';
+
+  @override
+  String get exportNothing => 'اس دورانیے میں کوئی اندراج نہیں';
+
+  @override
+  String get csvHeader =>
+      'تاریخ|قسم|رقم|کرنسی|اکاؤنٹ|کس اکاؤنٹ میں|زمرہ|ادائیگی کا طریقہ|مقصد|نوٹ|کون یا کہاں|ٹیگز';
+
+  @override
+  String get backupHeading => 'بیک اپ';
+
+  @override
+  String get backupHelp =>
+      'اس فون کا سارا ڈیٹا ایک فائل میں محفوظ ہوتا ہے۔ اسے کسی محفوظ جگہ رکھیں، جیسے Google Drive۔ یہ خفیہ کاری شدہ نہیں، اس لیے کسی اور کو نہ دیں۔';
+
+  @override
+  String get backupButton => 'ابھی بیک اپ بنائیں';
+
+  @override
+  String get backupFailed => 'بیک اپ نہیں بن سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get restoreButton => 'بیک اپ سے بحال کریں';
+
+  @override
+  String get restoreConfirmTitle => 'یہ بیک اپ بحال کریں؟';
+
+  @override
+  String get restoreConfirmBody =>
+      'بیک اپ کے اندراجات واپس شامل ہو جائیں گے۔ اس فون سے کچھ حذف نہیں ہوگا، اور بعد میں کیے گئے اندراجات رہیں گے۔';
+
+  @override
+  String get restoreConfirm => 'بحال کریں';
+
+  @override
+  String restoreDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بیک اپ بحال ہو گیا: $count اندراج شامل یا تازہ ہوئے۔',
+      one: 'بیک اپ بحال ہو گیا: 1 اندراج شامل یا تازہ ہوا۔',
+      zero: 'بیک اپ بحال ہو گیا۔ شامل کرنے کو کچھ نیا نہیں۔',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreErrorNotBackup => 'یہ فائل Home Ledger کا بیک اپ نہیں ہے۔';
+
+  @override
+  String get restoreErrorNewer =>
+      'یہ بیک اپ ایپ کے نئے ورژن کا ہے۔ ایپ اپ ڈیٹ کریں، پھر دوبارہ کوشش کریں۔';
+
+  @override
+  String get restoreErrorOtherAccount => 'یہ بیک اپ کسی اور اکاؤنٹ کا ہے۔';
 }

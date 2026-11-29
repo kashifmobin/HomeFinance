@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_add">اندراج شامل کریں</string>
+    <string name="widget_description">ایک ٹیپ میں فوری اندراج کھولتا ہے</string>
+    <string name="tile_label">اندراج شامل کریں</string>
+</resources>
