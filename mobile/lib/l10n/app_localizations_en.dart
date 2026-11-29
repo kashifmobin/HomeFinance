@@ -371,4 +371,113 @@ class AppLocalizationsEn extends AppLocalizations {
   String accountTileSemantics(String name, String kind, String amount) {
     return '$name, $kind, balance $amount';
   }
+
+  @override
+  String get homeAddEntry => 'Add entry';
+
+  @override
+  String get entryTitle => 'New entry';
+
+  @override
+  String entryType(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'expense': 'Expense',
+      'income': 'Income',
+      'other': 'Entry',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get entryAmountLabel => 'Amount';
+
+  @override
+  String get entryAccountLabel => 'Account';
+
+  @override
+  String get entryCategoryLabel => 'Category';
+
+  @override
+  String get entryUncategorized => 'Uncategorized';
+
+  @override
+  String get entryMethodLabel => 'Payment method';
+
+  @override
+  String payMethod(String method) {
+    String _temp0 = intl.Intl.selectLogic(method, {
+      'cash': 'Cash',
+      'card': 'Card',
+      'bankTransfer': 'Bank transfer',
+      'jazzcash': 'JazzCash',
+      'easypaisa': 'Easypaisa',
+      'otherOnline': 'Other online',
+      'other': 'Other',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get entryDateLabel => 'Date';
+
+  @override
+  String get entryToday => 'Today';
+
+  @override
+  String get entryYesterday => 'Yesterday';
+
+  @override
+  String get entryPurposeLabel => 'This money was';
+
+  @override
+  String entryPurpose(String purpose) {
+    String _temp0 = intl.Intl.selectLogic(purpose, {
+      'spend': 'Spent',
+      'save': 'Saved',
+      'give': 'Given',
+      'other': 'Spent',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get entryNoteLabel => 'Note: what was it for?';
+
+  @override
+  String get entrySave => 'Save';
+
+  @override
+  String entrySaved(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'expense': 'Expense saved',
+      'income': 'Income saved',
+      'other': 'Saved',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get entryUndo => 'Undo';
+
+  @override
+  String get entryErrorAmountRequired => 'Enter an amount';
+
+  @override
+  String get entryErrorAmountNotPositive => 'Enter an amount above zero';
+
+  @override
+  String get entryErrorAccountRequired => 'Choose an account';
+
+  @override
+  String get entryErrorNoteTooLong => 'Keep the note under 500 characters';
+
+  @override
+  String get entryErrorAccountMissing => 'That account was removed. Choose another.';
+
+  @override
+  String get entryNoAccountsTitle => 'Add an account first';
+
+  @override
+  String get entryNoAccountsBody =>
+      'Every entry comes out of or goes into an account, like Cash or JazzCash.';
 }

@@ -39,6 +39,11 @@ class HomeScreen extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.push(AppRoutes.entryNew),
+        icon: const Icon(Icons.add),
+        label: Text(l10n.homeAddEntry),
+      ),
       appBar: AppBar(
         title: Text(l10n.homeTitle),
         actions: [

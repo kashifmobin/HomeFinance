@@ -11,6 +11,7 @@ import '../features/auth/presentation/code_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/settings/presentation/language_screen.dart';
+import '../features/transactions/presentation/entry_screen.dart';
 
 abstract final class AppRoutes {
   /// First run: pick a language before anything else (UX_FLOWS.md onboarding step 1).
@@ -31,6 +32,9 @@ abstract final class AppRoutes {
   static const accounts = '/accounts';
   static const accountNew = '/accounts/new';
   static String accountEdit(String id) => '/accounts/$id';
+
+  /// Add an expense or income (quick add replaces this entry point in slice 7).
+  static const entryNew = '/entry/new';
 }
 
 /// Where the app should be for these settings, or null to stay at [location].
@@ -74,6 +78,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const LanguageScreen(firstRun: false),
       ),
       GoRoute(path: AppRoutes.appLock, builder: (context, state) => const AppLockSettingsScreen()),
+      GoRoute(path: AppRoutes.entryNew, builder: (context, state) => const EntryScreen()),
       GoRoute(
         path: AppRoutes.accounts,
         builder: (context, state) => const AccountsScreen(),

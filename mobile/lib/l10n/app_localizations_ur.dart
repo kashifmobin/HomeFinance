@@ -369,4 +369,113 @@ class AppLocalizationsUr extends AppLocalizations {
   String accountTileSemantics(String name, String kind, String amount) {
     return '$name، $kind، بیلنس $amount';
   }
+
+  @override
+  String get homeAddEntry => 'اندراج شامل کریں';
+
+  @override
+  String get entryTitle => 'نیا اندراج';
+
+  @override
+  String entryType(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'expense': 'خرچ',
+      'income': 'آمدنی',
+      'other': 'اندراج',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get entryAmountLabel => 'رقم';
+
+  @override
+  String get entryAccountLabel => 'اکاؤنٹ';
+
+  @override
+  String get entryCategoryLabel => 'زمرہ';
+
+  @override
+  String get entryUncategorized => 'بغیر زمرہ';
+
+  @override
+  String get entryMethodLabel => 'ادائیگی کا طریقہ';
+
+  @override
+  String payMethod(String method) {
+    String _temp0 = intl.Intl.selectLogic(method, {
+      'cash': 'نقد',
+      'card': 'کارڈ',
+      'bankTransfer': 'بینک ٹرانسفر',
+      'jazzcash': 'JazzCash',
+      'easypaisa': 'Easypaisa',
+      'otherOnline': 'دیگر آن لائن',
+      'other': 'دیگر',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get entryDateLabel => 'تاریخ';
+
+  @override
+  String get entryToday => 'آج';
+
+  @override
+  String get entryYesterday => 'کل';
+
+  @override
+  String get entryPurposeLabel => 'یہ رقم';
+
+  @override
+  String entryPurpose(String purpose) {
+    String _temp0 = intl.Intl.selectLogic(purpose, {
+      'spend': 'خرچ کی',
+      'save': 'بچائی',
+      'give': 'خیرات میں دی',
+      'other': 'خرچ کی',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get entryNoteLabel => 'نوٹ: کس لیے تھا؟';
+
+  @override
+  String get entrySave => 'محفوظ کریں';
+
+  @override
+  String entrySaved(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'expense': 'خرچ محفوظ ہو گیا',
+      'income': 'آمدنی محفوظ ہو گئی',
+      'other': 'محفوظ ہو گیا',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get entryUndo => 'واپس لیں';
+
+  @override
+  String get entryErrorAmountRequired => 'رقم لکھیں';
+
+  @override
+  String get entryErrorAmountNotPositive => 'صفر سے زیادہ رقم لکھیں';
+
+  @override
+  String get entryErrorAccountRequired => 'اکاؤنٹ منتخب کریں';
+
+  @override
+  String get entryErrorNoteTooLong => 'نوٹ 500 حروف سے کم رکھیں';
+
+  @override
+  String get entryErrorAccountMissing => 'وہ اکاؤنٹ ہٹا دیا گیا ہے۔ کوئی اور منتخب کریں۔';
+
+  @override
+  String get entryNoAccountsTitle => 'پہلے اکاؤنٹ شامل کریں';
+
+  @override
+  String get entryNoAccountsBody =>
+      'ہر اندراج کسی اکاؤنٹ سے نکلتا یا اس میں جاتا ہے، جیسے نقد یا JazzCash۔';
 }

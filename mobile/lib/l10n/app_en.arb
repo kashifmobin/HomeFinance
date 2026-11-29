@@ -437,5 +437,125 @@
         "type": "String"
       }
     }
+  },
+  "homeAddEntry": "Add entry",
+  "@homeAddEntry": {
+    "description": "Home button that opens the new expense/income form."
+  },
+  "entryTitle": "New entry",
+  "@entryTitle": {
+    "description": "Title of the expense/income form."
+  },
+  "entryType": "{type, select, expense{Expense} income{Income} other{Entry}}",
+  "@entryType": {
+    "description": "Expense or income toggle.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "entryAmountLabel": "Amount",
+  "@entryAmountLabel": {
+    "description": "Amount field label."
+  },
+  "entryAccountLabel": "Account",
+  "@entryAccountLabel": {
+    "description": "Account row label."
+  },
+  "entryCategoryLabel": "Category",
+  "@entryCategoryLabel": {
+    "description": "Category row label."
+  },
+  "entryUncategorized": "Uncategorized",
+  "@entryUncategorized": {
+    "description": "Shown when no category is chosen."
+  },
+  "entryMethodLabel": "Payment method",
+  "@entryMethodLabel": {
+    "description": "Payment method row label."
+  },
+  "payMethod": "{method, select, cash{Cash} card{Card} bankTransfer{Bank transfer} jazzcash{JazzCash} easypaisa{Easypaisa} otherOnline{Other online} other{Other}}",
+  "@payMethod": {
+    "description": "Payment method name.",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "entryDateLabel": "Date",
+  "@entryDateLabel": {
+    "description": "Date row label."
+  },
+  "entryToday": "Today",
+  "@entryToday": {
+    "description": "Date value for today."
+  },
+  "entryYesterday": "Yesterday",
+  "@entryYesterday": {
+    "description": "Date value for yesterday."
+  },
+  "entryPurposeLabel": "This money was",
+  "@entryPurposeLabel": {
+    "description": "Label for spent / saved / given."
+  },
+  "entryPurpose": "{purpose, select, spend{Spent} save{Saved} give{Given} other{Spent}}",
+  "@entryPurpose": {
+    "description": "Purpose of an expense: spent, saved or given to charity.",
+    "placeholders": {
+      "purpose": {
+        "type": "String"
+      }
+    }
+  },
+  "entryNoteLabel": "Note: what was it for?",
+  "@entryNoteLabel": {
+    "description": "Optional note field."
+  },
+  "entrySave": "Save",
+  "@entrySave": {
+    "description": "Save button on the entry form."
+  },
+  "entrySaved": "{type, select, expense{Expense saved} income{Income saved} other{Saved}}",
+  "@entrySaved": {
+    "description": "Snackbar after saving an entry.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "entryUndo": "Undo",
+  "@entryUndo": {
+    "description": "Snackbar action that removes the entry just saved."
+  },
+  "entryErrorAmountRequired": "Enter an amount",
+  "@entryErrorAmountRequired": {
+    "description": "Validation: no amount."
+  },
+  "entryErrorAmountNotPositive": "Enter an amount above zero",
+  "@entryErrorAmountNotPositive": {
+    "description": "Validation: zero or negative amount."
+  },
+  "entryErrorAccountRequired": "Choose an account",
+  "@entryErrorAccountRequired": {
+    "description": "Validation: no account."
+  },
+  "entryErrorNoteTooLong": "Keep the note under 500 characters",
+  "@entryErrorNoteTooLong": {
+    "description": "Validation: note too long."
+  },
+  "entryErrorAccountMissing": "That account was removed. Choose another.",
+  "@entryErrorAccountMissing": {
+    "description": "Saving to an account that no longer exists."
+  },
+  "entryNoAccountsTitle": "Add an account first",
+  "@entryNoAccountsTitle": {
+    "description": "Entry form when there are no accounts."
+  },
+  "entryNoAccountsBody": "Every entry comes out of or goes into an account, like Cash or JazzCash.",
+  "@entryNoAccountsBody": {
+    "description": "Entry form when there are no accounts."
   }
 }

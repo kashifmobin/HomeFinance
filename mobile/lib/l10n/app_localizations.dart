@@ -680,6 +680,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}, {kind}, balance {amount}'**
   String accountTileSemantics(String name, String kind, String amount);
+
+  /// Home button that opens the new expense/income form.
+  ///
+  /// In en, this message translates to:
+  /// **'Add entry'**
+  String get homeAddEntry;
+
+  /// Title of the expense/income form.
+  ///
+  /// In en, this message translates to:
+  /// **'New entry'**
+  String get entryTitle;
+
+  /// Expense or income toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, expense{Expense} income{Income} other{Entry}}'**
+  String entryType(String type);
+
+  /// Amount field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get entryAmountLabel;
+
+  /// Account row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get entryAccountLabel;
+
+  /// Category row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get entryCategoryLabel;
+
+  /// Shown when no category is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncategorized'**
+  String get entryUncategorized;
+
+  /// Payment method row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get entryMethodLabel;
+
+  /// Payment method name.
+  ///
+  /// In en, this message translates to:
+  /// **'{method, select, cash{Cash} card{Card} bankTransfer{Bank transfer} jazzcash{JazzCash} easypaisa{Easypaisa} otherOnline{Other online} other{Other}}'**
+  String payMethod(String method);
+
+  /// Date row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get entryDateLabel;
+
+  /// Date value for today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get entryToday;
+
+  /// Date value for yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get entryYesterday;
+
+  /// Label for spent / saved / given.
+  ///
+  /// In en, this message translates to:
+  /// **'This money was'**
+  String get entryPurposeLabel;
+
+  /// Purpose of an expense: spent, saved or given to charity.
+  ///
+  /// In en, this message translates to:
+  /// **'{purpose, select, spend{Spent} save{Saved} give{Given} other{Spent}}'**
+  String entryPurpose(String purpose);
+
+  /// Optional note field.
+  ///
+  /// In en, this message translates to:
+  /// **'Note: what was it for?'**
+  String get entryNoteLabel;
+
+  /// Save button on the entry form.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get entrySave;
+
+  /// Snackbar after saving an entry.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, expense{Expense saved} income{Income saved} other{Saved}}'**
+  String entrySaved(String type);
+
+  /// Snackbar action that removes the entry just saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get entryUndo;
+
+  /// Validation: no amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount'**
+  String get entryErrorAmountRequired;
+
+  /// Validation: zero or negative amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount above zero'**
+  String get entryErrorAmountNotPositive;
+
+  /// Validation: no account.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an account'**
+  String get entryErrorAccountRequired;
+
+  /// Validation: note too long.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the note under 500 characters'**
+  String get entryErrorNoteTooLong;
+
+  /// Saving to an account that no longer exists.
+  ///
+  /// In en, this message translates to:
+  /// **'That account was removed. Choose another.'**
+  String get entryErrorAccountMissing;
+
+  /// Entry form when there are no accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an account first'**
+  String get entryNoAccountsTitle;
+
+  /// Entry form when there are no accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Every entry comes out of or goes into an account, like Cash or JazzCash.'**
+  String get entryNoAccountsBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
