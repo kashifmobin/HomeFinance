@@ -180,5 +180,7 @@
   "entryMethodNameTitle": "اس ادائیگی کے طریقے کا نام",
   "entryMethodNameHint": "مثال کے طور پر: Meezan app",
   "entryMethodNameSave": "یہ نام استعمال کریں",
-  "entryErrorMethodLabelTooLong": "نام 40 حروف سے کم رکھیں"
+  "entryErrorMethodLabelTooLong": "نام 40 حروف سے کم رکھیں",
+  "quickAddLineHint": "یا لکھیں: chai 150 jazzcash",
+  "quickAddLineLabel": "اندراج لکھیں"
 }

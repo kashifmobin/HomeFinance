@@ -48,8 +48,8 @@ Time estimates assume one developer working with Claude in VS Code; adjust freel
 | 6 | Search and filter by date, category, account, method, amount, text and tag, under 300 ms on 50k rows (TXN-09) | Done |
 | 7 | Quick add: amount keypad first, last-used choices prefilled, save in 3 taps or fewer, timed test under 5 s (FAST-01) | Done |
 | 8 | Favourites: one-tap repeat entries suggested from history (FAST-02) | Done |
-| 9 | One-line entry parser in English and Roman Urdu ("chai 150", "grocery 4200 jazzcash"), with sample tests (FAST-03) | Next |
-| 10 | Reconcile an account with an adjustment transaction; "same as yesterday" and the reconciliation prompt (ACC-03, FAST-12) | To do |
+| 9 | One-line entry parser in English and Roman Urdu ("chai 150", "grocery 4200 jazzcash"), with sample tests (FAST-03) | Done |
+| 10 | Reconcile an account with an adjustment transaction; "same as yesterday" and the reconciliation prompt (ACC-03, FAST-12) | Next |
 | 11 | Budgets: monthly total and per category with under 80% / 80–100% / over states; warning banner after saving (BUD-01, BUD-02) | To do |
 | 12 | Home dashboard: total balance, this month in/out, budget status (bills and goals arrive in Phase 2) (DASH-01) | To do |
 | 13 | Insights charts: by category, top merchants/notes, trend, spent vs saved vs given, by method (DASH-02 to DASH-06) | To do |

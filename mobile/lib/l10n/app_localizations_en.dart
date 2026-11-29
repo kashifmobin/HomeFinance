@@ -683,4 +683,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entryErrorMethodLabelTooLong => 'Keep the name under 40 characters';
+
+  @override
+  String get quickAddLineHint => 'Or type it: chai 150 jazzcash';
+
+  @override
+  String get quickAddLineLabel => 'Type an entry';
 }

@@ -1178,6 +1178,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep the name under 40 characters'**
   String get entryErrorMethodLabelTooLong;
+
+  /// One-line entry field on quick add.
+  ///
+  /// In en, this message translates to:
+  /// **'Or type it: chai 150 jazzcash'**
+  String get quickAddLineHint;
+
+  /// Label of the one-line entry field.
+  ///
+  /// In en, this message translates to:
+  /// **'Type an entry'**
+  String get quickAddLineLabel;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

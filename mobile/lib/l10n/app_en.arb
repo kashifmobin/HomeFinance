@@ -839,5 +839,13 @@
   "entryErrorMethodLabelTooLong": "Keep the name under 40 characters",
   "@entryErrorMethodLabelTooLong": {
     "description": "Validation: own method name too long."
+  },
+  "quickAddLineHint": "Or type it: chai 150 jazzcash",
+  "@quickAddLineHint": {
+    "description": "One-line entry field on quick add."
+  },
+  "quickAddLineLabel": "Type an entry",
+  "@quickAddLineLabel": {
+    "description": "Label of the one-line entry field."
   }
 }

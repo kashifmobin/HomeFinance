@@ -24,6 +24,7 @@ import '../data/transactions_repository.dart';
 import '../domain/amount_keypad.dart';
 import '../domain/entry_draft.dart';
 import '../domain/entry_search.dart';
+import '../domain/one_line_parser.dart';
 import '../domain/quick_add_defaults.dart';
 import 'entry_screen.dart';
 import 'option_sheet.dart';
@@ -43,6 +44,13 @@ class QuickAddScreen extends ConsumerStatefulWidget {
 
 class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
   final _note = TextEditingController();
+  final _line = TextEditingController();
+
+  /// Who gave, from a typed line such as "eidi Ali 1000".
+  String? _counterparty;
+
+  /// Bumped on every typed change, so a slower lookup can't apply an older line.
+  int _lineSeq = 0;
   EntryType _type = EntryType.expense;
   String _text = '';
   AccountRow? _account;
@@ -69,6 +77,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
   @override
   void dispose() {
     _note.dispose();
+    _line.dispose();
     super.dispose();
   }
 
@@ -108,7 +117,47 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
   void _switchType(EntryType type) {
     if (type == _type) return;
     setState(() => _type = type);
-    _loadDefaults();
+    unawaited(_loadDefaults());
+  }
+
+  /// Fills the screen from a typed line (FAST-03). Only what the line says is changed;
+  /// the person still checks it and taps Save. Parsed on the device, never sent anywhere.
+  Future<void> _onLine(String line) async {
+    final seq = ++_lineSeq;
+    final parsed = OneLineParser.parse(line, currency: _currency);
+    if (parsed.type != _type) {
+      setState(() => _type = parsed.type);
+      await _loadDefaults();
+    }
+    final key = parsed.categoryKey;
+    final category = key == null
+        ? null
+        : await ref.read(categoriesDaoProvider).findBySystemKey(key);
+    if (!mounted || seq != _lineSeq) return;
+
+    final accounts = [
+      for (final b in ref.read(accountBalancesProvider).value ?? const <AccountBalance>[])
+        if (b.account.archivedAt == null) b.account,
+    ];
+    final method = parsed.method;
+    // "jazzcash" also picks your JazzCash account, if you have one.
+    final methodAccount = method == null
+        ? null
+        : accounts
+              .where((a) => defaultMethodFor(AccountKind.of(a.type, a.provider)) == method)
+              .firstOrNull;
+
+    setState(() {
+      final amount = parsed.amount;
+      if (amount != null) _text = MoneyFormatter.plain(amount);
+      if (category != null && category.archivedAt == null) _category = category;
+      if (methodAccount != null) _account = methodAccount;
+      if (method != null) _method = method;
+      _note.text = parsed.note ?? '';
+      _noteOpen = _noteOpen || _note.text.isNotEmpty;
+      _counterparty = parsed.counterparty;
+      _error = null;
+    });
   }
 
   Future<void> _save() async {
@@ -123,6 +172,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
       occurredOn: _day,
       categoryId: _category?.id,
       note: _note.text,
+      counterparty: _counterparty ?? '',
     ).validate();
     if (input == null) return;
     setState(() => _saving = true);
@@ -292,6 +342,17 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                     selected: {_type},
                     showSelectedIcon: false,
                     onSelectionChanged: (s) => _switchType(s.single),
+                  ),
+                  const SizedBox(height: AppSpace.s4),
+                  TextField(
+                    controller: _line,
+                    onChanged: _onLine,
+                    textInputAction: TextInputAction.done,
+                    decoration: InputDecoration(
+                      labelText: l10n.quickAddLineLabel,
+                      hintText: l10n.quickAddLineHint,
+                      prefixIcon: const Icon(Icons.short_text),
+                    ),
                   ),
                   if (favourites.isNotEmpty) ...[
                     const SizedBox(height: AppSpace.s4),

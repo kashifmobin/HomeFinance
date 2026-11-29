@@ -681,4 +681,10 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get entryErrorMethodLabelTooLong => 'نام 40 حروف سے کم رکھیں';
+
+  @override
+  String get quickAddLineHint => 'یا لکھیں: chai 150 jazzcash';
+
+  @override
+  String get quickAddLineLabel => 'اندراج لکھیں';
 }
