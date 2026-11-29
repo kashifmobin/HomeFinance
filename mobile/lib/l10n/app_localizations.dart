@@ -518,6 +518,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{key, select, food_groceries{Food & groceries} eating_out{Eating out} transport_fuel{Transport & fuel} utilities{Utilities} rent{Rent} education{Education} health{Health} home_maintenance{Home maintenance} clothing{Clothing} entertainment{Entertainment} family_gifts{Family & gifts} charity{Charity, Sadaqah & Zakat} savings{Savings} debt_repayment{Debt repayment} other_expense{Other} salary{Salary} business{Business} pocket_money{Pocket money} gift_eidi{Gift / Eidi} refund{Refund} loan_received{Loan received} other_income{Other} other{}}'**
   String categorySystemName(String key);
+
+  /// Home menu item that opens the accounts list.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get homeMenuAccounts;
+
+  /// Title of the accounts list screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get accountsTitle;
+
+  /// Label above the total of all account balances.
+  ///
+  /// In en, this message translates to:
+  /// **'Total balance'**
+  String get accountsTotalLabel;
+
+  /// Button that opens the new-account form.
+  ///
+  /// In en, this message translates to:
+  /// **'Add account'**
+  String get accountsAdd;
+
+  /// Empty accounts list title.
+  ///
+  /// In en, this message translates to:
+  /// **'Add where your money is'**
+  String get accountsEmptyTitle;
+
+  /// Empty accounts list body.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with the cash in your wallet, then add a bank account, JazzCash or Easypaisa.'**
+  String get accountsEmptyBody;
+
+  /// Kind of account. Gullak (گلک) is a traditional clay money pot; keep the word Gullak.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, cash{Cash} bank{Bank} jazzcash{JazzCash} easypaisa{Easypaisa} otherWallet{Other wallet} card{Card} gullak{Gullak} other{Account}}'**
+  String accountKind(String kind);
+
+  /// Title of the new-account form.
+  ///
+  /// In en, this message translates to:
+  /// **'New account'**
+  String get accountNewTitle;
+
+  /// Title of the edit-account form.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit account'**
+  String get accountEditTitle;
+
+  /// Label for the account type choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get accountKindLabel;
+
+  /// Account name field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get accountNameLabel;
+
+  /// Optional provider name field, e.g. HBL.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank or wallet name (optional)'**
+  String get accountProviderLabel;
+
+  /// Optional last 4 digits of a card or account number.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 4 digits (optional)'**
+  String get accountLast4Label;
+
+  /// Help under the last-4 field.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the last 4, never the full number.'**
+  String get accountLast4Help;
+
+  /// Opening balance field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance now'**
+  String get accountOpeningLabel;
+
+  /// Help under the opening balance field.
+  ///
+  /// In en, this message translates to:
+  /// **'What is in it today. Use a minus sign for money owed on a card.'**
+  String get accountOpeningHelp;
+
+  /// Shown when the opening balance cannot be edited.
+  ///
+  /// In en, this message translates to:
+  /// **'This account already has entries, so its starting balance and currency are fixed.'**
+  String get accountOpeningLocked;
+
+  /// Currency picker label.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get accountCurrencyLabel;
+
+  /// Save button on the account form.
+  ///
+  /// In en, this message translates to:
+  /// **'Save account'**
+  String get accountSave;
+
+  /// Snackbar after saving an account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account saved'**
+  String get accountSaved;
+
+  /// Validation: empty name.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get accountErrorNameRequired;
+
+  /// Validation: name too long.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 60 characters or fewer'**
+  String get accountErrorNameTooLong;
+
+  /// Validation: amount not understood.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount like 1,500 or 1500.50'**
+  String get accountErrorAmount;
+
+  /// Validation: last 4 digits.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter exactly 4 digits'**
+  String get accountErrorLast4;
+
+  /// Saving an account that no longer exists.
+  ///
+  /// In en, this message translates to:
+  /// **'This account was removed.'**
+  String get accountErrorNotFound;
+
+  /// Saving while signed out.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to save.'**
+  String get accountErrorNotSignedIn;
+
+  /// Screen-reader label for an account row.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {kind}, balance {amount}'**
+  String accountTileSemantics(String name, String kind, String amount);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

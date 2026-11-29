@@ -157,7 +157,7 @@ create table accounts (
   family_id uuid references families(id),          -- set for shared family accounts
   name text not null,
   type account_type not null,
-  provider text,                                   -- 'HBL','JazzCash','Easypaisa',...
+  provider text,                                   -- 'HBL','JazzCash','Easypaisa',... (JazzCash/Easypaisa = wallet + provider)
   last4 text check (last4 ~ '^[0-9]{4}$'),         -- label only
   currency char(3) not null default 'PKR',
   opening_balance bigint not null default 0,       -- minor units; may be negative (card in debt)

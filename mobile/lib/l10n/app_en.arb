@@ -313,5 +313,129 @@
         "type": "String"
       }
     }
+  },
+  "homeMenuAccounts": "Accounts",
+  "@homeMenuAccounts": {
+    "description": "Home menu item that opens the accounts list."
+  },
+  "accountsTitle": "Accounts",
+  "@accountsTitle": {
+    "description": "Title of the accounts list screen."
+  },
+  "accountsTotalLabel": "Total balance",
+  "@accountsTotalLabel": {
+    "description": "Label above the total of all account balances."
+  },
+  "accountsAdd": "Add account",
+  "@accountsAdd": {
+    "description": "Button that opens the new-account form."
+  },
+  "accountsEmptyTitle": "Add where your money is",
+  "@accountsEmptyTitle": {
+    "description": "Empty accounts list title."
+  },
+  "accountsEmptyBody": "Start with the cash in your wallet, then add a bank account, JazzCash or Easypaisa.",
+  "@accountsEmptyBody": {
+    "description": "Empty accounts list body."
+  },
+  "accountKind": "{kind, select, cash{Cash} bank{Bank} jazzcash{JazzCash} easypaisa{Easypaisa} otherWallet{Other wallet} card{Card} gullak{Gullak} other{Account}}",
+  "@accountKind": {
+    "description": "Kind of account. Gullak (گلک) is a traditional clay money pot; keep the word Gullak.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "accountNewTitle": "New account",
+  "@accountNewTitle": {
+    "description": "Title of the new-account form."
+  },
+  "accountEditTitle": "Edit account",
+  "@accountEditTitle": {
+    "description": "Title of the edit-account form."
+  },
+  "accountKindLabel": "Type",
+  "@accountKindLabel": {
+    "description": "Label for the account type choices."
+  },
+  "accountNameLabel": "Name",
+  "@accountNameLabel": {
+    "description": "Account name field label."
+  },
+  "accountProviderLabel": "Bank or wallet name (optional)",
+  "@accountProviderLabel": {
+    "description": "Optional provider name field, e.g. HBL."
+  },
+  "accountLast4Label": "Last 4 digits (optional)",
+  "@accountLast4Label": {
+    "description": "Optional last 4 digits of a card or account number."
+  },
+  "accountLast4Help": "Only the last 4, never the full number.",
+  "@accountLast4Help": {
+    "description": "Help under the last-4 field."
+  },
+  "accountOpeningLabel": "Balance now",
+  "@accountOpeningLabel": {
+    "description": "Opening balance field label."
+  },
+  "accountOpeningHelp": "What is in it today. Use a minus sign for money owed on a card.",
+  "@accountOpeningHelp": {
+    "description": "Help under the opening balance field."
+  },
+  "accountOpeningLocked": "This account already has entries, so its starting balance and currency are fixed.",
+  "@accountOpeningLocked": {
+    "description": "Shown when the opening balance cannot be edited."
+  },
+  "accountCurrencyLabel": "Currency",
+  "@accountCurrencyLabel": {
+    "description": "Currency picker label."
+  },
+  "accountSave": "Save account",
+  "@accountSave": {
+    "description": "Save button on the account form."
+  },
+  "accountSaved": "Account saved",
+  "@accountSaved": {
+    "description": "Snackbar after saving an account."
+  },
+  "accountErrorNameRequired": "Enter a name",
+  "@accountErrorNameRequired": {
+    "description": "Validation: empty name."
+  },
+  "accountErrorNameTooLong": "Use 60 characters or fewer",
+  "@accountErrorNameTooLong": {
+    "description": "Validation: name too long."
+  },
+  "accountErrorAmount": "Enter an amount like 1,500 or 1500.50",
+  "@accountErrorAmount": {
+    "description": "Validation: amount not understood."
+  },
+  "accountErrorLast4": "Enter exactly 4 digits",
+  "@accountErrorLast4": {
+    "description": "Validation: last 4 digits."
+  },
+  "accountErrorNotFound": "This account was removed.",
+  "@accountErrorNotFound": {
+    "description": "Saving an account that no longer exists."
+  },
+  "accountErrorNotSignedIn": "Sign in again to save.",
+  "@accountErrorNotSignedIn": {
+    "description": "Saving while signed out."
+  },
+  "accountTileSemantics": "{name}, {kind}, balance {amount}",
+  "@accountTileSemantics": {
+    "description": "Screen-reader label for an account row.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -18,6 +18,16 @@ class AccountBalance {
   final Money balance;
 }
 
+/// Total balance per currency. Currencies with no accounts are absent.
+Map<Currency, Money> sumBalances(Iterable<AccountBalance> balances) {
+  final totals = <Currency, Money>{};
+  for (final b in balances) {
+    final c = b.balance.currency;
+    totals[c] = (totals[c] ?? Money.zero(c)) + b.balance;
+  }
+  return totals;
+}
+
 /// Account queries and derived balances (DATA_MODEL.md "Derived values").
 ///
 /// Balance = opening_balance + income − expense − transfers out + transfers in ± adjustments,
@@ -46,6 +56,28 @@ WHERE a.deleted_at IS NULL''';
 
   Future<void> insertAccount(AccountsCompanion row) => into(accounts).insert(row);
 
+  /// Writes [changes] to a live account and bumps `version` (sync conflict detection).
+  /// Returns false if the account is missing or deleted.
+  Future<bool> updateAccount(String id, AccountsCompanion changes) => transaction(() async {
+    final current = await findById(id);
+    if (current == null) return false;
+    await (update(
+      accounts,
+    )..where((a) => a.id.equals(id))).write(changes.copyWith(version: Value(current.version + 1)));
+    return true;
+  });
+
+  /// Whether any live transaction uses the account (either leg of a transfer).
+  Future<bool> hasTransactions(String accountId) async {
+    final row = await customSelect(
+      'SELECT EXISTS (SELECT 1 FROM transactions WHERE deleted_at IS NULL '
+      'AND (account_id = ?1 OR to_account_id = ?1)) AS used',
+      variables: [Variable.withString(accountId)],
+      readsFrom: {transactions},
+    ).getSingle();
+    return row.read<bool>('used');
+  }
+
   Future<AccountRow?> findById(String id) =>
       (select(accounts)..where((a) => a.id.equals(id) & a.deletedAt.isNull())).getSingleOrNull();
 
@@ -68,14 +100,7 @@ WHERE a.deleted_at IS NULL''';
   /// The profile's total balance per currency, over all its accounts (archived ones still hold
   /// money, so they count). Currencies with no accounts are absent.
   Stream<Map<Currency, Money>> watchTotals(String profileId) =>
-      watchBalances(profileId).map((list) {
-        final totals = <Currency, Money>{};
-        for (final b in list) {
-          final c = b.balance.currency;
-          totals[c] = (totals[c] ?? Money.zero(c)) + b.balance;
-        }
-        return totals;
-      });
+      watchBalances(profileId).map(sumBalances);
 
   Selectable<AccountBalance> _balances(String sql, List<Variable> vars) =>
       customSelect(sql, variables: vars, readsFrom: {accounts, transactions}).map((row) {

@@ -271,4 +271,102 @@ class AppLocalizationsUr extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get homeMenuAccounts => 'اکاؤنٹس';
+
+  @override
+  String get accountsTitle => 'اکاؤنٹس';
+
+  @override
+  String get accountsTotalLabel => 'کل بیلنس';
+
+  @override
+  String get accountsAdd => 'اکاؤنٹ شامل کریں';
+
+  @override
+  String get accountsEmptyTitle => 'بتائیں آپ کے پیسے کہاں ہیں';
+
+  @override
+  String get accountsEmptyBody =>
+      'اپنے بٹوے کی نقدی سے شروع کریں، پھر بینک اکاؤنٹ، JazzCash یا Easypaisa شامل کریں۔';
+
+  @override
+  String accountKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'cash': 'نقد',
+      'bank': 'بینک',
+      'jazzcash': 'JazzCash',
+      'easypaisa': 'Easypaisa',
+      'otherWallet': 'دوسرا والٹ',
+      'card': 'کارڈ',
+      'gullak': 'گلک',
+      'other': 'اکاؤنٹ',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get accountNewTitle => 'نیا اکاؤنٹ';
+
+  @override
+  String get accountEditTitle => 'اکاؤنٹ میں تبدیلی';
+
+  @override
+  String get accountKindLabel => 'قسم';
+
+  @override
+  String get accountNameLabel => 'نام';
+
+  @override
+  String get accountProviderLabel => 'بینک یا والٹ کا نام (اختیاری)';
+
+  @override
+  String get accountLast4Label => 'آخری 4 ہندسے (اختیاری)';
+
+  @override
+  String get accountLast4Help => 'صرف آخری 4، پورا نمبر کبھی نہیں۔';
+
+  @override
+  String get accountOpeningLabel => 'اس وقت بیلنس';
+
+  @override
+  String get accountOpeningHelp =>
+      'آج اس میں کتنے پیسے ہیں۔ کارڈ پر واجب رقم کے لیے منفی کا نشان لگائیں۔';
+
+  @override
+  String get accountOpeningLocked =>
+      'اس اکاؤنٹ میں اندراجات موجود ہیں، اس لیے اس کا ابتدائی بیلنس اور کرنسی تبدیل نہیں ہو سکتے۔';
+
+  @override
+  String get accountCurrencyLabel => 'کرنسی';
+
+  @override
+  String get accountSave => 'اکاؤنٹ محفوظ کریں';
+
+  @override
+  String get accountSaved => 'اکاؤنٹ محفوظ ہو گیا';
+
+  @override
+  String get accountErrorNameRequired => 'نام لکھیں';
+
+  @override
+  String get accountErrorNameTooLong => '60 حروف یا اس سے کم استعمال کریں';
+
+  @override
+  String get accountErrorAmount => 'رقم اس طرح لکھیں: 1,500 یا 1500.50';
+
+  @override
+  String get accountErrorLast4 => 'بالکل 4 ہندسے لکھیں';
+
+  @override
+  String get accountErrorNotFound => 'یہ اکاؤنٹ ہٹا دیا گیا ہے۔';
+
+  @override
+  String get accountErrorNotSignedIn => 'محفوظ کرنے کے لیے دوبارہ سائن اِن کریں۔';
+
+  @override
+  String accountTileSemantics(String name, String kind, String amount) {
+    return '$name، $kind، بیلنس $amount';
+  }
 }

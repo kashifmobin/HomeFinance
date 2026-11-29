@@ -273,4 +273,102 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get homeMenuAccounts => 'Accounts';
+
+  @override
+  String get accountsTitle => 'Accounts';
+
+  @override
+  String get accountsTotalLabel => 'Total balance';
+
+  @override
+  String get accountsAdd => 'Add account';
+
+  @override
+  String get accountsEmptyTitle => 'Add where your money is';
+
+  @override
+  String get accountsEmptyBody =>
+      'Start with the cash in your wallet, then add a bank account, JazzCash or Easypaisa.';
+
+  @override
+  String accountKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'cash': 'Cash',
+      'bank': 'Bank',
+      'jazzcash': 'JazzCash',
+      'easypaisa': 'Easypaisa',
+      'otherWallet': 'Other wallet',
+      'card': 'Card',
+      'gullak': 'Gullak',
+      'other': 'Account',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get accountNewTitle => 'New account';
+
+  @override
+  String get accountEditTitle => 'Edit account';
+
+  @override
+  String get accountKindLabel => 'Type';
+
+  @override
+  String get accountNameLabel => 'Name';
+
+  @override
+  String get accountProviderLabel => 'Bank or wallet name (optional)';
+
+  @override
+  String get accountLast4Label => 'Last 4 digits (optional)';
+
+  @override
+  String get accountLast4Help => 'Only the last 4, never the full number.';
+
+  @override
+  String get accountOpeningLabel => 'Balance now';
+
+  @override
+  String get accountOpeningHelp =>
+      'What is in it today. Use a minus sign for money owed on a card.';
+
+  @override
+  String get accountOpeningLocked =>
+      'This account already has entries, so its starting balance and currency are fixed.';
+
+  @override
+  String get accountCurrencyLabel => 'Currency';
+
+  @override
+  String get accountSave => 'Save account';
+
+  @override
+  String get accountSaved => 'Account saved';
+
+  @override
+  String get accountErrorNameRequired => 'Enter a name';
+
+  @override
+  String get accountErrorNameTooLong => 'Use 60 characters or fewer';
+
+  @override
+  String get accountErrorAmount => 'Enter an amount like 1,500 or 1500.50';
+
+  @override
+  String get accountErrorLast4 => 'Enter exactly 4 digits';
+
+  @override
+  String get accountErrorNotFound => 'This account was removed.';
+
+  @override
+  String get accountErrorNotSignedIn => 'Sign in again to save.';
+
+  @override
+  String accountTileSemantics(String name, String kind, String amount) {
+    return '$name, $kind, balance $amount';
+  }
 }

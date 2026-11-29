@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/db/app_database.dart';
 import '../core/db/db_providers.dart';
+import '../features/accounts/presentation/account_form_screen.dart';
+import '../features/accounts/presentation/accounts_screen.dart';
 import '../features/app_lock/presentation/app_lock_settings_screen.dart';
 import '../features/auth/presentation/code_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
@@ -24,6 +26,11 @@ abstract final class AppRoutes {
 
   /// Turn the app lock on or off (from Home, until Settings exists).
   static const appLock = '/app-lock';
+
+  /// Accounts with live balances (from Home until the dashboard arrives).
+  static const accounts = '/accounts';
+  static const accountNew = '/accounts/new';
+  static String accountEdit(String id) => '/accounts/$id';
 }
 
 /// Where the app should be for these settings, or null to stay at [location].
@@ -67,6 +74,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const LanguageScreen(firstRun: false),
       ),
       GoRoute(path: AppRoutes.appLock, builder: (context, state) => const AppLockSettingsScreen()),
+      GoRoute(
+        path: AppRoutes.accounts,
+        builder: (context, state) => const AccountsScreen(),
+        routes: [
+          GoRoute(path: 'new', builder: (context, state) => const AccountFormScreen()),
+          GoRoute(
+            path: ':id',
+            builder: (context, state) => AccountFormScreen(accountId: state.pathParameters['id']),
+          ),
+        ],
+      ),
       GoRoute(
         path: AppRoutes.signIn,
         builder: (context, state) => const SignInScreen(),
