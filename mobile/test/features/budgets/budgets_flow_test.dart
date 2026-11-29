@@ -21,7 +21,8 @@ Future<void> checkGuidelines(WidgetTester tester) async {
 Future<void> openBudgets(WidgetTester tester, {bool urdu = false}) async {
   await tester.tap(find.byTooltip(urdu ? 'مزید اختیارات' : 'More options'));
   await settle(tester);
-  await tester.tap(find.text(urdu ? 'بجٹ' : 'Budgets'));
+  // The menu item (Home also has a "Budgets" heading).
+  await tester.tap(find.text(urdu ? 'بجٹ' : 'Budgets').last);
   await settle(tester);
   expect(find.byType(BudgetsScreen), findsOneWidget);
 }
@@ -70,7 +71,7 @@ void main() {
   testWidgets('progress states: under, near, over', (tester) async {
     final db = await pumpApp(tester, savedLocale: 'en', signedIn: true);
     await insertAccount(db, 'cash', owner: me);
-    await tester.runAsync(() async {
+    await (() async {
       await setBudget(db, null, 1000000); // Rs 10,000
       await setBudget(db, food, 100000); // Rs 1,000
       await insertTxn(
@@ -82,21 +83,19 @@ void main() {
         category: food,
         on: today(),
       );
-    });
+    })();
     await openBudgets(tester);
     expect(find.text('85% used, Rs 150 left'), findsOneWidget); // food: near
     expect(find.text('Rs 9,150 left'), findsOneWidget); // total: under
 
-    await tester.runAsync(
-      () => insertTxn(
-        db,
-        type: TxnType.expense,
-        account: 'cash',
-        amount: 30000,
-        profile: me,
-        category: food,
-        on: today(),
-      ),
+    await insertTxn(
+      db,
+      type: TxnType.expense,
+      account: 'cash',
+      amount: 30000,
+      profile: me,
+      category: food,
+      on: today(),
     );
     await settle(tester);
     expect(find.text('Over by Rs 150'), findsOneWidget);
@@ -104,7 +103,7 @@ void main() {
 
   testWidgets('remove a budget', (tester) async {
     final db = await pumpApp(tester, savedLocale: 'en', signedIn: true);
-    await tester.runAsync(() => setBudget(db, null, 1000000));
+    await setBudget(db, null, 1000000);
     await openBudgets(tester);
     await tester.tap(find.text('Monthly total'));
     await settle(tester);
@@ -117,7 +116,7 @@ void main() {
   testWidgets('saving an expense that nears a budget shows a warning (BUD-02)', (tester) async {
     final db = await pumpApp(tester, savedLocale: 'en', signedIn: true);
     await insertAccount(db, 'cash', owner: me, opening: 1000000);
-    await tester.runAsync(() async {
+    await (() async {
       await setBudget(db, food, 100000); // Rs 1,000
       await insertTxn(
         db,
@@ -128,7 +127,7 @@ void main() {
         category: food,
         on: today(),
       );
-    });
+    })();
     // Quick add starts from the last expense: cash, Food & groceries.
     await tester.tap(find.text('Add entry'));
     await settle(tester);
@@ -147,7 +146,7 @@ void main() {
   testWidgets('no warning when budgets are fine', (tester) async {
     final db = await pumpApp(tester, savedLocale: 'en', signedIn: true);
     await insertAccount(db, 'cash', owner: me);
-    await tester.runAsync(() => setBudget(db, null, 10000000));
+    await setBudget(db, null, 10000000);
     await tester.tap(find.text('Add entry'));
     await settle(tester);
     await tester.tap(find.widgetWithText(TextButton, '5').last);
@@ -159,7 +158,7 @@ void main() {
 
   testWidgets('Urdu: right-to-left budgets', (tester) async {
     final db = await pumpApp(tester, savedLocale: 'ur', signedIn: true);
-    await tester.runAsync(() => setBudget(db, null, 1000000));
+    await setBudget(db, null, 1000000);
     await openBudgets(tester, urdu: true);
     expect(Directionality.of(tester.element(find.byType(BudgetsScreen))), TextDirection.rtl);
     expect(find.text('مہینے کا کل'), findsOneWidget);
@@ -174,10 +173,10 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       final db = await pumpApp(tester, savedLocale: locale, signedIn: true);
-      await tester.runAsync(() async {
+      await (() async {
         await setBudget(db, null, 123456789);
         await setBudget(db, food, 100000);
-      });
+      })();
       await openBudgets(tester, urdu: locale == 'ur');
       expect(tester.takeException(), isNull);
     });

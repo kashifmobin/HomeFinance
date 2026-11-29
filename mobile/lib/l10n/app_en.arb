@@ -1091,5 +1091,38 @@
         "type": "String"
       }
     }
+  },
+  "homeMoneyIn": "Money in",
+  "@homeMoneyIn": {
+    "description": "This month income on Home."
+  },
+  "homeMoneyOut": "Money out",
+  "@homeMoneyOut": {
+    "description": "This month expenses on Home."
+  },
+  "homeBudgetNone": "No budget for this month yet",
+  "@homeBudgetNone": {
+    "description": "Home budget section when there is none."
+  },
+  "homeBudgetAlerts": "{count, plural, =1{1 category is near or over its budget} other{{count} categories are near or over their budgets}}",
+  "@homeBudgetAlerts": {
+    "description": "Home: category budgets at 80% or more.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRecent": "Recent",
+  "@homeRecent": {
+    "description": "Heading for the latest entries on Home."
+  },
+  "homeSeeAll": "See all",
+  "@homeSeeAll": {
+    "description": "Opens the full entries list."
+  },
+  "homeOpenAccounts": "Open accounts",
+  "@homeOpenAccounts": {
+    "description": "Screen-reader hint on the total balance."
   }
 }

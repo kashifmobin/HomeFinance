@@ -26,7 +26,8 @@ import '../domain/entry_search.dart';
 import 'filter_sheet.dart';
 import 'option_sheet.dart';
 
-final _visibleCategoriesProvider = StreamProvider.autoDispose<Map<String, CategoryRow>>((ref) {
+/// Every category the profile can see, by id (archived ones too, for labelling history).
+final visibleCategoriesProvider = StreamProvider.autoDispose<Map<String, CategoryRow>>((ref) {
   final profileId = ref.watch(currentProfileIdProvider);
   if (profileId == null) return Stream.value(const {});
   return ref
@@ -70,7 +71,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     final needle = text.trim().toLowerCase();
-    final categories = ref.read(_visibleCategoriesProvider).value?.values ?? const <CategoryRow>[];
+    final categories = ref.read(visibleCategoriesProvider).value?.values ?? const <CategoryRow>[];
     final ids = needle.isEmpty
         ? <String>{}
         : {
@@ -103,7 +104,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
         b.account,
     ];
     final accounts = <String, AccountRow>{for (final a in accountRows) a.id: a};
-    final categories = ref.watch(_visibleCategoriesProvider).value ?? const <String, CategoryRow>{};
+    final categories = ref.watch(visibleCategoriesProvider).value ?? const <String, CategoryRow>{};
     final searching = !query.isEmpty;
     final filterCount = query.activeFilters;
 
@@ -333,7 +334,7 @@ class _List extends StatelessWidget {
           ),
         );
       }
-      children.add(_EntryRow(entry: e, accounts: accounts, categories: categories, fmt: fmt));
+      children.add(EntryListRow(entry: e, accounts: accounts, categories: categories, fmt: fmt));
     }
     if (footer != null) children.add(footer!);
     // Room for the floating button over the last row.
@@ -342,8 +343,10 @@ class _List extends StatelessWidget {
   }
 }
 
-class _EntryRow extends StatelessWidget {
-  const _EntryRow({
+/// One entry in a list (Activity, Home recent): title, detail, signed amount; tap to edit.
+class EntryListRow extends StatelessWidget {
+  const EntryListRow({
+    super.key,
     required this.entry,
     required this.accounts,
     required this.categories,

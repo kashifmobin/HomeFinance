@@ -51,7 +51,7 @@ void main() {
     final db = await pumpApp(tester, savedLocale: 'en', signedIn: true);
     await insertAccount(db, 'cash', owner: me, opening: 100000);
     await insertAccount(db, 'bank', owner: me, type: AccountType.bank);
-    await tester.runAsync(() async {
+    await (() async {
       await insertTxn(
         db,
         type: TxnType.expense,
@@ -78,7 +78,7 @@ void main() {
         profile: me,
         on: '2026-11-01',
       );
-    });
+    })();
     await openActivity(tester);
     expect(find.textContaining('Nov 2'), findsOneWidget);
     expect(find.textContaining('Nov 1'), findsOneWidget);
@@ -93,15 +93,13 @@ void main() {
   testWidgets('edit an entry: amount, who/where and tags', (tester) async {
     final db = await pumpApp(tester, savedLocale: 'en', signedIn: true);
     await insertAccount(db, 'cash', owner: me, opening: 100000);
-    await tester.runAsync(
-      () => insertTxn(
-        db,
-        type: TxnType.expense,
-        account: 'cash',
-        amount: 15000,
-        profile: me,
-        id: 't-1',
-      ),
+    await insertTxn(
+      db,
+      type: TxnType.expense,
+      account: 'cash',
+      amount: 15000,
+      profile: me,
+      id: 't-1',
     );
     await openActivity(tester);
     await tester.tap(find.text('-Rs 150'));
@@ -126,21 +124,19 @@ void main() {
     expect(find.textContaining('Ali'), findsOneWidget);
     final row = await db.transactionsDao.findById('t-1');
     expect((row!.amount, row.counterparty, row.version), (25000, 'Ali', 2));
-    expect(await tester.runAsync(() => db.transactionsDao.tagsOf('t-1')), ['eid', 'family']);
+    expect(await db.transactionsDao.tagsOf('t-1'), ['eid', 'family']);
   });
 
   testWidgets('delete from the edit screen, then undo', (tester) async {
     final db = await pumpApp(tester, savedLocale: 'en', signedIn: true);
     await insertAccount(db, 'cash', owner: me, opening: 100000);
-    await tester.runAsync(
-      () => insertTxn(
-        db,
-        type: TxnType.expense,
-        account: 'cash',
-        amount: 15000,
-        profile: me,
-        id: 't-1',
-      ),
+    await insertTxn(
+      db,
+      type: TxnType.expense,
+      account: 'cash',
+      amount: 15000,
+      profile: me,
+      id: 't-1',
     );
     await openActivity(tester);
     await tester.tap(find.text('-Rs 150'));
@@ -150,27 +146,25 @@ void main() {
 
     expect(find.text('Entry deleted'), findsOneWidget);
     expect(find.text('No entries yet'), findsOneWidget);
-    expect((await tester.runAsync(() => db.accountsDao.balanceOf('cash')))!.minor, 100000);
+    expect((await db.accountsDao.balanceOf('cash'))!.minor, 100000);
 
     await tester.tap(find.text('Undo'));
     await settle(tester);
     expect(find.text('-Rs 150'), findsOneWidget);
-    expect((await tester.runAsync(() => db.accountsDao.balanceOf('cash')))!.minor, 85000);
+    expect((await db.accountsDao.balanceOf('cash'))!.minor, 85000);
   });
 
   testWidgets('Urdu: right-to-left, translated transfer title', (tester) async {
     final db = await pumpApp(tester, savedLocale: 'ur', signedIn: true);
     await insertAccount(db, 'cash', owner: me);
     await insertAccount(db, 'bank', owner: me, type: AccountType.bank);
-    await tester.runAsync(
-      () => insertTxn(
-        db,
-        type: TxnType.transfer,
-        account: 'bank',
-        to: 'cash',
-        amount: 100,
-        profile: me,
-      ),
+    await insertTxn(
+      db,
+      type: TxnType.transfer,
+      account: 'bank',
+      to: 'cash',
+      amount: 100,
+      profile: me,
     );
     await openActivity(tester, menu: 'مزید اختیارات', item: 'سرگرمی');
     expect(Directionality.of(tester.element(find.byType(ActivityScreen))), TextDirection.rtl);
@@ -187,9 +181,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       final db = await pumpApp(tester, savedLocale: locale, signedIn: true);
       await insertAccount(db, 'cash', owner: me);
-      await tester.runAsync(
-        () => insertTxn(db, type: TxnType.expense, account: 'cash', amount: 123456789, profile: me),
-      );
+      await insertTxn(db, type: TxnType.expense, account: 'cash', amount: 123456789, profile: me);
       if (locale == 'en') {
         await openActivity(tester);
       } else {

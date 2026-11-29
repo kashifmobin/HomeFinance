@@ -63,10 +63,7 @@ void main() {
   testWidgets('amount and Save: an expense in two steps, with undo', (tester) async {
     final db = await pumpApp(tester, savedLocale: 'en', signedIn: true);
     await insertAccount(db, 'jc', owner: me, type: AccountType.wallet, opening: 100000);
-    await tester.runAsync(
-      () =>
-          db.accountsDao.updateAccount('jc', const AccountsCompanion(provider: Value('JazzCash'))),
-    );
+    await db.accountsDao.updateAccount('jc', const AccountsCompanion(provider: Value('JazzCash')));
     await openEntry(tester, 'Add entry');
     await checkGuidelines(tester);
 
@@ -125,7 +122,7 @@ void main() {
     await pickInSheet(tester, 'Salary');
     await tapInForm(tester, find.widgetWithText(FilledButton, 'Save'));
     expect(find.text('Income saved'), findsOneWidget);
-    expect((await tester.runAsync(() => db.accountsDao.balanceOf('bank')))!.minor, 8000000);
+    expect((await db.accountsDao.balanceOf('bank'))!.minor, 8000000);
   });
 
   testWidgets('a bad amount shows an error and saves nothing', (tester) async {

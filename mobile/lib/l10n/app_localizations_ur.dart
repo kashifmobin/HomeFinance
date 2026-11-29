@@ -847,4 +847,33 @@ class AppLocalizationsUr extends AppLocalizations {
   String budgetOverMessage(String name, String amount) {
     return '$name: اس مہینے کے بجٹ سے $amount زیادہ';
   }
+
+  @override
+  String get homeMoneyIn => 'آمدنی';
+
+  @override
+  String get homeMoneyOut => 'خرچ';
+
+  @override
+  String get homeBudgetNone => 'اس مہینے کا ابھی کوئی بجٹ نہیں';
+
+  @override
+  String homeBudgetAlerts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count زمرے اپنے بجٹ کے قریب یا اس سے زیادہ ہیں',
+      one: '1 زمرہ اپنے بجٹ کے قریب یا اس سے زیادہ ہے',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeRecent => 'حالیہ';
+
+  @override
+  String get homeSeeAll => 'سب دیکھیں';
+
+  @override
+  String get homeOpenAccounts => 'اکاؤنٹس کھولیں';
 }

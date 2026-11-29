@@ -82,15 +82,13 @@ void main() {
   testWidgets('adjustments show as "Balance adjustment" and only offer delete', (tester) async {
     final db = await pumpApp(tester, savedLocale: 'en', signedIn: true);
     await insertAccount(db, 'cash', owner: me, opening: 100000);
-    await tester.runAsync(
-      () => insertTxn(
-        db,
-        id: 'adj',
-        type: TxnType.adjustment,
-        account: 'cash',
-        amount: -5000,
-        profile: me,
-      ),
+    await insertTxn(
+      db,
+      id: 'adj',
+      type: TxnType.adjustment,
+      account: 'cash',
+      amount: -5000,
+      profile: me,
     );
     await tester.tap(find.byTooltip('More options'));
     await settle(tester);
@@ -104,7 +102,7 @@ void main() {
     await tester.tap(find.text('Delete this adjustment'));
     await settle(tester);
     expect(find.text('Entry deleted'), findsOneWidget);
-    expect((await tester.runAsync(() => db.accountsDao.balanceOf('cash')))!.minor, 100000);
+    expect((await db.accountsDao.balanceOf('cash'))!.minor, 100000);
   });
 
   testWidgets('same as yesterday: all ticked, untick one, add the rest with one undo', (
@@ -114,7 +112,7 @@ void main() {
     await insertAccount(db, 'cash', owner: me, opening: 1000000);
     final now = DateTime.now();
     final yesterday = isoDay(DateTime(now.year, now.month, now.day - 1));
-    await tester.runAsync(() async {
+    await (() async {
       for (final (note, amount) in [('Chai', 15000), ('Rickshaw', 30000), ('Lunch', 50000)]) {
         final id = await insertTxn(
           db,
@@ -128,7 +126,7 @@ void main() {
           db.transactions,
         )..where((t) => t.id.equals(id))).write(TransactionsCompanion(note: Value(note)));
       }
-    });
+    })();
 
     await tester.tap(find.text('Add entry'));
     await settle(tester);

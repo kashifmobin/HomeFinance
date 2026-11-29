@@ -1430,6 +1430,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}: over this month\'s budget by {amount}'**
   String budgetOverMessage(String name, String amount);
+
+  /// This month income on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get homeMoneyIn;
+
+  /// This month expenses on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Money out'**
+  String get homeMoneyOut;
+
+  /// Home budget section when there is none.
+  ///
+  /// In en, this message translates to:
+  /// **'No budget for this month yet'**
+  String get homeBudgetNone;
+
+  /// Home: category budgets at 80% or more.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 category is near or over its budget} other{{count} categories are near or over their budgets}}'**
+  String homeBudgetAlerts(int count);
+
+  /// Heading for the latest entries on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get homeRecent;
+
+  /// Opens the full entries list.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get homeSeeAll;
+
+  /// Screen-reader hint on the total balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Open accounts'**
+  String get homeOpenAccounts;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

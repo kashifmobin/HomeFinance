@@ -849,4 +849,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String budgetOverMessage(String name, String amount) {
     return '$name: over this month\'s budget by $amount';
   }
+
+  @override
+  String get homeMoneyIn => 'Money in';
+
+  @override
+  String get homeMoneyOut => 'Money out';
+
+  @override
+  String get homeBudgetNone => 'No budget for this month yet';
+
+  @override
+  String homeBudgetAlerts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categories are near or over their budgets',
+      one: '1 category is near or over its budget',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeRecent => 'Recent';
+
+  @override
+  String get homeSeeAll => 'See all';
+
+  @override
+  String get homeOpenAccounts => 'Open accounts';
 }

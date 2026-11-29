@@ -21,7 +21,7 @@ Future<void> checkGuidelines(WidgetTester tester) async {
 Future<AppDatabase> seeded(WidgetTester tester, String locale) async {
   final db = await pumpApp(tester, savedLocale: locale, signedIn: true);
   await insertAccount(db, 'cash', owner: me, opening: 100000);
-  await tester.runAsync(() async {
+  await (() async {
     await insertTxn(
       db,
       id: 'rent',
@@ -50,7 +50,7 @@ Future<AppDatabase> seeded(WidgetTester tester, String locale) async {
     await (db.update(db.transactions)..where((t) => t.id.equals('chai'))).write(
       const TransactionsCompanion(note: Value('chai with Ali')),
     );
-  });
+  })();
   final menu = locale == 'en' ? 'More options' : 'مزید اختیارات';
   await tester.tap(find.byTooltip(menu));
   await settle(tester);

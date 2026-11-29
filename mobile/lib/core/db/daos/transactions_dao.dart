@@ -285,23 +285,38 @@ LIMIT ?4""",
     required String from,
     required String to,
     Currency currency = Currency.pkr,
-  }) async {
-    final row = await customSelect(
-      "SELECT COALESCE(SUM(CASE WHEN type = 'income' THEN amount END), 0) AS income, "
-      "COALESCE(SUM(CASE WHEN type = 'expense' THEN amount END), 0) AS expense "
-      'FROM transactions WHERE deleted_at IS NULL AND profile_id = ? AND currency = ? '
-      'AND occurred_on BETWEEN ? AND ?',
-      variables: [
-        Variable.withString(profileId),
-        Variable.withString(currency.code),
-        Variable.withString(from),
-        Variable.withString(to),
-      ],
-      readsFrom: {transactions},
-    ).getSingle();
-    return PeriodTotals(
-      income: Money.minor(row.read<int>('income'), currency),
-      expense: Money.minor(row.read<int>('expense'), currency),
-    );
-  }
+  }) => _periodTotals(profileId, from, to, currency).getSingle();
+
+  /// [periodTotals], updated on every change.
+  Stream<PeriodTotals> watchPeriodTotals(
+    String profileId, {
+    required String from,
+    required String to,
+    Currency currency = Currency.pkr,
+  }) => _periodTotals(profileId, from, to, currency).watchSingle();
+
+  Selectable<PeriodTotals> _periodTotals(
+    String profileId,
+    String from,
+    String to,
+    Currency currency,
+  ) =>
+      customSelect(
+        "SELECT COALESCE(SUM(CASE WHEN type = 'income' THEN amount END), 0) AS income, "
+        "COALESCE(SUM(CASE WHEN type = 'expense' THEN amount END), 0) AS expense "
+        'FROM transactions WHERE deleted_at IS NULL AND profile_id = ? AND currency = ? '
+        'AND occurred_on BETWEEN ? AND ?',
+        variables: [
+          Variable.withString(profileId),
+          Variable.withString(currency.code),
+          Variable.withString(from),
+          Variable.withString(to),
+        ],
+        readsFrom: {transactions},
+      ).map(
+        (row) => PeriodTotals(
+          income: Money.minor(row.read<int>('income'), currency),
+          expense: Money.minor(row.read<int>('expense'), currency),
+        ),
+      );
 }

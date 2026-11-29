@@ -82,14 +82,12 @@ void main() {
     expect(find.text('Rs 10,000'), findsNWidgets(2));
     expect(find.textContaining('4321'), findsOneWidget);
 
-    await tester.runAsync(
-      () => insertTxn(
-        db,
-        type: TxnType.expense,
-        account: 'card',
-        amount: 250000,
-        profile: ApiFixtures.profileId,
-      ),
+    await insertTxn(
+      db,
+      type: TxnType.expense,
+      account: 'card',
+      amount: 250000,
+      profile: ApiFixtures.profileId,
     );
     await settle(tester);
     expect(find.text('-Rs 2,500'), findsOneWidget);
@@ -142,14 +140,12 @@ void main() {
   testWidgets('with transactions, the opening balance is locked', (tester) async {
     final db = await pumpApp(tester, savedLocale: 'en', signedIn: true);
     await insertAccount(db, 'cash', owner: ApiFixtures.profileId, opening: 5000);
-    await tester.runAsync(
-      () => insertTxn(
-        db,
-        type: TxnType.expense,
-        account: 'cash',
-        amount: 100,
-        profile: ApiFixtures.profileId,
-      ),
+    await insertTxn(
+      db,
+      type: TxnType.expense,
+      account: 'cash',
+      amount: 100,
+      profile: ApiFixtures.profileId,
     );
     await openAccounts(tester);
     await tester.tap(find.text('Account cash'));

@@ -65,15 +65,13 @@ void main() {
     final db = await pumpApp(tester, savedLocale: 'en', signedIn: true);
     await insertAccount(db, 'cash', owner: me);
     await insertAccount(db, 'bank', owner: me, type: AccountType.bank);
-    await tester.runAsync(
-      () => insertTxn(
-        db,
-        type: TxnType.expense,
-        account: 'bank',
-        amount: 1,
-        profile: me,
-        category: '00000000-0000-4000-8000-000000000102',
-      ),
+    await insertTxn(
+      db,
+      type: TxnType.expense,
+      account: 'bank',
+      amount: 1,
+      profile: me,
+      category: '00000000-0000-4000-8000-000000000102',
     );
     await tester.tap(find.text('Add entry'));
     await settle(tester);
@@ -176,7 +174,7 @@ void main() {
       today.month,
       today.day,
     ).subtract(const Duration(days: 1)).toIso8601String().substring(0, 10);
-    await tester.runAsync(() async {
+    await (() async {
       for (var i = 0; i < 2; i++) {
         final id = await insertTxn(
           db,
@@ -190,7 +188,7 @@ void main() {
           db.transactions,
         )..where((t) => t.id.equals(id))).write(const TransactionsCompanion(note: Value('Chai')));
       }
-    });
+    })();
 
     var taps = 0;
     await tester.tap(find.text('Add entry'));
@@ -239,11 +237,9 @@ void main() {
         type: AccountType.wallet,
         createdAt: DateTime.utc(2026, 11, 21),
       );
-      await tester.runAsync(
-        () => db.accountsDao.updateAccount(
-          'jc',
-          const AccountsCompanion(name: Value('My JazzCash'), provider: Value('JazzCash')),
-        ),
+      await db.accountsDao.updateAccount(
+        'jc',
+        const AccountsCompanion(name: Value('My JazzCash'), provider: Value('JazzCash')),
       );
       await tester.tap(find.text('Add entry'));
       await settle(tester);

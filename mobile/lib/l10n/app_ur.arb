@@ -222,5 +222,12 @@
   "budgetsSaved": "بجٹ محفوظ ہو گیا",
   "budgetsRemoved": "بجٹ ہٹا دیا گیا",
   "budgetNearMessage": "{name}: اس مہینے کے بجٹ کا {percent}% استعمال ہو گیا",
-  "budgetOverMessage": "{name}: اس مہینے کے بجٹ سے {amount} زیادہ"
+  "budgetOverMessage": "{name}: اس مہینے کے بجٹ سے {amount} زیادہ",
+  "homeMoneyIn": "آمدنی",
+  "homeMoneyOut": "خرچ",
+  "homeBudgetNone": "اس مہینے کا ابھی کوئی بجٹ نہیں",
+  "homeBudgetAlerts": "{count, plural, =1{1 زمرہ اپنے بجٹ کے قریب یا اس سے زیادہ ہے} other{{count} زمرے اپنے بجٹ کے قریب یا اس سے زیادہ ہیں}}",
+  "homeRecent": "حالیہ",
+  "homeSeeAll": "سب دیکھیں",
+  "homeOpenAccounts": "اکاؤنٹس کھولیں"
 }
