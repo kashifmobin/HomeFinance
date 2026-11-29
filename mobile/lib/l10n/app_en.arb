@@ -581,5 +581,101 @@
   "entryTransferNeedsTwo": "Add a second account to move money between them.",
   "@entryTransferNeedsTwo": {
     "description": "Transfer chosen with only one account."
+  },
+  "homeMenuActivity": "Activity",
+  "@homeMenuActivity": {
+    "description": "Home menu item that opens the list of entries."
+  },
+  "activityTitle": "Activity",
+  "@activityTitle": {
+    "description": "Title of the entries list."
+  },
+  "activityEmptyTitle": "No entries yet",
+  "@activityEmptyTitle": {
+    "description": "Empty entries list title."
+  },
+  "activityEmptyBody": "Your expenses, income and transfers will show here.",
+  "@activityEmptyBody": {
+    "description": "Empty entries list body."
+  },
+  "activityTransfer": "{from} to {to}",
+  "@activityTransfer": {
+    "description": "Title of a transfer row: source and destination account names.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "activityRowSemantics": "{title}, {amount}, {account}",
+  "@activityRowSemantics": {
+    "description": "Screen-reader label for an entry row.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "entryEditTitle": "Edit entry",
+  "@entryEditTitle": {
+    "description": "Title of the form when editing an entry."
+  },
+  "entryDelete": "Delete entry",
+  "@entryDelete": {
+    "description": "Delete button (tooltip) on the edit form."
+  },
+  "entryDeleted": "Entry deleted",
+  "@entryDeleted": {
+    "description": "Snackbar after deleting an entry."
+  },
+  "entryChangesSaved": "Changes saved",
+  "@entryChangesSaved": {
+    "description": "Snackbar after editing an entry."
+  },
+  "entryCounterpartyLabel": "Who or where (optional)",
+  "@entryCounterpartyLabel": {
+    "description": "Optional person, shop or place."
+  },
+  "entryTagsLabel": "Tags (optional)",
+  "@entryTagsLabel": {
+    "description": "Optional tags field."
+  },
+  "entryTagsHelp": "Separate with commas, like eid, school",
+  "@entryTagsHelp": {
+    "description": "Help under the tags field."
+  },
+  "entryTagRemove": "Remove tag {tag}",
+  "@entryTagRemove": {
+    "description": "Screen-reader label for removing a tag chip.",
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "entryErrorTooManyTags": "Use up to 10 tags",
+  "@entryErrorTooManyTags": {
+    "description": "Validation: too many tags."
+  },
+  "entryErrorTagTooLong": "Keep each tag under 30 characters",
+  "@entryErrorTagTooLong": {
+    "description": "Validation: a tag is too long."
+  },
+  "entryErrorCounterpartyTooLong": "Keep this under 100 characters",
+  "@entryErrorCounterpartyTooLong": {
+    "description": "Validation: who/where too long."
+  },
+  "entryErrorNotFound": "This entry was removed.",
+  "@entryErrorNotFound": {
+    "description": "Editing an entry that no longer exists."
   }
 }

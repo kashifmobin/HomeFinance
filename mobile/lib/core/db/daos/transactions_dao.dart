@@ -4,6 +4,7 @@ import 'package:meta/meta.dart';
 import '../../money/currency.dart';
 import '../../money/money.dart';
 import '../app_database.dart';
+import '../tables/transaction_tags.dart';
 import '../tables/transactions.dart';
 
 part 'transactions_dao.g.dart';
@@ -19,7 +20,7 @@ class PeriodTotals {
 
 /// Transaction queries. Soft-deleted rows (`deleted_at` set) are never returned to the UI and
 /// never count towards balances or totals.
-@DriftAccessor(tables: [Transactions])
+@DriftAccessor(tables: [Transactions, TransactionTags])
 class TransactionsDao extends DatabaseAccessor<AppDatabase> with _$TransactionsDaoMixin {
   TransactionsDao(super.attachedDatabase);
 
@@ -40,6 +41,67 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase> with _$TransactionsD
             ])
             ..limit(limit))
           .watch();
+
+  /// Writes [changes] to a live transaction and bumps `version`. False if missing or deleted.
+  Future<bool> updateTransaction(String id, TransactionsCompanion changes) => transaction(() async {
+    final current = await findById(id);
+    if (current == null) return false;
+    await (update(
+      transactions,
+    )..where((t) => t.id.equals(id))).write(changes.copyWith(version: Value(current.version + 1)));
+    return true;
+  });
+
+  /// The transaction's live tags, alphabetically.
+  Future<List<String>> tagsOf(String transactionId) async {
+    final rows =
+        await (select(transactionTags)
+              ..where((t) => t.transactionId.equals(transactionId) & t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm.asc(t.tag)]))
+            .get();
+    return [for (final r in rows) r.tag];
+  }
+
+  /// Makes the live tags exactly [tags] (already normalised): removed ones are soft-deleted,
+  /// new ones inserted with ids from [newId]. Unchanged tags are left alone.
+  Future<void> replaceTags(
+    String transactionId, {
+    required String profileId,
+    required List<String> tags,
+    required DateTime at,
+    required String Function() newId,
+    String? deviceId,
+  }) => transaction(() async {
+    final live = await (select(
+      transactionTags,
+    )..where((t) => t.transactionId.equals(transactionId) & t.deletedAt.isNull())).get();
+    final keep = tags.toSet();
+    final utc = at.toUtc();
+    for (final row in live.where((r) => !keep.contains(r.tag))) {
+      await (update(transactionTags)..where((t) => t.id.equals(row.id))).write(
+        TransactionTagsCompanion(
+          deletedAt: Value(utc),
+          updatedAt: Value(utc),
+          version: Value(row.version + 1),
+          deviceId: Value(deviceId),
+        ),
+      );
+    }
+    final existing = {for (final r in live) r.tag};
+    for (final tag in tags.where((t) => !existing.contains(t))) {
+      await into(transactionTags).insert(
+        TransactionTagsCompanion.insert(
+          id: newId(),
+          transactionId: transactionId,
+          profileId: profileId,
+          tag: tag,
+          createdAt: utc,
+          updatedAt: utc,
+          deviceId: Value(deviceId),
+        ),
+      );
+    }
+  });
 
   /// Soft-deletes a transaction (TXN-06). Returns false if it was missing or already deleted.
   Future<bool> softDelete(String id, {required DateTime at}) async {

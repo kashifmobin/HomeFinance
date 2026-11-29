@@ -4,6 +4,7 @@ import '../../../core/db/tables/ledger_enums.dart';
 import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../accounts/domain/account_kind.dart';
+import 'tag_text.dart';
 
 /// Expense, income or transfer (adjustments come with reconciliation, slice 10).
 enum EntryType {
@@ -30,6 +31,9 @@ enum EntryFieldError {
   toAccountRequired,
   sameAccount,
   noteTooLong,
+  counterpartyTooLong,
+  tooManyTags,
+  tagTooLong,
 }
 
 /// The payment method an account usually means (TXN-04); the person can change it.
@@ -55,6 +59,8 @@ class EntryInput {
     this.toAccountId,
     this.categoryId,
     this.note,
+    this.counterparty,
+    this.tags = const [],
   });
 
   final EntryType type;
@@ -74,6 +80,12 @@ class EntryInput {
   final DateTime occurredOn;
   final String? categoryId;
   final String? note;
+
+  /// Who or where (TXN-05): a person, shop or place.
+  final String? counterparty;
+
+  /// Normalised tags ([TagText]).
+  final List<String> tags;
 }
 
 /// Raw form values for TXN-01/TXN-02. Only the amount and the account are required; category
@@ -91,9 +103,12 @@ class EntryDraft {
     this.toAccountId,
     this.categoryId,
     this.note = '',
+    this.counterparty = '',
+    this.tags = const [],
   });
 
   static const int maxNote = 500;
+  static const int maxCounterparty = 100;
 
   final EntryType type;
   final String amountText;
@@ -107,6 +122,8 @@ class EntryDraft {
   final DateTime occurredOn;
   final String? categoryId;
   final String note;
+  final String counterparty;
+  final List<String> tags;
 
   Map<String, EntryFieldError> errors() {
     final amount = Money.tryParse(amountText, currency);
@@ -123,12 +140,19 @@ class EntryDraft {
       else if (type == EntryType.transfer && toAccountId == accountId)
         'toAccount': EntryFieldError.sameAccount,
       if (note.trim().length > maxNote) 'note': EntryFieldError.noteTooLong,
+      if (counterparty.trim().length > maxCounterparty)
+        'counterparty': EntryFieldError.counterpartyTooLong,
+      if (TagText.clean(tags).length > TagText.maxPerEntry)
+        'tags': EntryFieldError.tooManyTags
+      else if (TagText.clean(tags).any((t) => t.length > TagText.maxLength))
+        'tags': EntryFieldError.tagTooLong,
     };
   }
 
   EntryInput? validate() {
     if (errors().isNotEmpty) return null;
     final note = this.note.trim();
+    final counterparty = this.counterparty.trim();
     return EntryInput(
       type: type,
       amount: Money.tryParse(amountText, currency)!,
@@ -141,6 +165,8 @@ class EntryDraft {
       toAccountId: type == EntryType.transfer ? toAccountId : null,
       categoryId: type == EntryType.transfer ? null : categoryId,
       note: note.isEmpty ? null : note,
+      counterparty: counterparty.isEmpty ? null : counterparty,
+      tags: TagText.clean(tags),
     );
   }
 }

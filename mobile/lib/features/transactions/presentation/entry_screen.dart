@@ -10,6 +10,7 @@ import '../../../core/db/app_database.dart';
 import '../../../core/db/db_providers.dart';
 import '../../../core/db/tables/ledger_enums.dart';
 import '../../../core/money/currency.dart';
+import '../../../core/money/money.dart';
 import '../../../core/money/money_formatter.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../accounts/domain/account_kind.dart';
@@ -18,6 +19,7 @@ import '../../accounts/presentation/account_icon.dart';
 import '../../categories/presentation/category_label.dart';
 import '../data/transactions_repository.dart';
 import '../domain/entry_draft.dart';
+import '../domain/tag_text.dart';
 
 /// Categories the signed-in profile can pick for expenses or income.
 final pickableCategoriesProvider = StreamProvider.autoDispose
@@ -30,7 +32,10 @@ final pickableCategoriesProvider = StreamProvider.autoDispose
 /// Add an expense, income or transfer (TXN-01 to TXN-04, TXN-11). Saves to Drift only, so it
 /// works offline. Only the amount and account (and, for a transfer, the target) are required.
 class EntryScreen extends ConsumerStatefulWidget {
-  const EntryScreen({super.key, this.clock});
+  const EntryScreen({super.key, this.transactionId, this.clock});
+
+  /// Edit this entry (TXN-06) instead of adding one.
+  final String? transactionId;
 
   /// For tests.
   final DateTime Function()? clock;
@@ -42,6 +47,9 @@ class EntryScreen extends ConsumerStatefulWidget {
 class _EntryScreenState extends ConsumerState<EntryScreen> {
   final _amount = TextEditingController();
   final _note = TextEditingController();
+  final _counterparty = TextEditingController();
+  final _tagInput = TextEditingController();
+  List<String> _tags = const [];
 
   EntryType _type = EntryType.expense;
   String? _accountId;
@@ -54,6 +62,83 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
   String? _saveError;
   bool _saving = false;
 
+  /// False while an existing entry is being read.
+  bool _ready = true;
+
+  bool get _isEdit => widget.transactionId != null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isEdit) {
+      _ready = false;
+      _load(widget.transactionId!);
+    }
+  }
+
+  Future<void> _load(String id) async {
+    final stored = await ref.read(transactionsRepositoryProvider).load(id);
+    final row = stored?.row;
+    final categoryId = row?.categoryId;
+    final category = categoryId == null
+        ? null
+        : await ref.read(categoriesDaoProvider).findById(categoryId);
+    if (!mounted) return;
+    setState(() {
+      _ready = true;
+      if (row == null) {
+        _saveError = AppLocalizations.of(context).entryErrorNotFound;
+        return;
+      }
+      _type = switch (row.type) {
+        TxnType.income => EntryType.income,
+        TxnType.transfer => EntryType.transfer,
+        TxnType.expense || TxnType.adjustment => EntryType.expense,
+      };
+      final currency = Currency.tryFromCode(row.currency) ?? Currency.pkr;
+      _amount.text = MoneyFormatter.plain(Money.minor(row.amount, currency));
+      _accountId = row.accountId;
+      _toAccountId = row.toAccountId;
+      _method = row.method;
+      _category = category;
+      _purpose = row.purpose;
+      _day = DateTime.parse(row.occurredOn);
+      _note.text = row.note ?? '';
+      _counterparty.text = row.counterparty ?? '';
+      _tags = stored!.tags;
+    });
+  }
+
+  static final _tagSeparator = RegExp('[,\u060C]');
+
+  /// Turns what is typed in the tag field into chips (on a comma, or all of it on submit).
+  void _takeTags({bool all = false}) {
+    final text = _tagInput.text;
+    final cut = all ? text.length : text.lastIndexOf(_tagSeparator) + 1;
+    if (cut <= 0) return;
+    final added = TagText.parse(text.substring(0, cut));
+    setState(() {
+      _tags = TagText.clean([..._tags, ...added]);
+      _tagInput.text = text.substring(cut).trimLeft();
+    });
+  }
+
+  Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context);
+    final id = widget.transactionId!;
+    final repo = ref.read(transactionsRepositoryProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    await repo.delete(id);
+    if (!mounted) return;
+    context.pop();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.entryDeleted),
+        action: SnackBarAction(label: l10n.entryUndo, onPressed: () => repo.restore(id)),
+      ),
+    );
+  }
+
   DateTime _now() => (widget.clock ?? DateTime.now)();
   DateTime _today() {
     final n = _now();
@@ -64,6 +149,8 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
   void dispose() {
     _amount.dispose();
     _note.dispose();
+    _counterparty.dispose();
+    _tagInput.dispose();
     super.dispose();
   }
 
@@ -107,6 +194,8 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
       occurredOn: _day,
       categoryId: _category?.id,
       note: _note.text,
+      counterparty: _counterparty.text,
+      tags: [..._tags, ...TagText.parse(_tagInput.text)],
     );
     final input = draft.validate();
     setState(() {
@@ -119,6 +208,14 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
     final repo = ref.read(transactionsRepositoryProvider);
     final messenger = ScaffoldMessenger.of(context);
     try {
+      final editId = widget.transactionId;
+      if (editId != null) {
+        await repo.update(editId, input);
+        if (!mounted) return;
+        context.pop();
+        messenger.showSnackBar(SnackBar(content: Text(l10n.entryChangesSaved)));
+        return;
+      }
       final id = await repo.create(input);
       if (!mounted) return;
       context.pop();
@@ -137,6 +234,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
           EntrySaveError.accountMissing ||
           EntrySaveError.currencyMismatch => l10n.entryErrorAccountMissing,
           EntrySaveError.transferCurrencyDiffers => l10n.entryErrorCurrencyDiffers,
+          EntrySaveError.notFound => l10n.entryErrorNotFound,
         };
       });
     }
@@ -152,6 +250,9 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
         EntryFieldError.toAccountRequired =>
           hasTwoAccounts ? l10n.entryErrorToAccountRequired : l10n.entryTransferNeedsTwo,
         EntryFieldError.sameAccount => l10n.entryErrorSameAccount,
+        EntryFieldError.counterpartyTooLong => l10n.entryErrorCounterpartyTooLong,
+        EntryFieldError.tooManyTags => l10n.entryErrorTooManyTags,
+        EntryFieldError.tagTooLong => l10n.entryErrorTagTooLong,
         EntryFieldError.noteTooLong => l10n.entryErrorNoteTooLong,
       };
 
@@ -197,7 +298,11 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
         ? const <CategoryRow>[]
         : ref.watch(pickableCategoriesProvider(categoryKind)).value ?? const <CategoryRow>[];
 
-    if (accountsAsync.hasValue && accounts.isEmpty) {
+    if (!_ready) {
+      return Scaffold(appBar: AppBar(title: Text(l10n.entryEditTitle)));
+    }
+
+    if (!_isEdit && accountsAsync.hasValue && accounts.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.entryTitle)),
         body: _NoAccounts(onAdd: () => context.pushReplacement(AppRoutes.accountNew)),
@@ -213,7 +318,17 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
     final method = _effectiveMethod(account);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.entryTitle)),
+      appBar: AppBar(
+        title: Text(_isEdit ? l10n.entryEditTitle : l10n.entryTitle),
+        actions: [
+          if (_isEdit)
+            IconButton(
+              icon: const Icon(Icons.delete_outline),
+              tooltip: l10n.entryDelete,
+              onPressed: _saving ? null : _delete,
+            ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsetsDirectional.all(AppSpace.gutterMobile),
@@ -234,7 +349,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
             const SizedBox(height: AppSpace.s6),
             TextField(
               controller: _amount,
-              autofocus: true,
+              autofocus: !_isEdit,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               textInputAction: TextInputAction.done,
               style: text.headlineMedium?.copyWith(
@@ -369,6 +484,41 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                 errorText: _errorText('note', l10n),
               ),
             ),
+            const SizedBox(height: AppSpace.s4),
+            TextField(
+              controller: _counterparty,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                labelText: l10n.entryCounterpartyLabel,
+                errorText: _errorText('counterparty', l10n),
+              ),
+            ),
+            const SizedBox(height: AppSpace.s4),
+            TextField(
+              controller: _tagInput,
+              onChanged: (_) => _takeTags(),
+              onSubmitted: (_) => _takeTags(all: true),
+              decoration: InputDecoration(
+                labelText: l10n.entryTagsLabel,
+                helperText: l10n.entryTagsHelp,
+                errorText: _errorText('tags', l10n),
+              ),
+            ),
+            if (_tags.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.s2),
+              Wrap(
+                spacing: AppSpace.s2,
+                runSpacing: AppSpace.s2,
+                children: [
+                  for (final tag in _tags)
+                    InputChip(
+                      label: Text(tag),
+                      deleteButtonTooltipMessage: l10n.entryTagRemove(tag),
+                      onDeleted: () => setState(() => _tags = [..._tags]..remove(tag)),
+                    ),
+                ],
+              ),
+            ],
             if (_saveError != null) ...[
               const SizedBox(height: AppSpace.s4),
               Text(_saveError!, style: text.bodyMedium?.copyWith(color: colors.danger)),

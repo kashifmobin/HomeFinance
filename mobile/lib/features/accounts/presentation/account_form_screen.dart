@@ -91,18 +91,7 @@ class _AccountFormScreenState extends ConsumerState<AccountFormScreen> {
     if (_kind.provider == null) _provider.text = row.provider ?? '';
     _last4.text = row.last4 ?? '';
     final opening = Money.minor(row.openingBalance, _currency);
-    _opening.text = opening.isZero ? '' : _plainAmount(opening);
-  }
-
-  /// "1500" or "1500.50": editable text, no grouping or symbol.
-  static String _plainAmount(Money m) {
-    final per = m.currency.minorPerMajor;
-    final abs = m.minor.abs();
-    final whole = abs ~/ per;
-    final frac = abs % per;
-    final sign = m.isNegative ? '-' : '';
-    if (frac == 0) return '$sign$whole';
-    return '$sign$whole.${frac.toString().padLeft(m.currency.minorDigits, '0')}';
+    _opening.text = opening.isZero ? '' : MoneyFormatter.plain(opening);
   }
 
   @override

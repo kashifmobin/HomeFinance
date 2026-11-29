@@ -218,11 +218,12 @@ model Profile {
   manager Profile?  @relation("ManagedProfiles", fields: [managedBy], references: [id], onDelete: Restrict)
   managed Profile[] @relation("ManagedProfiles")
 
-  ownedAccounts       Account[]     @relation("AccountOwner")
-  heldAccounts        Account[]     @relation("AccountHeldBy")
+  ownedAccounts       Account[]        @relation("AccountOwner")
+  heldAccounts        Account[]        @relation("AccountHeldBy")
   categories          Category[]
-  ownTransactions     Transaction[] @relation("TransactionProfile")
-  enteredTransactions Transaction[] @relation("TransactionCreatedBy")
+  ownTransactions     Transaction[]    @relation("TransactionProfile")
+  transactionTags     TransactionTag[]
+  enteredTransactions Transaction[]    @relation("TransactionCreatedBy")
 
   @@index([userId])
   @@index([serverSeq])
@@ -339,15 +340,39 @@ model Transaction {
   version        Int         @default(1)
   serverSeq      BigInt      @default(autoincrement()) @map("server_seq")
 
-  profile   Profile   @relation("TransactionProfile", fields: [profileId], references: [id], onDelete: Restrict)
-  account   Account   @relation("TransactionAccount", fields: [accountId], references: [id], onDelete: Restrict)
-  toAccount Account?  @relation("TransactionToAccount", fields: [toAccountId], references: [id], onDelete: Restrict)
-  category  Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  enteredBy Profile?  @relation("TransactionCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  profile   Profile          @relation("TransactionProfile", fields: [profileId], references: [id], onDelete: Restrict)
+  account   Account          @relation("TransactionAccount", fields: [accountId], references: [id], onDelete: Restrict)
+  toAccount Account?         @relation("TransactionToAccount", fields: [toAccountId], references: [id], onDelete: Restrict)
+  category  Category?        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  enteredBy Profile?         @relation("TransactionCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  tags      TransactionTag[]
 
   @@index([accountId])
   @@index([toAccountId])
   @@index([categoryId])
   @@index([serverSeq])
   @@map("transactions")
+}
+
+/// Tags on a transaction (TXN-05), stored normalised (trimmed, lower-case, no leading '#').
+/// Removing a tag soft-deletes its row; one live row per (transaction, tag) (partial unique
+/// index in SQL). profile_id mirrors the transaction's, so authz filters need no join.
+model TransactionTag {
+  id            String    @id @db.Uuid
+  transactionId String    @map("transaction_id") @db.Uuid
+  profileId     String    @map("profile_id") @db.Uuid
+  tag           String
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deviceId      String?   @map("device_id")
+  version       Int       @default(1)
+  serverSeq     BigInt    @default(autoincrement()) @map("server_seq")
+
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  profile     Profile     @relation(fields: [profileId], references: [id], onDelete: Restrict)
+
+  @@index([transactionId])
+  @@index([serverSeq])
+  @@map("transaction_tags")
 }

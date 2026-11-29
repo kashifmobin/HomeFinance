@@ -149,4 +149,62 @@ void main() {
       expect(await db.select(db.transactions).get(), isEmpty);
     });
   });
+
+  group('edit, delete, tags (TXN-05, TXN-06)', () {
+    EntryInput tagged(List<String> tags, {int amount = 15000, String? who}) => EntryInput(
+      type: EntryType.expense,
+      amount: Money.minor(amount, Currency.pkr),
+      accountId: 'cash',
+      method: PayMethod.cash,
+      purpose: PurposeType.spend,
+      occurredOn: DateTime(2026, 11, 29),
+      counterparty: who,
+      tags: tags,
+    );
+
+    test('create saves tags and who/where with the entry', () async {
+      final id = await repo.create(tagged(['eid', 'family'], who: 'Imtiaz'));
+      final stored = (await repo.load(id))!;
+      expect(stored.tags, ['eid', 'family']);
+      expect(stored.row.counterparty, 'Imtiaz');
+      final tagRows = await db.select(db.transactionTags).get();
+      expect(tagRows.every((t) => t.profileId == 'p-1' && t.transactionId == id), isTrue);
+    });
+
+    test('update bumps version, keeps the time on the same day, replaces tags', () async {
+      final id = await repo.create(tagged(['eid', 'family']));
+      final before = (await repo.load(id))!.row;
+      await repo.update(id, tagged(['family', 'gifts'], amount: 20000));
+      final after = (await repo.load(id))!;
+      expect(after.row.amount, 20000);
+      expect(after.row.version, before.version + 1);
+      expect(after.row.occurredAt, before.occurredAt);
+      expect(after.tags, ['family', 'gifts']);
+      // "eid" was soft-deleted, "family" untouched, "gifts" added.
+      final all = await db.select(db.transactionTags).get();
+      expect(all, hasLength(3));
+      expect(all.singleWhere((t) => t.tag == 'eid').deletedAt, isNotNull);
+      expect(all.singleWhere((t) => t.tag == 'family').version, 1);
+      expect(await db.accountsDao.balanceOf('cash'), Money.minor(80000, Currency.pkr));
+    });
+
+    test('a removed tag can be added again', () async {
+      final id = await repo.create(tagged(['eid']));
+      await repo.update(id, tagged([]));
+      await repo.update(id, tagged(['eid']));
+      expect((await repo.load(id))!.tags, ['eid']);
+    });
+
+    test('delete and restore change the balance; a deleted entry cannot be edited', () async {
+      final id = await repo.create(tagged([]));
+      expect(await repo.delete(id), isTrue);
+      expect(await db.accountsDao.balanceOf('cash'), Money.minor(100000, Currency.pkr));
+      await expectLater(
+        repo.update(id, tagged([])),
+        throwsA(isA<EntrySaveException>().having((e) => e.error, 'error', EntrySaveError.notFound)),
+      );
+      expect(await repo.restore(id), isTrue);
+      expect(await db.accountsDao.balanceOf('cash'), Money.minor(85000, Currency.pkr));
+    });
+  });
 }

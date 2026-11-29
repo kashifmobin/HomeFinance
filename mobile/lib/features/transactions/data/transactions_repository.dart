@@ -9,7 +9,13 @@ import '../../../core/db/daos/transactions_dao.dart';
 import '../../../core/db/db_providers.dart';
 import '../domain/entry_draft.dart';
 
-enum EntrySaveError { notSignedIn, accountMissing, currencyMismatch, transferCurrencyDiffers }
+enum EntrySaveError {
+  notSignedIn,
+  accountMissing,
+  currencyMismatch,
+  transferCurrencyDiffers,
+  notFound,
+}
 
 class EntrySaveException implements Exception {
   const EntrySaveException(this.error);
@@ -19,7 +25,11 @@ class EntrySaveException implements Exception {
   String toString() => 'EntrySaveException($error)';
 }
 
+/// A saved entry with its tags, for editing.
+typedef StoredEntry = ({TransactionRow row, List<String> tags});
+
 /// Saves expenses, income and transfers to the local database (offline; synced in Phase 3).
+/// A transaction and its tags are written in one database transaction.
 class TransactionsRepository {
   TransactionsRepository(
     this._transactions,
@@ -38,6 +48,103 @@ class TransactionsRepository {
 
   /// Saves the entry and returns its id. The amount must be in the account's currency.
   Future<String> create(EntryInput input) async {
+    final ctx = await _check(input);
+    final now = _clock();
+    final id = _uuid.v4();
+    await _transactions.transaction(() async {
+      await _transactions.insertTransaction(
+        TransactionsCompanion.insert(
+          id: id,
+          profileId: ctx.profileId,
+          type: input.type.txnType,
+          accountId: input.accountId,
+          toAccountId: Value(input.toAccountId),
+          amount: input.amount.minor,
+          currency: Value(ctx.currency),
+          occurredOn: isoDate(input.occurredOn),
+          occurredAt: _occurredAt(input.occurredOn, now).toUtc(),
+          method: Value(input.method),
+          categoryId: Value(input.categoryId),
+          purpose: Value(input.purpose),
+          note: Value(input.note),
+          counterparty: Value(input.counterparty),
+          createdBy: Value(ctx.profileId),
+          createdAt: now.toUtc(),
+          updatedAt: now.toUtc(),
+          deviceId: Value(ctx.deviceId),
+        ),
+      );
+      await _saveTags(id, ctx, input.tags, now);
+    });
+    return id;
+  }
+
+  /// Edits an entry (TXN-06): same checks as [create], bumps `version`.
+  Future<void> update(String id, EntryInput input) async {
+    final current = await _transactions.findById(id);
+    if (current == null) throw const EntrySaveException(EntrySaveError.notFound);
+    final ctx = await _check(input);
+    final now = _clock();
+    final sameDay = current.occurredOn == isoDate(input.occurredOn);
+    await _transactions.transaction(() async {
+      final ok = await _transactions.updateTransaction(
+        id,
+        TransactionsCompanion(
+          type: Value(input.type.txnType),
+          accountId: Value(input.accountId),
+          toAccountId: Value(input.toAccountId),
+          amount: Value(input.amount.minor),
+          currency: Value(ctx.currency),
+          occurredOn: Value(isoDate(input.occurredOn)),
+          // Keep the original time unless the day changed.
+          occurredAt: sameDay
+              ? const Value.absent()
+              : Value(_occurredAt(input.occurredOn, now).toUtc()),
+          method: Value(input.method),
+          categoryId: Value(input.categoryId),
+          purpose: Value(input.purpose),
+          note: Value(input.note),
+          counterparty: Value(input.counterparty),
+          updatedAt: Value(now.toUtc()),
+          deviceId: Value(ctx.deviceId),
+        ),
+      );
+      if (!ok) throw const EntrySaveException(EntrySaveError.notFound);
+      await _saveTags(id, ctx, input.tags, now);
+    });
+  }
+
+  Future<StoredEntry?> load(String id) async {
+    final row = await _transactions.findById(id);
+    if (row == null) return null;
+    return (row: row, tags: await _transactions.tagsOf(id));
+  }
+
+  /// Soft delete (TXN-06); balances update at once. [restore] is the undo.
+  Future<bool> delete(String id) => _transactions.softDelete(id, at: _clock().toUtc());
+
+  Future<bool> restore(String id) => _transactions.restore(id, at: _clock().toUtc());
+
+  /// Undo right after saving a new entry.
+  Future<void> undoCreate(String id) => delete(id);
+
+  Future<void> _saveTags(String id, _Ctx ctx, List<String> tags, DateTime now) =>
+      _transactions.replaceTags(
+        id,
+        profileId: ctx.profileId,
+        tags: tags,
+        at: now,
+        newId: _uuid.v4,
+        deviceId: ctx.deviceId,
+      );
+
+  /// Today keeps the current time; another day is pinned to noon so it stays on that date.
+  static DateTime _occurredAt(DateTime day, DateTime now) {
+    final isToday = day.year == now.year && day.month == now.month && day.day == now.day;
+    return isToday ? now : DateTime(day.year, day.month, day.day, 12);
+  }
+
+  Future<_Ctx> _check(EntryInput input) async {
     final settings = await _settings.get();
     final profileId = settings.currentProfileId;
     if (profileId == null) throw const EntrySaveException(EntrySaveError.notSignedIn);
@@ -60,39 +167,15 @@ class TransactionsRepository {
         throw const EntrySaveException(EntrySaveError.transferCurrencyDiffers);
       }
     }
-
-    final now = _clock();
-    final day = input.occurredOn;
-    // Today keeps the current time; another day is pinned to noon so it stays on that date.
-    final isToday = day.year == now.year && day.month == now.month && day.day == now.day;
-    final occurredAt = isToday ? now : DateTime(day.year, day.month, day.day, 12);
-    final id = _uuid.v4();
-    await _transactions.insertTransaction(
-      TransactionsCompanion.insert(
-        id: id,
-        profileId: profileId,
-        type: input.type.txnType,
-        accountId: input.accountId,
-        toAccountId: Value(input.toAccountId),
-        amount: input.amount.minor,
-        currency: Value(account.currency),
-        occurredOn: isoDate(day),
-        occurredAt: occurredAt.toUtc(),
-        method: Value(input.method),
-        categoryId: Value(input.categoryId),
-        purpose: Value(input.purpose),
-        note: Value(input.note),
-        createdBy: Value(profileId),
-        createdAt: now.toUtc(),
-        updatedAt: now.toUtc(),
-        deviceId: Value(settings.installId),
-      ),
-    );
-    return id;
+    return _Ctx(profileId, settings.installId, account.currency);
   }
+}
 
-  /// Undo right after saving: a soft delete, like any other delete (TXN-06).
-  Future<void> undoCreate(String id) => _transactions.softDelete(id, at: _clock().toUtc());
+class _Ctx {
+  const _Ctx(this.profileId, this.deviceId, this.currency);
+  final String profileId;
+  final String deviceId;
+  final String currency;
 }
 
 final transactionsRepositoryProvider = Provider<TransactionsRepository>(

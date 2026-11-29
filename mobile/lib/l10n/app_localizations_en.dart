@@ -500,4 +500,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entryTransferNeedsTwo => 'Add a second account to move money between them.';
+
+  @override
+  String get homeMenuActivity => 'Activity';
+
+  @override
+  String get activityTitle => 'Activity';
+
+  @override
+  String get activityEmptyTitle => 'No entries yet';
+
+  @override
+  String get activityEmptyBody => 'Your expenses, income and transfers will show here.';
+
+  @override
+  String activityTransfer(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String activityRowSemantics(String title, String amount, String account) {
+    return '$title, $amount, $account';
+  }
+
+  @override
+  String get entryEditTitle => 'Edit entry';
+
+  @override
+  String get entryDelete => 'Delete entry';
+
+  @override
+  String get entryDeleted => 'Entry deleted';
+
+  @override
+  String get entryChangesSaved => 'Changes saved';
+
+  @override
+  String get entryCounterpartyLabel => 'Who or where (optional)';
+
+  @override
+  String get entryTagsLabel => 'Tags (optional)';
+
+  @override
+  String get entryTagsHelp => 'Separate with commas, like eid, school';
+
+  @override
+  String entryTagRemove(String tag) {
+    return 'Remove tag $tag';
+  }
+
+  @override
+  String get entryErrorTooManyTags => 'Use up to 10 tags';
+
+  @override
+  String get entryErrorTagTooLong => 'Keep each tag under 30 characters';
+
+  @override
+  String get entryErrorCounterpartyTooLong => 'Keep this under 100 characters';
+
+  @override
+  String get entryErrorNotFound => 'This entry was removed.';
 }

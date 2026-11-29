@@ -498,4 +498,64 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get entryTransferNeedsTwo => 'رقم منتقل کرنے کے لیے دوسرا اکاؤنٹ شامل کریں۔';
+
+  @override
+  String get homeMenuActivity => 'سرگرمی';
+
+  @override
+  String get activityTitle => 'سرگرمی';
+
+  @override
+  String get activityEmptyTitle => 'ابھی کوئی اندراج نہیں';
+
+  @override
+  String get activityEmptyBody => 'آپ کے خرچ، آمدنی اور منتقلیاں یہاں نظر آئیں گی۔';
+
+  @override
+  String activityTransfer(String from, String to) {
+    return '$from سے $to';
+  }
+
+  @override
+  String activityRowSemantics(String title, String amount, String account) {
+    return '$title، $amount، $account';
+  }
+
+  @override
+  String get entryEditTitle => 'اندراج میں تبدیلی';
+
+  @override
+  String get entryDelete => 'اندراج حذف کریں';
+
+  @override
+  String get entryDeleted => 'اندراج حذف ہو گیا';
+
+  @override
+  String get entryChangesSaved => 'تبدیلیاں محفوظ ہو گئیں';
+
+  @override
+  String get entryCounterpartyLabel => 'کون یا کہاں (اختیاری)';
+
+  @override
+  String get entryTagsLabel => 'ٹیگز (اختیاری)';
+
+  @override
+  String get entryTagsHelp => 'کوما سے الگ کریں، جیسے عید، اسکول';
+
+  @override
+  String entryTagRemove(String tag) {
+    return 'ٹیگ $tag ہٹائیں';
+  }
+
+  @override
+  String get entryErrorTooManyTags => 'زیادہ سے زیادہ 10 ٹیگ استعمال کریں';
+
+  @override
+  String get entryErrorTagTooLong => 'ہر ٹیگ 30 حروف سے کم رکھیں';
+
+  @override
+  String get entryErrorCounterpartyTooLong => 'اسے 100 حروف سے کم رکھیں';
+
+  @override
+  String get entryErrorNotFound => 'یہ اندراج ہٹا دیا گیا ہے۔';
 }

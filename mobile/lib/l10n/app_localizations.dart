@@ -866,6 +866,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a second account to move money between them.'**
   String get entryTransferNeedsTwo;
+
+  /// Home menu item that opens the list of entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get homeMenuActivity;
+
+  /// Title of the entries list.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get activityTitle;
+
+  /// Empty entries list title.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries yet'**
+  String get activityEmptyTitle;
+
+  /// Empty entries list body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your expenses, income and transfers will show here.'**
+  String get activityEmptyBody;
+
+  /// Title of a transfer row: source and destination account names.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String activityTransfer(String from, String to);
+
+  /// Screen-reader label for an entry row.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, {amount}, {account}'**
+  String activityRowSemantics(String title, String amount, String account);
+
+  /// Title of the form when editing an entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit entry'**
+  String get entryEditTitle;
+
+  /// Delete button (tooltip) on the edit form.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete entry'**
+  String get entryDelete;
+
+  /// Snackbar after deleting an entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry deleted'**
+  String get entryDeleted;
+
+  /// Snackbar after editing an entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved'**
+  String get entryChangesSaved;
+
+  /// Optional person, shop or place.
+  ///
+  /// In en, this message translates to:
+  /// **'Who or where (optional)'**
+  String get entryCounterpartyLabel;
+
+  /// Optional tags field.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags (optional)'**
+  String get entryTagsLabel;
+
+  /// Help under the tags field.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate with commas, like eid, school'**
+  String get entryTagsHelp;
+
+  /// Screen-reader label for removing a tag chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove tag {tag}'**
+  String entryTagRemove(String tag);
+
+  /// Validation: too many tags.
+  ///
+  /// In en, this message translates to:
+  /// **'Use up to 10 tags'**
+  String get entryErrorTooManyTags;
+
+  /// Validation: a tag is too long.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep each tag under 30 characters'**
+  String get entryErrorTagTooLong;
+
+  /// Validation: who/where too long.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this under 100 characters'**
+  String get entryErrorCounterpartyTooLong;
+
+  /// Editing an entry that no longer exists.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry was removed.'**
+  String get entryErrorNotFound;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

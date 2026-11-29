@@ -30,6 +30,15 @@ class CategoriesDao extends DatabaseAccessor<AppDatabase> with _$CategoriesDaoMi
             ]))
           .watch();
 
+  /// Every category the profile can see, archived ones included (for labelling history).
+  Stream<List<CategoryRow>> watchVisible(String profileId) =>
+      (select(categories)..where(
+            (c) =>
+                c.deletedAt.isNull() &
+                (c.isSystem.equals(true) | c.ownerProfileId.equals(profileId)),
+          ))
+          .watch();
+
   Future<CategoryRow?> findById(String id) =>
       (select(categories)..where((c) => c.id.equals(id) & c.deletedAt.isNull())).getSingleOrNull();
 

@@ -187,3 +187,30 @@ describe('accounts and categories', () => {
     ).rejects.toThrow();
   });
 });
+
+describe('transaction tags', () => {
+  function tag(transactionId: string, value: string) {
+    return db.transactionTag.create({
+      data: { id: randomUUID(), transactionId, profileId, tag: value },
+    });
+  }
+
+  it('get a server_seq and stay unique per live (transaction, tag)', async () => {
+    const t = await txn({});
+    const a = await tag(t.id, 'eid');
+    expect(a.serverSeq > t.serverSeq).toBe(true);
+    await expect(tag(t.id, 'eid')).rejects.toThrow();
+
+    // Removing (soft delete) then adding again is allowed.
+    await db.transactionTag.update({ where: { id: a.id }, data: { deletedAt: new Date() } });
+    await expect(tag(t.id, 'eid')).resolves.toBeDefined();
+  });
+
+  it('must be normalised', async () => {
+    const t = await txn({});
+    for (const bad of ['', 'Eid', ' eid', '#eid', 'x'.repeat(31)]) {
+      await expect(tag(t.id, bad)).rejects.toThrow();
+    }
+    await expect(tag(t.id, 'عید')).resolves.toBeDefined();
+  });
+});

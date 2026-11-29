@@ -38,6 +38,18 @@ class MoneyFormatter {
     return locale == 'ur' ? '$_lri$text$_pdi' : text;
   }
 
+  /// Editable text for a form field: `1500`, `-1500.50`. No symbol, grouping or isolates, and
+  /// it parses back with `Money.tryParse`.
+  static String plain(Money m) {
+    final per = m.currency.minorPerMajor;
+    final abs = m.minor.abs();
+    final whole = abs ~/ per;
+    final frac = abs % per;
+    final sign = m.isNegative ? '-' : '';
+    if (frac == 0) return '$sign$whole';
+    return '$sign$whole.${frac.toString().padLeft(m.currency.minorDigits, '0')}';
+  }
+
   /// Short symbol shown before the amount.
   static String symbolFor(Currency currency) => switch (currency.code) {
     'PKR' => 'Rs',

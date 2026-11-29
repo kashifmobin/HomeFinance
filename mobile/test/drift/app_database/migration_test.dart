@@ -10,6 +10,7 @@ import 'package:home_ledger/core/db/seed/system_categories.dart';
 import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
+import 'generated/schema_v3.dart' as v3;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -80,6 +81,62 @@ void main() {
         expect(categories.every((c) => c.isSystem == 1 && c.ownerProfileId == null), isTrue);
         expect(await newDb.select(newDb.accounts).get(), isEmpty);
         expect(await newDb.select(newDb.transactions).get(), isEmpty);
+      },
+    );
+  });
+
+  test('v2 to v3 keeps accounts and transactions and adds an empty tags table', () async {
+    const ts = '2026-11-20T09:00:00.000Z';
+    await verifier.testWithDataIntegrity(
+      oldVersion: 2,
+      newVersion: 3,
+      createOld: v2.DatabaseAtV2.new,
+      createNew: v3.DatabaseAtV3.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.profiles,
+          v2.ProfilesCompanion.insert(
+            id: 'p-1',
+            kind: 'user',
+            displayName: 'Ayesha',
+            createdAt: ts,
+            updatedAt: ts,
+          ),
+        );
+        batch.insert(
+          oldDb.accounts,
+          v2.AccountsCompanion.insert(
+            id: 'cash',
+            ownerProfileId: 'p-1',
+            name: 'Cash',
+            type: 'cash',
+            openingBalance: const Value(100000),
+            createdAt: ts,
+            updatedAt: ts,
+          ),
+        );
+        batch.insert(
+          oldDb.transactions,
+          v2.TransactionsCompanion.insert(
+            id: 't-1',
+            profileId: 'p-1',
+            type: 'expense',
+            accountId: 'cash',
+            amount: 15000,
+            occurredOn: '2026-11-20',
+            occurredAt: ts,
+            note: const Value('chai'),
+            createdAt: ts,
+            updatedAt: ts,
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        final t = await newDb.select(newDb.transactions).getSingle();
+        expect((t.id, t.amount, t.note, t.method), ('t-1', 15000, 'chai', 'cash'));
+        expect((await newDb.select(newDb.accounts).getSingle()).openingBalance, 100000);
+        expect(await newDb.select(newDb.transactionTags).get(), isEmpty);
       },
     );
   });

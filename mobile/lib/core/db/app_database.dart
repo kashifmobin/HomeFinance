@@ -14,6 +14,7 @@ import 'tables/app_settings.dart';
 import 'tables/categories.dart';
 import 'tables/ledger_enums.dart';
 import 'tables/profiles.dart';
+import 'tables/transaction_tags.dart';
 import 'tables/transactions.dart';
 
 part 'app_database.g.dart';
@@ -25,9 +26,9 @@ part 'app_database.g.dart';
 /// `fromNToN+1` step to [migration].
 ///
 /// History: v1 profiles + app_settings (Phase 0). v2 accounts, categories (with the default
-/// set), transactions (Phase 1).
+/// set), transactions (Phase 1). v3 transaction_tags (Phase 1).
 @DriftDatabase(
-  tables: [Profiles, AppSettings, Accounts, Categories, Transactions],
+  tables: [Profiles, AppSettings, Accounts, Categories, Transactions, TransactionTags],
   daos: [ProfilesDao, SettingsDao, AccountsDao, CategoriesDao, TransactionsDao],
 )
 class AppDatabase extends _$AppDatabase {
@@ -39,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
   final DateTime Function() _clock;
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -80,6 +81,11 @@ class AppDatabase extends _$AppDatabase {
                   [c.id, c.key, c.name, c.kind.name, c.purpose.name, now, now],
                 );
               }
+            },
+            from2To3: (m, schema) async {
+              await m.createTable(schema.transactionTags);
+              await m.create(schema.transactionTagsLiveKey);
+              await m.create(schema.transactionTagsProfileTagIdx);
             },
           ),
         ),

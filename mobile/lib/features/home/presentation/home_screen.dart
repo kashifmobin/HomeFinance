@@ -56,6 +56,10 @@ class HomeScreen extends ConsumerWidget {
             tooltip: l10n.homeMenuTooltip,
             itemBuilder: (context) => [
               PopupMenuItem<void>(
+                onTap: () => context.push(AppRoutes.activity),
+                child: Text(l10n.homeMenuActivity),
+              ),
+              PopupMenuItem<void>(
                 onTap: () => context.push(AppRoutes.accounts),
                 child: Text(l10n.homeMenuAccounts),
               ),

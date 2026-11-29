@@ -11,6 +11,7 @@ import '../features/auth/presentation/code_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/settings/presentation/language_screen.dart';
+import '../features/transactions/presentation/activity_screen.dart';
 import '../features/transactions/presentation/entry_screen.dart';
 
 abstract final class AppRoutes {
@@ -35,6 +36,10 @@ abstract final class AppRoutes {
 
   /// Add an expense or income (quick add replaces this entry point in slice 7).
   static const entryNew = '/entry/new';
+  static String entryEdit(String id) => '/entry/$id';
+
+  /// Entries list (from Home until the bottom bar arrives).
+  static const activity = '/activity';
 }
 
 /// Where the app should be for these settings, or null to stay at [location].
@@ -79,6 +84,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: AppRoutes.appLock, builder: (context, state) => const AppLockSettingsScreen()),
       GoRoute(path: AppRoutes.entryNew, builder: (context, state) => const EntryScreen()),
+      GoRoute(
+        path: '/entry/:id',
+        builder: (context, state) => EntryScreen(transactionId: state.pathParameters['id']),
+      ),
+      GoRoute(path: AppRoutes.activity, builder: (context, state) => const ActivityScreen()),
       GoRoute(
         path: AppRoutes.accounts,
         builder: (context, state) => const AccountsScreen(),
