@@ -36,6 +36,27 @@ Time estimates assume one developer working with Claude in VS Code; adjust freel
 - CSV export (DASH-08 partial), local backup
 **Done when:** you can use it daily for your own money, fully offline; adding a cash expense takes under 5 s.
 
+**Phase 1 slices** (one slice at a time on `feature/phase-1-personal-ledger`; keep this list up to date when a slice is committed). Sync itself is Phase 3, but every schema change still ships with its Prisma migration (CLAUDE.md), so the server tables exist before sync needs them:
+
+| Slice | Scope | Status |
+| --- | --- | --- |
+| 1 | Schema v2: `accounts`, `categories` (default set in English and Urdu), `transactions` in Drift with the v1→v2 migration and test, matching Prisma migration with `server_seq` triggers; DAOs and derived-balance queries (opening + income − expense ± transfers) with tests | Next |
+| 2 | Accounts: create, edit and list (Cash, Bank, JazzCash, Easypaisa, other wallet, Card, Gullak), live balance per account and total (ACC-01, ACC-02) | To do |
+| 3 | Add expense and income: amount, account, method, category, date, note, purpose type (spent / saved / charity) (TXN-01, TXN-02, TXN-04, TXN-11) | To do |
+| 4 | Transfers between accounts, kept out of income and expense totals (TXN-03) | To do |
+| 5 | Transaction list and detail; edit, soft delete with undo; tags and optional person/place (TXN-05, TXN-06) | To do |
+| 6 | Search and filter by date, category, account, method, amount, text and tag, under 300 ms on 50k rows (TXN-09) | To do |
+| 7 | Quick add: amount keypad first, last-used choices prefilled, save in 3 taps or fewer, timed test under 5 s (FAST-01) | To do |
+| 8 | Favourites: one-tap repeat entries suggested from history (FAST-02) | To do |
+| 9 | One-line entry parser in English and Roman Urdu ("chai 150", "grocery 4200 jazzcash"), with sample tests (FAST-03) | To do |
+| 10 | Reconcile an account with an adjustment transaction; "same as yesterday" and the reconciliation prompt (ACC-03, FAST-12) | To do |
+| 11 | Budgets: monthly total and per category with under 80% / 80–100% / over states; warning banner after saving (BUD-01, BUD-02) | To do |
+| 12 | Home dashboard: total balance, this month in/out, budget status (bills and goals arrive in Phase 2) (DASH-01) | To do |
+| 13 | Insights charts: by category, top merchants/notes, trend, spent vs saved vs given, by method (DASH-02 to DASH-06) | To do |
+| 14 | Evening nudge: local notification at a chosen time that opens quick add (FAST-06) | To do |
+| 15 | Home-screen widget, app shortcuts and Android Quick Settings tile, with the iOS alternative documented (FAST-07) | To do |
+| 16 | CSV export through the share sheet (DASH-08 partial) and local backup / restore | To do |
+
 ## Phase 2 — Goals, bills, gifts (2–3 weeks)
 - Personal goals + contributions (GOAL-01..03)
 - Bills, reminders, mark paid (BILL-01..03, 05)
