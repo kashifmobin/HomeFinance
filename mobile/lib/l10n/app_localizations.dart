@@ -1094,6 +1094,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear all'**
   String get filterClearAll;
+
+  /// Title of the quick-add screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick add'**
+  String get quickAddTitle;
+
+  /// Opens the full entry form instead.
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get quickAddMoreDetails;
+
+  /// Keypad backspace (screen reader).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete last digit'**
+  String get quickAddBackspace;
+
+  /// Keypad decimal point (screen reader).
+  ///
+  /// In en, this message translates to:
+  /// **'Decimal point'**
+  String get quickAddDecimal;
+
+  /// Screen-reader label for the typed amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount {amount}'**
+  String quickAddAmountSemantics(String amount);
+
+  /// Chip that opens the note field.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note'**
+  String get quickAddNoteHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

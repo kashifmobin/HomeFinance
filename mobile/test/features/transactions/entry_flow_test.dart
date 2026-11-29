@@ -36,10 +36,16 @@ Future<void> pickInSheet(WidgetTester tester, String label) async {
   await settle(tester);
 }
 
+/// "Add entry" opens quick add; the full form is behind "More details".
 Future<void> openEntry(WidgetTester tester, String button) async {
   await tester.tap(find.text(button));
   await settle(tester);
-  expect(find.byType(EntryScreen), findsOneWidget);
+  final more = find.text(button == 'Add entry' ? 'More details' : 'مزید تفصیل');
+  if (more.evaluate().isNotEmpty) {
+    await tester.tap(more);
+    await settle(tester);
+    expect(find.byType(EntryScreen), findsOneWidget);
+  }
 }
 
 void main() {

@@ -762,5 +762,34 @@
   "filterClearAll": "Clear all",
   "@filterClearAll": {
     "description": "Clears every filter in the sheet."
+  },
+  "quickAddTitle": "Quick add",
+  "@quickAddTitle": {
+    "description": "Title of the quick-add screen."
+  },
+  "quickAddMoreDetails": "More details",
+  "@quickAddMoreDetails": {
+    "description": "Opens the full entry form instead."
+  },
+  "quickAddBackspace": "Delete last digit",
+  "@quickAddBackspace": {
+    "description": "Keypad backspace (screen reader)."
+  },
+  "quickAddDecimal": "Decimal point",
+  "@quickAddDecimal": {
+    "description": "Keypad decimal point (screen reader)."
+  },
+  "quickAddAmountSemantics": "Amount {amount}",
+  "@quickAddAmountSemantics": {
+    "description": "Screen-reader label for the typed amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "quickAddNoteHint": "Add a note",
+  "@quickAddNoteHint": {
+    "description": "Chip that opens the note field."
   }
 }

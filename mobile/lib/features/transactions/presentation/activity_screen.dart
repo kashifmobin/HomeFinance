@@ -166,7 +166,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
       appBar: AppBar(title: Text(l10n.activityTitle)),
       floatingActionButton: (entries.value?.isNotEmpty ?? false)
           ? FloatingActionButton.extended(
-              onPressed: () => context.push(AppRoutes.entryNew),
+              onPressed: () => context.push(AppRoutes.quickAdd),
               icon: const Icon(Icons.add),
               label: Text(l10n.homeAddEntry),
             )
@@ -267,7 +267,7 @@ class _Empty extends StatelessWidget {
             ),
             const SizedBox(height: AppSpace.s6),
             FilledButton.icon(
-              onPressed: () => context.push(AppRoutes.entryNew),
+              onPressed: () => context.push(AppRoutes.quickAdd),
               icon: const Icon(Icons.add),
               label: Text(l10n.homeAddEntry),
             ),

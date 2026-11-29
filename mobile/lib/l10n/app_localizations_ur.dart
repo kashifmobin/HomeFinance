@@ -627,4 +627,24 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get filterClearAll => 'سب ہٹائیں';
+
+  @override
+  String get quickAddTitle => 'فوری اندراج';
+
+  @override
+  String get quickAddMoreDetails => 'مزید تفصیل';
+
+  @override
+  String get quickAddBackspace => 'آخری ہندسہ مٹائیں';
+
+  @override
+  String get quickAddDecimal => 'اعشاریہ';
+
+  @override
+  String quickAddAmountSemantics(String amount) {
+    return 'رقم $amount';
+  }
+
+  @override
+  String get quickAddNoteHint => 'نوٹ لکھیں';
 }

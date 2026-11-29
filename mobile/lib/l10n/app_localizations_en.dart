@@ -629,4 +629,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filterClearAll => 'Clear all';
+
+  @override
+  String get quickAddTitle => 'Quick add';
+
+  @override
+  String get quickAddMoreDetails => 'More details';
+
+  @override
+  String get quickAddBackspace => 'Delete last digit';
+
+  @override
+  String get quickAddDecimal => 'Decimal point';
+
+  @override
+  String quickAddAmountSemantics(String amount) {
+    return 'Amount $amount';
+  }
+
+  @override
+  String get quickAddNoteHint => 'Add a note';
 }

@@ -46,8 +46,8 @@ Time estimates assume one developer working with Claude in VS Code; adjust freel
 | 4 | Transfers between accounts, kept out of income and expense totals (TXN-03) | Done |
 | 5 | Transaction list and detail; edit, soft delete with undo; tags and optional person/place (TXN-05, TXN-06) | Done |
 | 6 | Search and filter by date, category, account, method, amount, text and tag, under 300 ms on 50k rows (TXN-09) | Done |
-| 7 | Quick add: amount keypad first, last-used choices prefilled, save in 3 taps or fewer, timed test under 5 s (FAST-01) | Next |
-| 8 | Favourites: one-tap repeat entries suggested from history (FAST-02) | To do |
+| 7 | Quick add: amount keypad first, last-used choices prefilled, save in 3 taps or fewer, timed test under 5 s (FAST-01) | Done |
+| 8 | Favourites: one-tap repeat entries suggested from history (FAST-02) | Next |
 | 9 | One-line entry parser in English and Roman Urdu ("chai 150", "grocery 4200 jazzcash"), with sample tests (FAST-03) | To do |
 | 10 | Reconcile an account with an adjustment transaction; "same as yesterday" and the reconciliation prompt (ACC-03, FAST-12) | To do |
 | 11 | Budgets: monthly total and per category with under 80% / 80–100% / over states; warning banner after saving (BUD-01, BUD-02) | To do |

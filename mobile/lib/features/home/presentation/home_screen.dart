@@ -40,7 +40,7 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push(AppRoutes.entryNew),
+        onPressed: () => context.push(AppRoutes.quickAdd),
         icon: const Icon(Icons.add),
         label: Text(l10n.homeAddEntry),
       ),

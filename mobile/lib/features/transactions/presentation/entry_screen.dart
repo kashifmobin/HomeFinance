@@ -20,6 +20,7 @@ import '../../categories/presentation/category_label.dart';
 import '../data/transactions_repository.dart';
 import '../domain/entry_draft.dart';
 import '../domain/tag_text.dart';
+import 'option_sheet.dart';
 
 /// Categories the signed-in profile can pick for expenses or income.
 final pickableCategoriesProvider = StreamProvider.autoDispose
@@ -32,7 +33,10 @@ final pickableCategoriesProvider = StreamProvider.autoDispose
 /// Add an expense, income or transfer (TXN-01 to TXN-04, TXN-11). Saves to Drift only, so it
 /// works offline. Only the amount and account (and, for a transfer, the target) are required.
 class EntryScreen extends ConsumerStatefulWidget {
-  const EntryScreen({super.key, this.transactionId, this.clock});
+  const EntryScreen({super.key, this.transactionId, this.prefill, this.clock});
+
+  /// Values carried over from quick add ("More details").
+  final EntryPrefill? prefill;
 
   /// Edit this entry (TXN-06) instead of adding one.
   final String? transactionId;
@@ -70,6 +74,16 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
   @override
   void initState() {
     super.initState();
+    final p = widget.prefill;
+    if (p != null) {
+      _type = p.type;
+      _amount.text = p.amountText;
+      _accountId = p.accountId;
+      _method = p.method;
+      _category = p.category;
+      if (p.day != null) _day = p.day!;
+      _note.text = p.note;
+    }
     if (_isEdit) {
       _ready = false;
       _load(widget.transactionId!);
@@ -263,27 +277,8 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
     return DateFormat.yMMMd(locale == 'ur' ? 'ur_PK' : 'en_PK').format(_day);
   }
 
-  Future<T?> _pick<T>(List<(T, Widget?, String)> options, T selected) => showModalBottomSheet<T>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (context) => ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
-      child: ListView(
-        shrinkWrap: true,
-        children: [
-          for (final (value, leading, label) in options)
-            ListTile(
-              leading: leading,
-              title: Text(label),
-              selected: value == selected,
-              trailing: value == selected ? const Icon(Icons.check) : null,
-              onTap: () => Navigator.of(context).pop(value),
-            ),
-        ],
-      ),
-    ),
-  );
+  Future<T?> _pick<T>(List<(T, Widget?, String)> options, T selected) =>
+      showOptionSheet(context, options, selected);
 
   @override
   Widget build(BuildContext context) {
@@ -305,7 +300,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
     if (!_isEdit && accountsAsync.hasValue && accounts.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.entryTitle)),
-        body: _NoAccounts(onAdd: () => context.pushReplacement(AppRoutes.accountNew)),
+        body: NoAccountsPrompt(onAdd: () => context.pushReplacement(AppRoutes.accountNew)),
       );
     }
 
@@ -538,6 +533,28 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
   }
 }
 
+/// What quick add hands to the full form.
+@immutable
+class EntryPrefill {
+  const EntryPrefill({
+    required this.type,
+    this.amountText = '',
+    this.accountId,
+    this.method,
+    this.category,
+    this.day,
+    this.note = '',
+  });
+
+  final EntryType type;
+  final String amountText;
+  final String? accountId;
+  final PayMethod? method;
+  final CategoryRow? category;
+  final DateTime? day;
+  final String note;
+}
+
 /// A "label / current value" row that opens a picker.
 class _PickerRow extends StatelessWidget {
   const _PickerRow({
@@ -596,8 +613,9 @@ class _PickerRow extends StatelessWidget {
   }
 }
 
-class _NoAccounts extends StatelessWidget {
-  const _NoAccounts({required this.onAdd});
+/// Shown instead of an entry form when there is no account to use yet.
+class NoAccountsPrompt extends StatelessWidget {
+  const NoAccountsPrompt({super.key, required this.onAdd});
 
   final VoidCallback onAdd;
 

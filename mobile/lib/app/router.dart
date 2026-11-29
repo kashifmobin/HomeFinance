@@ -13,6 +13,7 @@ import '../features/home/presentation/home_screen.dart';
 import '../features/settings/presentation/language_screen.dart';
 import '../features/transactions/presentation/activity_screen.dart';
 import '../features/transactions/presentation/entry_screen.dart';
+import '../features/transactions/presentation/quick_add_screen.dart';
 
 abstract final class AppRoutes {
   /// First run: pick a language before anything else (UX_FLOWS.md onboarding step 1).
@@ -36,6 +37,9 @@ abstract final class AppRoutes {
 
   /// Add an expense or income (quick add replaces this entry point in slice 7).
   static const entryNew = '/entry/new';
+
+  /// Quick add (FAST-01): keypad first, last-used choices. The main way to add an entry.
+  static const quickAdd = '/quick-add';
   static String entryEdit(String id) => '/entry/$id';
 
   /// Entries list (from Home until the bottom bar arrives).
@@ -83,7 +87,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const LanguageScreen(firstRun: false),
       ),
       GoRoute(path: AppRoutes.appLock, builder: (context, state) => const AppLockSettingsScreen()),
-      GoRoute(path: AppRoutes.entryNew, builder: (context, state) => const EntryScreen()),
+      GoRoute(
+        path: AppRoutes.entryNew,
+        builder: (context, state) => EntryScreen(prefill: state.extra as EntryPrefill?),
+      ),
+      GoRoute(path: AppRoutes.quickAdd, builder: (context, state) => const QuickAddScreen()),
       GoRoute(
         path: '/entry/:id',
         builder: (context, state) => EntryScreen(transactionId: state.pathParameters['id']),

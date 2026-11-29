@@ -1,0 +1,410 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' hide TextDirection;
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/router.dart';
+import '../../../app/theme/tokens/colors.dart';
+import '../../../app/theme/tokens/spacing.dart';
+import '../../../core/db/app_database.dart';
+import '../../../core/db/daos/accounts_dao.dart';
+import '../../../core/db/db_providers.dart';
+import '../../../core/db/tables/ledger_enums.dart';
+import '../../../core/money/currency.dart';
+import '../../../core/money/money_formatter.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../accounts/domain/account_kind.dart';
+import '../../accounts/domain/accounts_providers.dart';
+import '../../accounts/presentation/account_icon.dart';
+import '../../categories/presentation/category_label.dart';
+import '../data/transactions_repository.dart';
+import '../domain/amount_keypad.dart';
+import '../domain/entry_draft.dart';
+import '../domain/quick_add_defaults.dart';
+import 'entry_screen.dart';
+import 'option_sheet.dart';
+
+/// Quick add (FAST-01): the keypad is open at once and the account, method and category start
+/// from the last entry of the same type. A cash expense is the "+" tap, the digits, and Save.
+/// No field is required beyond the amount; anything else is in "More details".
+class QuickAddScreen extends ConsumerStatefulWidget {
+  const QuickAddScreen({super.key, this.clock});
+
+  /// For tests.
+  final DateTime Function()? clock;
+
+  @override
+  ConsumerState<QuickAddScreen> createState() => _QuickAddScreenState();
+}
+
+class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
+  final _note = TextEditingController();
+  EntryType _type = EntryType.expense;
+  String _text = '';
+  AccountRow? _account;
+  PayMethod _method = PayMethod.cash;
+  CategoryRow? _category;
+  late DateTime _day = _today();
+  bool _noteOpen = false;
+  bool _loaded = false;
+  bool _saving = false;
+  String? _error;
+
+  DateTime _now() => (widget.clock ?? DateTime.now)();
+  DateTime _today() {
+    final n = _now();
+    return DateTime(n.year, n.month, n.day);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDefaults();
+  }
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  Currency get _currency => Currency.tryFromCode(_account?.currency ?? 'PKR') ?? Currency.pkr;
+
+  Future<void> _loadDefaults() async {
+    final profileId = ref.read(currentProfileIdProvider);
+    if (profileId == null) return;
+    final accounts = (await ref.read(accountsDaoProvider).watchBalances(profileId).first)
+        .map((b) => b.account)
+        .where((a) => a.archivedAt == null)
+        .toList();
+    final last = await ref.read(transactionsDaoProvider).lastEntered(profileId, _type.txnType);
+    final categoryId = last?.categoryId;
+    final category = categoryId == null
+        ? null
+        : await ref.read(categoriesDaoProvider).findById(categoryId);
+    final d = QuickAddDefaults.resolve(
+      last: last,
+      openAccounts: accounts,
+      categories: {?categoryId: ?category},
+    );
+    if (!mounted) return;
+    setState(() {
+      _account = d.account;
+      _method = d.method;
+      _category = d.category;
+      _loaded = true;
+    });
+  }
+
+  void _press(KeypadKey key) => setState(() {
+    _text = AmountKeypad.press(_text, key, _currency);
+    _error = null;
+  });
+
+  void _switchType(EntryType type) {
+    if (type == _type) return;
+    setState(() => _type = type);
+    _loadDefaults();
+  }
+
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
+    final input = EntryDraft(
+      type: _type,
+      amountText: _text,
+      currency: _currency,
+      accountId: _account?.id,
+      method: _method,
+      purpose: _category?.purpose ?? PurposeType.spend,
+      occurredOn: _day,
+      categoryId: _category?.id,
+      note: _note.text,
+    ).validate();
+    if (input == null) return;
+    setState(() => _saving = true);
+    final repo = ref.read(transactionsRepositoryProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final id = await repo.create(input);
+      if (!mounted) return;
+      context.pop();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.entrySaved(_type.name)),
+          action: SnackBarAction(label: l10n.entryUndo, onPressed: () => repo.undoCreate(id)),
+        ),
+      );
+    } on EntrySaveException {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = l10n.entryErrorAccountMissing;
+      });
+      unawaited(_loadDefaults());
+    }
+  }
+
+  void _moreDetails() => context.pushReplacement(
+    AppRoutes.entryNew,
+    extra: EntryPrefill(
+      type: _type,
+      amountText: _text,
+      accountId: _account?.id,
+      method: _method,
+      category: _category,
+      day: _day,
+      note: _note.text,
+    ),
+  );
+
+  Future<void> _pickAccount(List<AccountRow> accounts) async {
+    final picked = await showOptionSheet<String>(context, [
+      for (final a in accounts)
+        (a.id, AccountIcon(AccountKind.of(a.type, a.provider), size: 32), a.name),
+    ], _account?.id);
+    if (picked == null || !mounted) return;
+    final account = accounts.firstWhere((a) => a.id == picked);
+    setState(() {
+      _account = account;
+      _method = defaultMethodFor(AccountKind.of(account.type, account.provider));
+      _text = AmountKeypad.value(_text, _currency) == null ? '' : _text;
+    });
+  }
+
+  Future<void> _pickCategory(AppLocalizations l10n) async {
+    final profileId = ref.read(currentProfileIdProvider);
+    if (profileId == null) return;
+    final categories = await ref
+        .read(categoriesDaoProvider)
+        .watchPickable(profileId, _type.categoryKind!)
+        .first;
+    if (!mounted) return;
+    // '' = uncategorized (null means the sheet was dismissed).
+    final picked = await showOptionSheet<String>(context, [
+      ('', null, l10n.entryUncategorized),
+      for (final c in categories) (c.id, null, categoryLabel(l10n, c)),
+    ], _category?.id ?? '');
+    if (picked == null || !mounted) return;
+    setState(() => _category = categories.where((c) => c.id == picked).firstOrNull);
+  }
+
+  Future<void> _pickDay() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _day,
+      firstDate: DateTime(2000),
+      lastDate: _today(),
+    );
+    if (picked != null) setState(() => _day = picked);
+  }
+
+  String _dayLabel(AppLocalizations l10n, String locale) {
+    final today = _today();
+    if (_day == today) return l10n.entryToday;
+    if (_day == today.subtract(const Duration(days: 1))) return l10n.entryYesterday;
+    return DateFormat.MMMd(locale == 'ur' ? 'ur_PK' : 'en_PK').format(_day);
+  }
+
+  /// "Rs 1,500.5" while typing: grouped whole part, the decimals as typed.
+  String _display(String locale) {
+    final symbol = MoneyFormatter.symbolFor(_currency);
+    if (_text.isEmpty) return '$symbol 0';
+    final dot = _text.indexOf('.');
+    final whole = dot < 0 ? _text : _text.substring(0, dot);
+    final grouped = NumberFormat.decimalPattern(locale == 'ur' ? 'ur_PK' : 'en_PK')
+        .format(int.parse(whole.isEmpty ? '0' : whole));
+    return '$symbol $grouped${dot < 0 ? '' : _text.substring(dot)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final colors = AppColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final accountsAsync = ref.watch(accountBalancesProvider);
+    final accounts = [for (final b in accountsAsync.value ?? const <AccountBalance>[]) b.account]
+        .where((a) => a.archivedAt == null)
+        .toList();
+
+    if (accountsAsync.hasValue && accounts.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.quickAddTitle)),
+        body: NoAccountsPrompt(onAdd: () => context.pushReplacement(AppRoutes.accountNew)),
+      );
+    }
+
+    final canSave = _loaded && !_saving && AmountKeypad.value(_text, _currency) != null;
+    final display = _display(locale);
+    final account = _account;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.quickAddTitle),
+        actions: [TextButton(onPressed: _moreDetails, child: Text(l10n.quickAddMoreDetails))],
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: AppSpace.gutterMobile,
+                  vertical: AppSpace.s2,
+                ),
+                children: [
+                  SegmentedButton<EntryType>(
+                    segments: [
+                      for (final t in [EntryType.expense, EntryType.income])
+                        ButtonSegment(value: t, label: Text(l10n.entryType(t.name))),
+                    ],
+                    selected: {_type},
+                    showSelectedIcon: false,
+                    onSelectionChanged: (s) => _switchType(s.single),
+                  ),
+                  const SizedBox(height: AppSpace.s4),
+                  Semantics(
+                    liveRegion: true,
+                    label: l10n.quickAddAmountSemantics(display),
+                    excludeSemantics: true,
+                    child: Directionality(
+                      textDirection: TextDirection.ltr, // amounts read left to right
+                      child: Text(
+                        display,
+                        textAlign: TextAlign.center,
+                        style: text.displaySmall?.copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                          color: _text.isEmpty ? colors.inkMuted : colors.ink,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.s4),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: AppSpace.s2,
+                    runSpacing: AppSpace.s2,
+                    children: [
+                      if (account != null)
+                        ActionChip(
+                          avatar: AccountIcon(
+                            AccountKind.of(account.type, account.provider),
+                            size: 24,
+                          ),
+                          label: Text(account.name),
+                          onPressed: () => _pickAccount(accounts),
+                        ),
+                      ActionChip(
+                        label: Text(
+                          _category == null
+                              ? l10n.entryUncategorized
+                              : categoryLabel(l10n, _category!),
+                        ),
+                        onPressed: () => _pickCategory(l10n),
+                      ),
+                      ActionChip(label: Text(_dayLabel(l10n, locale)), onPressed: _pickDay),
+                      if (!_noteOpen)
+                        ActionChip(
+                          avatar: const Icon(Icons.edit_note),
+                          label: Text(l10n.quickAddNoteHint),
+                          onPressed: () => setState(() => _noteOpen = true),
+                        ),
+                    ],
+                  ),
+                  if (_noteOpen) ...[
+                    const SizedBox(height: AppSpace.s2),
+                    TextField(
+                      controller: _note,
+                      autofocus: true,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: InputDecoration(labelText: l10n.entryNoteLabel),
+                    ),
+                  ],
+                  if (_error != null) ...[
+                    const SizedBox(height: AppSpace.s2),
+                    Text(_error!, style: text.bodyMedium?.copyWith(color: colors.danger)),
+                  ],
+                ],
+              ),
+            ),
+            _Keypad(onKey: _press),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                AppSpace.gutterMobile,
+                AppSpace.s2,
+                AppSpace.gutterMobile,
+                AppSpace.s4,
+              ),
+              child: FilledButton(
+                onPressed: canSave ? _save : null,
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                child: Text(l10n.entrySave),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The app's own number pad: same layout in both languages (digits are always 0–9, left to
+/// right, like phone dial pads), so Urdu keyboards and their digits don't get in the way.
+class _Keypad extends StatelessWidget {
+  const _Keypad({required this.onKey});
+
+  final ValueChanged<KeypadKey> onKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    Widget key(KeypadKey k, Widget label, {String? semantics}) => Expanded(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(AppSpace.s1),
+        child: Semantics(
+          button: true,
+          label: semantics,
+          excludeSemantics: semantics != null,
+          child: TextButton(
+            onPressed: () => onKey(k),
+            style: TextButton.styleFrom(
+              minimumSize: const Size.fromHeight(56),
+              textStyle: text.headlineSmall,
+            ),
+            child: label,
+          ),
+        ),
+      ),
+    );
+    Widget digit(String d) => key(DigitKey(d), Text(d));
+
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.s2),
+        child: Column(
+          children: [
+            Row(children: [digit('1'), digit('2'), digit('3')]),
+            Row(children: [digit('4'), digit('5'), digit('6')]),
+            Row(children: [digit('7'), digit('8'), digit('9')]),
+            Row(
+              children: [
+                digit('00'),
+                digit('0'),
+                key(const DecimalKey(), const Text('.'), semantics: l10n.quickAddDecimal),
+                key(
+                  const BackspaceKey(),
+                  const Icon(Icons.backspace_outlined),
+                  semantics: l10n.quickAddBackspace,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

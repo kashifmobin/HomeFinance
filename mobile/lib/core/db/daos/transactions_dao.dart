@@ -4,6 +4,7 @@ import 'package:meta/meta.dart';
 import '../../money/currency.dart';
 import '../../money/money.dart';
 import '../app_database.dart';
+import '../tables/ledger_enums.dart';
 import '../tables/transaction_tags.dart';
 import '../tables/transactions.dart';
 import 'transaction_query.dart';
@@ -172,6 +173,18 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase> with _$TransactionsD
 
   static String _escapeLike(String s) =>
       s.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
+
+  /// The profile's most recently entered live transaction of [type] (by `created_at`), for
+  /// quick-add defaults.
+  Future<TransactionRow?> lastEntered(String profileId, TxnType type) =>
+      (select(transactions)
+            ..where(
+              (t) =>
+                  t.profileId.equals(profileId) & t.deletedAt.isNull() & t.type.equalsValue(type),
+            )
+            ..orderBy([(t) => OrderingTerm.desc(t.createdAt), (t) => OrderingTerm.desc(t.id)])
+            ..limit(1))
+          .getSingleOrNull();
 
   /// Soft-deletes a transaction (TXN-06). Returns false if it was missing or already deleted.
   Future<bool> softDelete(String id, {required DateTime at}) async {

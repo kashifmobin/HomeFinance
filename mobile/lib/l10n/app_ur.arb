@@ -166,5 +166,11 @@
   "filterAmountMax": "زیادہ سے زیادہ",
   "filterTagLabel": "ٹیگ",
   "filterShowResults": "نتائج دکھائیں",
-  "filterClearAll": "سب ہٹائیں"
+  "filterClearAll": "سب ہٹائیں",
+  "quickAddTitle": "فوری اندراج",
+  "quickAddMoreDetails": "مزید تفصیل",
+  "quickAddBackspace": "آخری ہندسہ مٹائیں",
+  "quickAddDecimal": "اعشاریہ",
+  "quickAddAmountSemantics": "رقم {amount}",
+  "quickAddNoteHint": "نوٹ لکھیں"
 }

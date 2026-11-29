@@ -10,11 +10,12 @@
 Secondary (from Home/Profile): Accounts, Goals, Bills, Budgets, Gifts, People ledger, Settings.
 
 ## Flow 1 — Quick add (target: under 5 seconds)
-1. Tap ＋ → numeric keypad is already open, cursor on amount.
+1. Tap ＋ → the app's own number keypad is already open (0–9, 00, decimal point, backspace; same left-to-right layout in Urdu).
 2. Below: chips for **Account/Method** (last used preselected), **Category** (most likely preselected from time of day and history), **Date** (today).
 3. Optional note field ("why") collapsed; tap to expand.
 4. Tap **Save** → returns to previous screen, snackbar with **Undo**.
-5. Toggle at top: Expense | Income | Transfer.
+5. Toggle at top: Expense | Income. Transfers, payment method, tags and "who or where" are in **More details** (the full form, keeping what was typed).
+6. Defaults come from the last entry of the same type; on first use: first account, its usual method, no category (time-of-day guessing later).
 
 Rules: never block saving for missing optional fields; default category "Uncategorized" is allowed and can be fixed later.
 
