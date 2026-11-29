@@ -246,5 +246,14 @@
   "insightsTrend": "آمدنی اور خرچ",
   "insightsTrendSemantics": "{label}: آمدنی {income}، خرچ {expense}",
   "insightsByMethod": "ادائیگی کے طریقے کے لحاظ سے",
-  "insightsRowSemantics": "{name}، {amount}، {percent}%"
+  "insightsRowSemantics": "{name}، {amount}، {percent}%",
+  "homeMenuReminder": "شام کی یاد دہانی",
+  "reminderTitle": "شام کی یاد دہانی",
+  "reminderSwitch": "آج کا خرچ لکھنے کی یاد دلائیں",
+  "reminderTime": "وقت",
+  "reminderHelp": "روزانہ اس وقت ایک اطلاع۔ اسے دبا کر فوری اندراج کھولیں۔ کچھ بھی کہیں نہیں بھیجا جاتا۔",
+  "reminderPermissionDenied": "Home Ledger کی اطلاعات بند ہیں۔ فون کی سیٹنگز میں انہیں آن کریں۔",
+  "nudgeTitle": "آج کوئی نقد خرچ ہوا؟",
+  "nudgeBody": "چند سیکنڈ میں لکھ لیں۔",
+  "nudgeChannel": "شام کی یاد دہانی"
 }

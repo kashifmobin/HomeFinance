@@ -20,6 +20,9 @@ class AppSettings extends Table {
   /// The signed-in user's own profile (null when signed out).
   TextColumn get currentProfileId => text().nullable()();
 
+  /// Evening reminder time as minutes after midnight (FAST-06); null = off. v7.
+  IntColumn get nudgeMinutes => integer().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 

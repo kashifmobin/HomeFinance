@@ -1574,6 +1574,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}, {amount}, {percent}%'**
   String insightsRowSemantics(String name, String amount, int percent);
+
+  /// Home menu item for the evening reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening reminder'**
+  String get homeMenuReminder;
+
+  /// Title of the reminder settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening reminder'**
+  String get reminderTitle;
+
+  /// Switch that turns the reminder on.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me to add today\'s spending'**
+  String get reminderSwitch;
+
+  /// Reminder time row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get reminderTime;
+
+  /// Explains the reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'A notification at this time each day. Tap it to open quick add. Nothing is sent anywhere.'**
+  String get reminderHelp;
+
+  /// When notification permission is refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for Home Ledger. Turn them on in your phone\'s settings.'**
+  String get reminderPermissionDenied;
+
+  /// The evening reminder notification title.
+  ///
+  /// In en, this message translates to:
+  /// **'Any cash spending today?'**
+  String get nudgeTitle;
+
+  /// The evening reminder notification body.
+  ///
+  /// In en, this message translates to:
+  /// **'Add it in a few seconds.'**
+  String get nudgeBody;
+
+  /// Android notification channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening reminder'**
+  String get nudgeChannel;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

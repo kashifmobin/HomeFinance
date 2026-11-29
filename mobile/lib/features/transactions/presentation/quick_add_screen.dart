@@ -34,7 +34,10 @@ import 'option_sheet.dart';
 /// from the last entry of the same type. A cash expense is the "+" tap, the digits, and Save.
 /// No field is required beyond the amount; anything else is in "More details".
 class QuickAddScreen extends ConsumerStatefulWidget {
-  const QuickAddScreen({super.key, this.clock});
+  const QuickAddScreen({super.key, this.clock, this.initialType = EntryType.expense});
+
+  /// Expense, or income for shortcuts such as "Add Eidi".
+  final EntryType initialType;
 
   /// For tests.
   final DateTime Function()? clock;
@@ -52,7 +55,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
 
   /// Bumped on every typed change, so a slower lookup can't apply an older line.
   int _lineSeq = 0;
-  EntryType _type = EntryType.expense;
+  late EntryType _type = widget.initialType;
   String _text = '';
   AccountRow? _account;
   PayMethod _method = PayMethod.cash;

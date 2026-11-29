@@ -13,6 +13,8 @@ import '../features/budgets/presentation/budgets_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/insights/presentation/insights_screen.dart';
 import '../features/settings/presentation/language_screen.dart';
+import '../features/settings/presentation/reminder_screen.dart';
+import '../features/transactions/domain/entry_draft.dart';
 import '../features/transactions/presentation/activity_screen.dart';
 import '../features/transactions/presentation/entry_screen.dart';
 import '../features/transactions/presentation/quick_add_screen.dart';
@@ -42,6 +44,10 @@ abstract final class AppRoutes {
 
   /// Quick add (FAST-01): keypad first, last-used choices. The main way to add an entry.
   static const quickAdd = '/quick-add';
+  static const quickAddIncome = '/quick-add?type=income';
+
+  /// Evening reminder settings (FAST-06).
+  static const reminder = '/reminder';
   static String entryEdit(String id) => '/entry/$id';
 
   /// Entries list (from Home until the bottom bar arrives).
@@ -99,7 +105,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.entryNew,
         builder: (context, state) => EntryScreen(prefill: state.extra as EntryPrefill?),
       ),
-      GoRoute(path: AppRoutes.quickAdd, builder: (context, state) => const QuickAddScreen()),
+      GoRoute(
+        path: AppRoutes.quickAdd,
+        builder: (context, state) => QuickAddScreen(
+          initialType: state.uri.queryParameters['type'] == 'income'
+              ? EntryType.income
+              : EntryType.expense,
+        ),
+      ),
+      GoRoute(path: AppRoutes.reminder, builder: (context, state) => const ReminderScreen()),
       GoRoute(
         path: '/entry/:id',
         builder: (context, state) => EntryScreen(transactionId: state.pathParameters['id']),

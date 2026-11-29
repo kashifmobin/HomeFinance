@@ -31,6 +31,14 @@ class SettingsDao extends DatabaseAccessor<AppDatabase> with _$SettingsDaoMixin 
   Future<void> setCurrentProfile(String? profileId) =>
       _update(AppSettingsCompanion(currentProfileId: Value(profileId)));
 
+  /// Evening reminder time in minutes after midnight, or null to turn it off.
+  Future<void> setNudgeMinutes(int? minutes) {
+    if (minutes != null && (minutes < 0 || minutes >= 24 * 60)) {
+      throw RangeError.range(minutes, 0, 24 * 60 - 1, 'minutes');
+    }
+    return _update(AppSettingsCompanion(nudgeMinutes: Value(minutes)));
+  }
+
   Future<void> _update(AppSettingsCompanion changes) async {
     await (update(appSettings)..where((s) => s.id.equals(1))).write(changes);
   }

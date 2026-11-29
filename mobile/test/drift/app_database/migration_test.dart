@@ -14,6 +14,7 @@ import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
+import 'generated/schema_v7.dart' as v7;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -270,6 +271,30 @@ void main() {
       validateItems: (newDb) async {
         expect((await newDb.select(newDb.accounts).getSingle()).id, 'cash');
         expect(await newDb.select(newDb.budgets).get(), isEmpty);
+      },
+    );
+  });
+
+  test('v6 to v7 keeps settings; the reminder starts off', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 6,
+      newVersion: 7,
+      createOld: v6.DatabaseAtV6.new,
+      createNew: v7.DatabaseAtV7.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.appSettings,
+          v6.AppSettingsCompanion.insert(
+            id: const Value(1),
+            installId: 'install-1',
+            locale: const Value('ur'),
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        final s = await newDb.select(newDb.appSettings).getSingle();
+        expect((s.installId, s.locale, s.nudgeMinutes), ('install-1', 'ur', null));
       },
     );
   });

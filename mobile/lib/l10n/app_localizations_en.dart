@@ -958,4 +958,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String insightsRowSemantics(String name, String amount, int percent) {
     return '$name, $amount, $percent%';
   }
+
+  @override
+  String get homeMenuReminder => 'Evening reminder';
+
+  @override
+  String get reminderTitle => 'Evening reminder';
+
+  @override
+  String get reminderSwitch => 'Remind me to add today\'s spending';
+
+  @override
+  String get reminderTime => 'Time';
+
+  @override
+  String get reminderHelp =>
+      'A notification at this time each day. Tap it to open quick add. Nothing is sent anywhere.';
+
+  @override
+  String get reminderPermissionDenied =>
+      'Notifications are off for Home Ledger. Turn them on in your phone\'s settings.';
+
+  @override
+  String get nudgeTitle => 'Any cash spending today?';
+
+  @override
+  String get nudgeBody => 'Add it in a few seconds.';
+
+  @override
+  String get nudgeChannel => 'Evening reminder';
 }

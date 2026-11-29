@@ -852,6 +852,15 @@ class $AppSettingsTable extends AppSettings with TableInfo<$AppSettingsTable, Ap
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _nudgeMinutesMeta = const VerificationMeta('nudgeMinutes');
+  @override
+  late final GeneratedColumn<int> nudgeMinutes = GeneratedColumn<int>(
+    'nudge_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -860,6 +869,7 @@ class $AppSettingsTable extends AppSettings with TableInfo<$AppSettingsTable, Ap
     themeMode,
     onboardingCompletedAt,
     currentProfileId,
+    nudgeMinutes,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -902,6 +912,12 @@ class $AppSettingsTable extends AppSettings with TableInfo<$AppSettingsTable, Ap
         currentProfileId.isAcceptableOrUnknown(data['current_profile_id']!, _currentProfileIdMeta),
       );
     }
+    if (data.containsKey('nudge_minutes')) {
+      context.handle(
+        _nudgeMinutesMeta,
+        nudgeMinutes.isAcceptableOrUnknown(data['nudge_minutes']!, _nudgeMinutesMeta),
+      );
+    }
     return context;
   }
 
@@ -934,6 +950,10 @@ class $AppSettingsTable extends AppSettings with TableInfo<$AppSettingsTable, Ap
         DriftSqlType.string,
         data['${effectivePrefix}current_profile_id'],
       ),
+      nudgeMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}nudge_minutes'],
+      ),
     );
   }
 
@@ -959,6 +979,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
 
   /// The signed-in user's own profile (null when signed out).
   final String? currentProfileId;
+
+  /// Evening reminder time as minutes after midnight (FAST-06); null = off. v7.
+  final int? nudgeMinutes;
   const AppSettingsRow({
     required this.id,
     required this.installId,
@@ -966,6 +989,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     required this.themeMode,
     this.onboardingCompletedAt,
     this.currentProfileId,
+    this.nudgeMinutes,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -984,6 +1008,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     if (!nullToAbsent || currentProfileId != null) {
       map['current_profile_id'] = Variable<String>(currentProfileId);
     }
+    if (!nullToAbsent || nudgeMinutes != null) {
+      map['nudge_minutes'] = Variable<int>(nudgeMinutes);
+    }
     return map;
   }
 
@@ -999,6 +1026,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       currentProfileId: currentProfileId == null && nullToAbsent
           ? const Value.absent()
           : Value(currentProfileId),
+      nudgeMinutes: nudgeMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nudgeMinutes),
     );
   }
 
@@ -1013,6 +1043,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       ),
       onboardingCompletedAt: serializer.fromJson<DateTime?>(json['onboardingCompletedAt']),
       currentProfileId: serializer.fromJson<String?>(json['currentProfileId']),
+      nudgeMinutes: serializer.fromJson<int?>(json['nudgeMinutes']),
     );
   }
   @override
@@ -1027,6 +1058,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       ),
       'onboardingCompletedAt': serializer.toJson<DateTime?>(onboardingCompletedAt),
       'currentProfileId': serializer.toJson<String?>(currentProfileId),
+      'nudgeMinutes': serializer.toJson<int?>(nudgeMinutes),
     };
   }
 
@@ -1037,6 +1069,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     AppThemeMode? themeMode,
     Value<DateTime?> onboardingCompletedAt = const Value.absent(),
     Value<String?> currentProfileId = const Value.absent(),
+    Value<int?> nudgeMinutes = const Value.absent(),
   }) => AppSettingsRow(
     id: id ?? this.id,
     installId: installId ?? this.installId,
@@ -1046,6 +1079,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
         ? onboardingCompletedAt.value
         : this.onboardingCompletedAt,
     currentProfileId: currentProfileId.present ? currentProfileId.value : this.currentProfileId,
+    nudgeMinutes: nudgeMinutes.present ? nudgeMinutes.value : this.nudgeMinutes,
   );
   AppSettingsRow copyWithCompanion(AppSettingsCompanion data) {
     return AppSettingsRow(
@@ -1059,6 +1093,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       currentProfileId: data.currentProfileId.present
           ? data.currentProfileId.value
           : this.currentProfileId,
+      nudgeMinutes: data.nudgeMinutes.present ? data.nudgeMinutes.value : this.nudgeMinutes,
     );
   }
 
@@ -1070,14 +1105,22 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           ..write('locale: $locale, ')
           ..write('themeMode: $themeMode, ')
           ..write('onboardingCompletedAt: $onboardingCompletedAt, ')
-          ..write('currentProfileId: $currentProfileId')
+          ..write('currentProfileId: $currentProfileId, ')
+          ..write('nudgeMinutes: $nudgeMinutes')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, installId, locale, themeMode, onboardingCompletedAt, currentProfileId);
+  int get hashCode => Object.hash(
+    id,
+    installId,
+    locale,
+    themeMode,
+    onboardingCompletedAt,
+    currentProfileId,
+    nudgeMinutes,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1087,7 +1130,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           other.locale == this.locale &&
           other.themeMode == this.themeMode &&
           other.onboardingCompletedAt == this.onboardingCompletedAt &&
-          other.currentProfileId == this.currentProfileId);
+          other.currentProfileId == this.currentProfileId &&
+          other.nudgeMinutes == this.nudgeMinutes);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
@@ -1097,6 +1141,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
   final Value<AppThemeMode> themeMode;
   final Value<DateTime?> onboardingCompletedAt;
   final Value<String?> currentProfileId;
+  final Value<int?> nudgeMinutes;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.installId = const Value.absent(),
@@ -1104,6 +1149,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.themeMode = const Value.absent(),
     this.onboardingCompletedAt = const Value.absent(),
     this.currentProfileId = const Value.absent(),
+    this.nudgeMinutes = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -1112,6 +1158,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.themeMode = const Value.absent(),
     this.onboardingCompletedAt = const Value.absent(),
     this.currentProfileId = const Value.absent(),
+    this.nudgeMinutes = const Value.absent(),
   }) : installId = Value(installId);
   static Insertable<AppSettingsRow> custom({
     Expression<int>? id,
@@ -1120,6 +1167,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     Expression<String>? themeMode,
     Expression<DateTime>? onboardingCompletedAt,
     Expression<String>? currentProfileId,
+    Expression<int>? nudgeMinutes,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1128,6 +1176,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
       if (themeMode != null) 'theme_mode': themeMode,
       if (onboardingCompletedAt != null) 'onboarding_completed_at': onboardingCompletedAt,
       if (currentProfileId != null) 'current_profile_id': currentProfileId,
+      if (nudgeMinutes != null) 'nudge_minutes': nudgeMinutes,
     });
   }
 
@@ -1138,6 +1187,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     Value<AppThemeMode>? themeMode,
     Value<DateTime?>? onboardingCompletedAt,
     Value<String?>? currentProfileId,
+    Value<int?>? nudgeMinutes,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -1146,6 +1196,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
       themeMode: themeMode ?? this.themeMode,
       onboardingCompletedAt: onboardingCompletedAt ?? this.onboardingCompletedAt,
       currentProfileId: currentProfileId ?? this.currentProfileId,
+      nudgeMinutes: nudgeMinutes ?? this.nudgeMinutes,
     );
   }
 
@@ -1172,6 +1223,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     if (currentProfileId.present) {
       map['current_profile_id'] = Variable<String>(currentProfileId.value);
     }
+    if (nudgeMinutes.present) {
+      map['nudge_minutes'] = Variable<int>(nudgeMinutes.value);
+    }
     return map;
   }
 
@@ -1183,7 +1237,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
           ..write('locale: $locale, ')
           ..write('themeMode: $themeMode, ')
           ..write('onboardingCompletedAt: $onboardingCompletedAt, ')
-          ..write('currentProfileId: $currentProfileId')
+          ..write('currentProfileId: $currentProfileId, ')
+          ..write('nudgeMinutes: $nudgeMinutes')
           ..write(')'))
         .toString();
   }
@@ -6856,6 +6911,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder = AppSettingsCompanion Function
   Value<AppThemeMode> themeMode,
   Value<DateTime?> onboardingCompletedAt,
   Value<String?> currentProfileId,
+  Value<int?> nudgeMinutes,
 });
 typedef $$AppSettingsTableUpdateCompanionBuilder = AppSettingsCompanion Function({
   Value<int> id,
@@ -6864,6 +6920,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder = AppSettingsCompanion Function
   Value<AppThemeMode> themeMode,
   Value<DateTime?> onboardingCompletedAt,
   Value<String?> currentProfileId,
+  Value<int?> nudgeMinutes,
 });
 
 class $$AppSettingsTableFilterComposer extends Composer<_$AppDatabase, $AppSettingsTable> {
@@ -6898,6 +6955,9 @@ class $$AppSettingsTableFilterComposer extends Composer<_$AppDatabase, $AppSetti
     column: $table.currentProfileId,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<int> get nudgeMinutes =>
+      $composableBuilder(column: $table.nudgeMinutes, builder: (column) => ColumnFilters(column));
 }
 
 class $$AppSettingsTableOrderingComposer extends Composer<_$AppDatabase, $AppSettingsTable> {
@@ -6929,6 +6989,9 @@ class $$AppSettingsTableOrderingComposer extends Composer<_$AppDatabase, $AppSet
     column: $table.currentProfileId,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get nudgeMinutes =>
+      $composableBuilder(column: $table.nudgeMinutes, builder: (column) => ColumnOrderings(column));
 }
 
 class $$AppSettingsTableAnnotationComposer extends Composer<_$AppDatabase, $AppSettingsTable> {
@@ -6955,6 +7018,9 @@ class $$AppSettingsTableAnnotationComposer extends Composer<_$AppDatabase, $AppS
 
   GeneratedColumn<String> get currentProfileId =>
       $composableBuilder(column: $table.currentProfileId, builder: (column) => column);
+
+  GeneratedColumn<int> get nudgeMinutes =>
+      $composableBuilder(column: $table.nudgeMinutes, builder: (column) => column);
 }
 
 class $$AppSettingsTableTableManager
@@ -6989,6 +7055,7 @@ class $$AppSettingsTableTableManager
                 Value<AppThemeMode> themeMode = const Value.absent(),
                 Value<DateTime?> onboardingCompletedAt = const Value.absent(),
                 Value<String?> currentProfileId = const Value.absent(),
+                Value<int?> nudgeMinutes = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 installId: installId,
@@ -6996,6 +7063,7 @@ class $$AppSettingsTableTableManager
                 themeMode: themeMode,
                 onboardingCompletedAt: onboardingCompletedAt,
                 currentProfileId: currentProfileId,
+                nudgeMinutes: nudgeMinutes,
               ),
           createCompanionCallback:
               ({
@@ -7005,6 +7073,7 @@ class $$AppSettingsTableTableManager
                 Value<AppThemeMode> themeMode = const Value.absent(),
                 Value<DateTime?> onboardingCompletedAt = const Value.absent(),
                 Value<String?> currentProfileId = const Value.absent(),
+                Value<int?> nudgeMinutes = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 installId: installId,
@@ -7012,6 +7081,7 @@ class $$AppSettingsTableTableManager
                 themeMode: themeMode,
                 onboardingCompletedAt: onboardingCompletedAt,
                 currentProfileId: currentProfileId,
+                nudgeMinutes: nudgeMinutes,
               ),
           withReferenceMapper: (p0) => p0
               .map(

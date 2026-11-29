@@ -416,7 +416,8 @@ create table app_settings (               -- exactly one row (id = 1)
   locale text check (locale in ('en','ur')), -- null = follow the phone
   theme_mode text not null default 'system', -- system | light | dark
   onboarding_completed_at text,           -- ISO-8601 UTC
-  current_profile_id text                 -- signed-in user's own profile; null when signed out
+  current_profile_id text,                -- signed-in user's own profile; null when signed out
+  nudge_minutes integer                   -- evening reminder time, minutes after midnight; null = off (FAST-06)
 );
 ```
 

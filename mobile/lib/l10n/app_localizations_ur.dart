@@ -956,4 +956,33 @@ class AppLocalizationsUr extends AppLocalizations {
   String insightsRowSemantics(String name, String amount, int percent) {
     return '$name، $amount، $percent%';
   }
+
+  @override
+  String get homeMenuReminder => 'شام کی یاد دہانی';
+
+  @override
+  String get reminderTitle => 'شام کی یاد دہانی';
+
+  @override
+  String get reminderSwitch => 'آج کا خرچ لکھنے کی یاد دلائیں';
+
+  @override
+  String get reminderTime => 'وقت';
+
+  @override
+  String get reminderHelp =>
+      'روزانہ اس وقت ایک اطلاع۔ اسے دبا کر فوری اندراج کھولیں۔ کچھ بھی کہیں نہیں بھیجا جاتا۔';
+
+  @override
+  String get reminderPermissionDenied =>
+      'Home Ledger کی اطلاعات بند ہیں۔ فون کی سیٹنگز میں انہیں آن کریں۔';
+
+  @override
+  String get nudgeTitle => 'آج کوئی نقد خرچ ہوا؟';
+
+  @override
+  String get nudgeBody => 'چند سیکنڈ میں لکھ لیں۔';
+
+  @override
+  String get nudgeChannel => 'شام کی یاد دہانی';
 }

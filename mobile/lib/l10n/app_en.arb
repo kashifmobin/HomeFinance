@@ -1229,5 +1229,41 @@
         "type": "int"
       }
     }
+  },
+  "homeMenuReminder": "Evening reminder",
+  "@homeMenuReminder": {
+    "description": "Home menu item for the evening reminder."
+  },
+  "reminderTitle": "Evening reminder",
+  "@reminderTitle": {
+    "description": "Title of the reminder settings."
+  },
+  "reminderSwitch": "Remind me to add today's spending",
+  "@reminderSwitch": {
+    "description": "Switch that turns the reminder on."
+  },
+  "reminderTime": "Time",
+  "@reminderTime": {
+    "description": "Reminder time row label."
+  },
+  "reminderHelp": "A notification at this time each day. Tap it to open quick add. Nothing is sent anywhere.",
+  "@reminderHelp": {
+    "description": "Explains the reminder."
+  },
+  "reminderPermissionDenied": "Notifications are off for Home Ledger. Turn them on in your phone's settings.",
+  "@reminderPermissionDenied": {
+    "description": "When notification permission is refused."
+  },
+  "nudgeTitle": "Any cash spending today?",
+  "@nudgeTitle": {
+    "description": "The evening reminder notification title."
+  },
+  "nudgeBody": "Add it in a few seconds.",
+  "@nudgeBody": {
+    "description": "The evening reminder notification body."
+  },
+  "nudgeChannel": "Evening reminder",
+  "@nudgeChannel": {
+    "description": "Android notification channel name."
   }
 }
